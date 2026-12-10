@@ -15,12 +15,12 @@ export function DemoBoard({ job }: { job: DemoJob }) {
   const rightAnnotations = annotations.slice(2);
 
   return (
-    <div className="grid items-center gap-6 lg:grid-cols-[1fr_minmax(0,28rem)_1fr] lg:gap-10">
+    <div className="grid gap-6 lg:min-h-[30rem] lg:grid-cols-[1fr_minmax(0,28rem)_1fr] lg:items-start lg:gap-10">
       <div className="order-1 lg:order-2">
         <ResumeMockup annotations={annotations} />
       </div>
 
-      <ul className="order-3 grid gap-4 sm:grid-cols-2 lg:order-1 lg:grid-cols-1 lg:gap-8">
+      <ul className="order-3 grid gap-4 sm:grid-cols-2 lg:order-1 lg:grid-cols-1 lg:gap-8 lg:pt-12">
         {leftAnnotations.map((annotation, index) => (
           <AnnotationCard
             key={annotation.requirement}
