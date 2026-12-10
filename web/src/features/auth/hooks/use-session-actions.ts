@@ -1,0 +1,50 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+
+import { safeNextPath } from "@/shared/lib/safe-next-path";
+
+import { currentUserQueryKey, signIn, signOut, signOutEverywhere, signUp, type User } from "../api";
+
+function nextPathFromUrl(): string {
+  return safeNextPath(new URLSearchParams(window.location.search).get("next"));
+}
+
+function useStartSession() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
+  return (user: User) => {
+    queryClient.setQueryData(currentUserQueryKey, user);
+    router.replace(nextPathFromUrl());
+  };
+}
+
+export function useSignIn() {
+  return useMutation({ mutationFn: signIn, onSuccess: useStartSession() });
+}
+
+export function useSignUp() {
+  return useMutation({ mutationFn: signUp, onSuccess: useStartSession() });
+}
+
+function useEndSession(endSession: () => Promise<void>) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: endSession,
+    onSuccess: () => {
+      queryClient.clear();
+      // A full load, so no protected page stays in the router cache after leaving.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/");
+    },
+  });
+}
+
+export function useSignOut() {
+  return useEndSession(signOut);
+}
+
+export function useSignOutEverywhere() {
+  return useEndSession(signOutEverywhere);
+}
