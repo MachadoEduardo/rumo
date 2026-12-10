@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Manrope } from "next/font/google";
+
+import { MotionProvider } from "@/shared/components/motion-provider";
+
 import "./globals.css";
 
 const geist = Geist({
@@ -23,7 +26,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geist.variable} ${manrope.variable} h-full scroll-smooth`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }
