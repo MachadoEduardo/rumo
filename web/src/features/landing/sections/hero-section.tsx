@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 
 import { Container } from "../components/container";
-import { ResultMockup } from "../components/result-mockup";
+import { ResultMockup } from "@/shared/components/diagnosis/result-mockup";
 import { SIGN_UP_HREF } from "../landing-links";
 
 export function HeroSection() {
@@ -35,7 +35,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <ResultMockup />
+        <ResultMockup className="mt-12 lg:mt-0" />
       </Container>
     </section>
   );

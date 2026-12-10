@@ -39,9 +39,14 @@ const evidenceBorder: Record<RequirementStatus, string> = {
   missing: "border-danger/40",
 };
 
-export function ResultMockup() {
+type ResultMockupProps = {
+  showDumo?: boolean;
+  className?: string;
+};
+
+export function ResultMockup({ showDumo = true, className }: ResultMockupProps) {
   return (
-    <div className="relative mx-auto mt-12 w-full max-w-md lg:mt-0">
+    <div className={cn("relative mx-auto w-full max-w-md", className)}>
       <div
         aria-hidden="true"
         className="absolute inset-0 translate-x-5 translate-y-4 rotate-3 rounded-2xl bg-brand-100 blur-[2px]"
@@ -51,7 +56,9 @@ export function ResultMockup() {
         className="absolute inset-0 translate-x-2 translate-y-1 rotate-[1.5deg] rounded-2xl border border-brand-100 bg-brand-50"
       />
 
-      <AnimatedDumo className="absolute -top-16 left-0 z-10 w-28 sm:-left-8 sm:w-32" />
+      {showDumo && (
+        <AnimatedDumo className="absolute -top-16 left-0 z-10 w-28 sm:-left-8 sm:w-32" />
+      )}
 
       <figure className="relative rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
         <figcaption className="sr-only">Exemplo de diagnóstico com dados fictícios</figcaption>

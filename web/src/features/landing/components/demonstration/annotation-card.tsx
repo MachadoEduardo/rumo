@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 
 import { cn } from "@/shared/lib/utils";
 
-import { requirementStatusStyles } from "../requirement-badge";
+import { requirementStatusStyles } from "@/shared/components/diagnosis/requirement-badge";
 import type { NumberedAnnotation } from "./demo-data";
 
 type AnnotationCardProps = {

@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils";
 
-import { requirementStatusStyles } from "../requirement-badge";
+import { requirementStatusStyles } from "@/shared/components/diagnosis/requirement-badge";
 import { exampleResume, type NumberedAnnotation, type ResumeText } from "./demo-data";
 
 type ResumeMockupProps = {

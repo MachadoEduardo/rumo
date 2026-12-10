@@ -2,7 +2,7 @@ import { ArrowRight, Check, CircleHelp, Pencil } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 
-import { requirementStatusStyles, type RequirementStatus } from "../requirement-badge";
+import { requirementStatusStyles, type RequirementStatus } from "@/shared/components/diagnosis/requirement-badge";
 
 const formulaStatuses: RequirementStatus[] = ["met", "met", "met", "partial"];
 

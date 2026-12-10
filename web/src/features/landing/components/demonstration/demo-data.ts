@@ -1,4 +1,4 @@
-import type { RequirementStatus } from "../requirement-badge";
+import type { RequirementStatus } from "@/shared/components/diagnosis/requirement-badge";
 
 export type ResumeTermKey = "summary-powerbi" | "summary-area" | "exp-sql" | "exp-python";
 

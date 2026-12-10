@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 
-import { ScoreRing } from "../score-ring";
+import { ScoreRing } from "@/shared/components/diagnosis/score-ring";
 import { AnnotationCard } from "./annotation-card";
 import { numberAnnotations, type DemoJob } from "./demo-data";
 import { ResumeMockup } from "./resume-mockup";
