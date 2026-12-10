@@ -81,6 +81,24 @@ def test_register_only_accepts_json(api: TestClient) -> None:
     assert response.status_code == 422
 
 
+def test_login_rejects_json_sent_as_plain_text(api: TestClient) -> None:
+    """A form on another site can send text/plain without a CORS preflight, so accepting it
+    would reopen CSRF."""
+    register(api)
+    api.cookies.clear()
+
+    response = api.post(
+        "/auth/login",
+        content=json.dumps(
+            {"email": VALID_ACCOUNT["email"], "password": VALID_ACCOUNT["password"]}
+        ),
+        headers={"content-type": "text/plain"},
+    )
+
+    assert response.status_code == 422
+    assert not api.cookies.get(SESSION_COOKIE_NAME)
+
+
 def test_password_is_stored_as_argon2_hash(api: TestClient, db: Session) -> None:
     register(api)
 
