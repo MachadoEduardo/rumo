@@ -53,7 +53,7 @@ export function ResultMockup() {
 
       <AnimatedDumo className="absolute -top-16 left-0 z-10 w-28 sm:-left-8 sm:w-32" />
 
-      <figure className="relative rounded-2xl border border-border bg-card p-5 shadow-[0_24px_48px_-24px_rgb(29_78_216/0.35)] sm:p-6">
+      <figure className="relative rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
         <figcaption className="sr-only">Exemplo de diagnóstico com dados fictícios</figcaption>
 
         <div className="flex items-start justify-between gap-4">

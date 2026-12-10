@@ -95,6 +95,8 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.333);
   --radius-2xl: calc(var(--radius) * 2);
+
+  --shadow-card: 0 24px 48px -24px rgb(29 78 216 / 0.35);
 }
 
 @utility bg-dots {

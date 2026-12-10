@@ -46,7 +46,7 @@ export function ResumeMockup({ annotations }: ResumeMockupProps) {
   const { name, headline, summary, experience, skills } = exampleResume;
 
   return (
-    <article className="relative rounded-2xl border border-border bg-card p-6 leading-6 shadow-[0_24px_48px_-24px_rgb(29_78_216/0.35)]">
+    <article className="relative rounded-2xl border border-border bg-card p-6 leading-6 shadow-card">
       <span className="absolute top-4 right-4 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
         Exemplo
       </span>
