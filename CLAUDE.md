@@ -10,7 +10,8 @@ A documentação completa está em `docs/` e começa por `docs/README.md`. Consu
 - **Especificar antes de codificar, módulo a módulo.** Nenhum módulo é implementado sem o documento em `docs/modulos/` revisado (fluxos, regras, dados, API, interface, critérios de aceite). O trabalho é por módulo, não global. Ver `docs/modulos/README.md`.
 - **Perguntar em vez de presumir** quando uma decisão de produto ou arquitetura não estiver documentada. Registre a resposta em `docs/07-decisoes.md` (próximo `D-xxx`) e atualize os documentos afetados.
 - **Manter a documentação enxuta.** Só entra o que será usado e orienta decisões. Atualize o documento existente em vez de criar outro paralelo.
-- Ainda não há repositório Git. Não execute `git init` sem pedido explícito.
+- Repositório público em `github.com/MachadoEduardo/rumo`, branch `main`. Commits só com pedido explícito, em commit semântico (`feat:`, `fix:`, `docs:`...). A pasta `docs/` fica fora do repositório (`.gitignore`).
+- **Commits e pushes nunca levam co-autor.** Sem trailer `Co-Authored-By`, sem menção ao Claude na mensagem e sem linhas de atribuição; o autor é só o desenvolvedor.
 
 ## Restrição de custo
 
@@ -25,7 +26,7 @@ Nenhum serviço pago durante o desenvolvimento. O desenvolvedor tem só a assina
 
 - **Stack:** Python + FastAPI + SQLModel + Alembic + PyJWT, gerenciado com uv (`api/`); Next.js + TypeScript + Tailwind + shadcn/ui + Lucide + TanStack Query, gerenciado com pnpm (`web/`); Redis com fila implementada à mão; SeaweedFS para arquivos.
 - **Pasta `shared/`** (backend e frontend) só para o que dois ou mais módulos reutilizam. Código nasce no módulo e só sobe para `shared/` no segundo uso; `shared/` nunca importa de módulos. Não é depósito de arquivos sem lugar. `api/app/core/` é a infraestrutura da aplicação (configuração, banco, segurança, logging).
-- **Organização por módulo de negócio.** No backend, `app/modules/<assunto>/` contém `router.py` (HTTP, sem regra), `service.py` (regras), `models.py` (tabelas) e `schemas.py` (entrada e saída). No frontend, `src/features/<assunto>/`.
+- **Organização por módulo de negócio.** No backend, `app/modules/<assunto>/` contém `router.py` (HTTP, sem regra), `service.py` (regras), `models.py` (tabelas) e `schemas.py` (entrada e saída). No frontend, `src/features/<assunto>/`, com cada seção de página em um componente próprio (`sections/hero-section.tsx` exporta `HeroSection`) composto por um componente de página (`LandingPage`); o arquivo de rota em `app/` só o renderiza.
 - **Agentes** ficam em `app/agents/<agente>/` com `agent.py`, `prompts.py` e `contract.py`. Agentes não acessam o banco: devolvem resultados validados por schema, e o service persiste.
 - **Equilíbrio de abstração.** Nada de classes que fazem tudo nem arquivos enormes; também nada de camadas genéricas sem necessidade (sem repositório genérico, sem fábricas, sem herança profunda). Interfaces só nas fronteiras externas: LLM, fila e storage.
 - **O score é calculado em código.** O LLM classifica requisitos com evidência; ele nunca gera o número final.
