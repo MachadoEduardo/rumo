@@ -27,7 +27,12 @@ uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 
-# 4. Frontend (http://localhost:3000), em outro terminal.
+# 4. Worker, em outro terminal: processa as execuções da fila.
+#    Ctrl+C termina o job atual e para; um segundo Ctrl+C para na hora.
+cd api
+uv run python -m app.worker
+
+# 5. Frontend (http://localhost:3000), em outro terminal.
 #    O Next.js encaminha /api/* para a API; mude o destino com API_INTERNAL_URL.
 cd web
 pnpm install

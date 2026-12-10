@@ -1,0 +1,109 @@
+"""Worker process: takes execution jobs from the queue and runs them.
+
+Run with: uv run python -m app.worker
+Ctrl+C finishes the current job and stops; a second Ctrl+C stops at once, and the job is
+recovered by another worker once this one's heartbeat expires.
+"""
+
+import logging
+import os
+import signal
+import socket
+import threading
+import time
+import uuid
+from datetime import timedelta
+from types import FrameType
+
+from redis.exceptions import RedisError
+from sqlmodel import Session
+
+from app.core.database import get_engine
+from app.core.redis import create_redis_client
+from app.integrations.queue.job_queue import JobQueue
+from app.integrations.queue.redis_job_queue import RedisJobQueue
+from app.modules.executions.job_handler import handle_job
+from app.modules.executions.notifier import redis_notifier
+
+logger = logging.getLogger("app.worker")
+
+RESERVE_WAIT = timedelta(seconds=5)
+HEARTBEAT_INTERVAL = timedelta(seconds=10)
+HEARTBEAT_TTL = timedelta(seconds=30)
+RECOVERY_INTERVAL = timedelta(seconds=15)
+REDIS_DOWN_PAUSE = timedelta(seconds=2)
+
+
+def new_worker_id() -> str:
+    return f"{socket.gethostname()}-{os.getpid()}-{uuid.uuid4().hex[:6]}"
+
+
+def keep_beating(queue: JobQueue, worker_id: str, stopping: threading.Event) -> None:
+    # Event.wait works as a sleep that ends early when the worker is asked to stop.
+    while not stopping.wait(HEARTBEAT_INTERVAL.total_seconds()):
+        try:
+            queue.beat(worker_id, HEARTBEAT_TTL)
+        except RedisError:
+            logger.warning("Heartbeat failed, Redis unavailable")
+
+
+def stop_on_signals(stopping: threading.Event) -> None:
+    def request_stop(signum: int, frame: FrameType | None) -> None:
+        if stopping.is_set():
+            raise KeyboardInterrupt
+        logger.info("Finishing the current job before stopping (Ctrl+C again to force)")
+        stopping.set()
+
+    signal.signal(signal.SIGINT, request_stop)
+    signal.signal(signal.SIGTERM, request_stop)
+
+
+def run_worker() -> None:
+    worker_id = new_worker_id()
+    # BLMOVE waits up to RESERVE_WAIT on purpose, so the socket must wait longer than that.
+    client = create_redis_client(socket_timeout=RESERVE_WAIT.total_seconds() + 5)
+    queue = RedisJobQueue(client)
+    notify = redis_notifier(client)
+    engine = get_engine()
+
+    stopping = threading.Event()
+    stop_on_signals(stopping)
+    # Beat before taking any job, so no one mistakes this worker for a dead one.
+    queue.beat(worker_id, HEARTBEAT_TTL)
+    threading.Thread(
+        target=keep_beating, args=(queue, worker_id, stopping), name="heartbeat", daemon=True
+    ).start()
+    logger.info("Worker %s waiting for jobs", worker_id)
+
+    next_recovery = 0.0
+    try:
+        while not stopping.is_set():
+            try:
+                if time.monotonic() >= next_recovery:
+                    if recovered := queue.recover_abandoned():
+                        logger.info("Recovered %s job(s) from stopped workers", recovered)
+                    next_recovery = time.monotonic() + RECOVERY_INTERVAL.total_seconds()
+
+                reserved = queue.reserve(worker_id, RESERVE_WAIT)
+                if reserved is None:
+                    continue
+                logger.info("Running execution %s", reserved.job.execution_id)
+                handle_job(queue, worker_id, reserved, lambda: Session(engine), notify)
+            except RedisError:
+                logger.exception("Redis unavailable, trying again shortly")
+                stopping.wait(REDIS_DOWN_PAUSE.total_seconds())
+    finally:
+        stopping.set()
+        logger.info("Worker %s stopped", worker_id)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    try:
+        run_worker()
+    except KeyboardInterrupt:
+        logger.warning("Forced stop: the current job will be recovered by another worker")
+
+
+if __name__ == "__main__":
+    main()
