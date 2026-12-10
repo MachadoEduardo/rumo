@@ -45,6 +45,7 @@
   --warning-bg: #fff5e0;
   --danger: #b42318;
   --danger-bg: #fdecea;
+  --danger-hover: #912018;
   --destructive: #b42318;
 
   --radius: 0.75rem;
@@ -91,6 +92,7 @@
   --color-warning-bg: var(--warning-bg);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
+  --color-danger-hover: var(--danger-hover);
   --color-destructive: var(--destructive);
 
   --radius-sm: calc(var(--radius) * 0.5);

@@ -14,6 +14,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
         ghost: "text-foreground hover:bg-muted",
         destructive: "bg-danger-bg text-danger hover:bg-danger-bg/70",
+        danger: "bg-danger text-white hover:bg-danger-hover focus-visible:ring-danger/30",
         link: "rounded-md text-brand-600 underline-offset-4 hover:underline",
         inverse: "bg-white text-primary hover:bg-brand-50",
         "inverse-outline": "border-white/60 text-white hover:bg-white/10",
