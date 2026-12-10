@@ -1,0 +1,30 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Private planning docs, kept local for now
+docs/
+
+# Evaluation data that must never leave the machine
+evals/private/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

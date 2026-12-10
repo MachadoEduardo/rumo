@@ -1,0 +1,51 @@
+# Rumo
+
+Plataforma de inteligência de carreira: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de portfólio e aprendizado sobre arquitetura agêntica.
+
+## Pré-requisitos
+
+| Ferramenta | Versão | Instalação |
+|---|---|---|
+| Docker | 29 ou superior | Docker Desktop |
+| Node.js | 26 (LTS) | `nvm install 26.15.0` e `nvm use 26.15.0` |
+| pnpm | 12.27 | `npm install -g pnpm@12.27.0` |
+| uv | 0.13.4 ou superior | `winget install astral-sh.uv` |
+| Python | 3.14 | `uv python install 3.14` (o uv gerencia a versão) |
+
+## Subir o projeto
+
+```powershell
+# 1. Variáveis de ambiente: copie e troque todos os valores "change-me"
+Copy-Item .env.example .env
+
+# 2. Postgres, Redis e SeaweedFS
+docker compose up -d
+
+# 3. API (http://127.0.0.1:8000)
+cd api
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
+
+# 4. Frontend (http://localhost:3000), em outro terminal
+cd web
+pnpm install
+pnpm dev
+```
+
+## Verificações
+
+```powershell
+# API
+cd api
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+uvx pip-audit --path .venv\Lib\site-packages
+
+# Frontend
+cd web
+pnpm lint
+pnpm build
+pnpm audit
+```

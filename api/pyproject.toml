@@ -1,0 +1,41 @@
+[project]
+name = "rumo-api"
+version = "0.1.0"
+description = "Rumo API: career intelligence backend"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "alembic>=1.20.1",
+    "boto3>=1.44.19",
+    "fastapi>=0.165.2",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.4",
+    "redis>=8.2.0",
+    "sqlmodel>=0.0.50",
+    "starlette>=1.0.1",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "3 days"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/versions/*" = ["F401"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
