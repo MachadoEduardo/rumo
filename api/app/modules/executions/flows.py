@@ -1,0 +1,99 @@
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from uuid import UUID
+
+from sqlmodel import Session
+
+from app.modules.executions.models import (
+    AgentExecutionAttempt,
+    AgentExecutionStep,
+    StepStatus,
+)
+from app.shared.clock import utc_now
+
+Notifier = Callable[[UUID], None]
+"""Called after every committed change, with the execution id (Redis pub/sub in the worker)."""
+
+
+class ExecutionError(Exception):
+    """An error with a stable code the frontend can turn into a message."""
+
+    code = "unexpected_error"
+
+    def __init__(self, detail: str = "", code: str | None = None) -> None:
+        super().__init__(detail or self.code)
+        if code:
+            self.code = code
+
+
+class RetryableExecutionError(ExecutionError):
+    """Temporary failure (provider timeout, connection drop): worth trying again."""
+
+
+class PermanentExecutionError(ExecutionError):
+    """Trying again would fail the same way (invalid input, deleted resume)."""
+
+
+def error_code_of(error: Exception) -> str:
+    return error.code if isinstance(error, ExecutionError) else ExecutionError.code
+
+
+class ExecutionContext:
+    """What a flow receives to run: which attempt it is and how to mark its steps."""
+
+    def __init__(
+        self,
+        db: Session,
+        attempt: AgentExecutionAttempt,
+        steps: list[AgentExecutionStep],
+        notify: Notifier,
+        sleep: Callable[[float], None],
+    ) -> None:
+        self._db = db
+        self._attempt = attempt
+        self._steps = {step.step_key: step for step in steps}
+        self._notify = notify
+        self._sleep = sleep
+
+    @property
+    def attempt_number(self) -> int:
+        return self._attempt.number
+
+    def pause(self, seconds: float) -> None:
+        self._sleep(seconds)
+
+    def _save(self, step: AgentExecutionStep) -> None:
+        self._db.add(step)
+        self._db.commit()
+        self._notify(self._attempt.execution_id)
+
+    @contextmanager
+    def step(self, step_key: str) -> Iterator[None]:
+        """Marks the step running, then succeeded or failed depending on how the block ends:
+
+        with context.step("reading_resume"):
+            ...
+        """
+        step = self._steps[step_key]
+        step.status = StepStatus.RUNNING
+        step.started_at = utc_now()
+        self._save(step)
+        try:
+            yield
+        except Exception as error:
+            step.status = StepStatus.FAILED
+            step.error_code = error_code_of(error)
+            step.finished_at = utc_now()
+            self._save(step)
+            raise
+        step.status = StepStatus.SUCCEEDED
+        step.finished_at = utc_now()
+        self._save(step)
+
+
+@dataclass(frozen=True)
+class Flow:
+    flow_type: str
+    step_keys: tuple[str, ...]
+    run: Callable[[ExecutionContext], None]
