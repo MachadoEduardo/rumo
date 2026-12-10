@@ -40,7 +40,7 @@ pnpm dev
 cd api
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
+uv run pytest   # requires docker compose up: creates and uses the rumo_test database
 uvx pip-audit --path .venv\Lib\site-packages
 
 # Frontend

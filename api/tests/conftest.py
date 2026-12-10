@@ -1,0 +1,69 @@
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import Connection, Engine, text
+from sqlmodel import Session, create_engine
+
+from app.core.config import Settings, get_settings
+from app.core.database import get_session
+from app.main import app
+
+API_DIR = Path(__file__).resolve().parents[1]
+
+
+def ensure_test_database_exists(settings: Settings) -> None:
+    admin_engine = create_engine(
+        settings.database_url_for("postgres"), isolation_level="AUTOCOMMIT"
+    )
+    with admin_engine.connect() as connection:
+        exists = connection.execute(
+            text("SELECT 1 FROM pg_database WHERE datname = :name"),
+            {"name": settings.postgres_test_db},
+        ).scalar()
+        if not exists:
+            connection.execute(text(f'CREATE DATABASE "{settings.postgres_test_db}"'))
+    admin_engine.dispose()
+
+
+def migrate_to_latest(connection: Connection) -> None:
+    config = Config(str(API_DIR / "alembic.ini"))
+    config.set_main_option("script_location", str(API_DIR / "migrations"))
+    config.attributes["connection"] = connection
+    config.attributes["configure_logger"] = False
+    command.upgrade(config, "head")
+
+
+@pytest.fixture(scope="session")
+def test_engine() -> Iterator[Engine]:
+    settings = get_settings()
+    ensure_test_database_exists(settings)
+    engine = create_engine(settings.database_url_for(settings.postgres_test_db))
+    with engine.begin() as connection:
+        migrate_to_latest(connection)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db(test_engine: Engine) -> Iterator[Session]:
+    """Each test runs inside a transaction that is rolled back at the end. Commits made by
+    the code under test become savepoints, so tests never see each other's data."""
+    connection = test_engine.connect()
+    transaction = connection.begin()
+    session = Session(bind=connection, join_transaction_mode="create_savepoint")
+    yield session
+    session.close()
+    transaction.rollback()
+    connection.close()
+
+
+@pytest.fixture
+def api(db: Session) -> Iterator[TestClient]:
+    app.dependency_overrides[get_session] = lambda: db
+    with TestClient(app) as client:
+        yield client
+    app.dependency_overrides.clear()
