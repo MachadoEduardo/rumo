@@ -1,15 +1,18 @@
+import { LandingMotion } from "./components/landing-motion";
 import { HeaderSection } from "./sections/header-section";
 import { HeroSection } from "./sections/hero-section";
+import { HowItWorksSection } from "./sections/how-it-works-section";
 import { ProblemSection } from "./sections/problem-section";
 
 export function LandingPage() {
   return (
-    <>
+    <LandingMotion>
       <HeaderSection />
       <main id="conteudo" className="flex-1">
         <HeroSection />
         <ProblemSection />
+        <HowItWorksSection />
       </main>
-    </>
+    </LandingMotion>
   );
 }
