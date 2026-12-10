@@ -1,12 +1,10 @@
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 
 from sqlalchemy import DateTime
 from sqlmodel import Field, SQLModel
 
-
-def utc_now() -> datetime:
-    return datetime.now(UTC)
+from app.shared.clock import utc_now
 
 
 class User(SQLModel, table=True):
