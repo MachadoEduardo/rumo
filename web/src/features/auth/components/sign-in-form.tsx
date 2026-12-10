@@ -50,7 +50,13 @@ export function SignInForm() {
         </>
       }
     >
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      {/* POST keeps the password out of the URL if the form is sent before React loads. */}
+      <form
+        method="post"
+        noValidate
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+      >
         <TextField
           label="Email"
           type="email"
