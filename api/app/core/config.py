@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     redis_password: SecretStr
     redis_host: str = "127.0.0.1"
     redis_port: int = 6379
+    redis_db: int = 0
+    redis_test_db: int = 15
 
     storage_access_key: str
     storage_secret_key: SecretStr
