@@ -1,4 +1,5 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager
 from functools import lru_cache
 from typing import Annotated
 
@@ -20,6 +21,20 @@ def get_session() -> Iterator[Session]:
 
 
 DatabaseSession = Annotated[Session, Depends(get_session)]
+
+SessionOpener = Callable[[], AbstractContextManager[Session]]
+
+
+def open_session() -> Session:
+    return Session(get_engine())
+
+
+def get_session_opener() -> SessionOpener:
+    """For code that needs short sessions of its own, such as a long-lived event stream."""
+    return open_session
+
+
+SessionOpenerDependency = Annotated[SessionOpener, Depends(get_session_opener)]
 
 
 def check_database_connection() -> None:

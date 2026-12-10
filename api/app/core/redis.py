@@ -1,6 +1,7 @@
 from functools import lru_cache
 
 from redis import Redis
+from redis.asyncio import Redis as AsyncRedis
 
 from app.core.config import get_settings
 
@@ -27,3 +28,17 @@ def get_redis_client() -> Redis:
 
 def check_redis_connection() -> None:
     get_redis_client().ping()
+
+
+def create_async_redis_client() -> AsyncRedis:
+    """For pub/sub in the API. Waiting for a message has no upper bound, so no socket timeout;
+    each event stream creates and closes its own client."""
+    settings = get_settings()
+    return AsyncRedis(
+        host=settings.redis_host,
+        port=settings.redis_port,
+        password=settings.redis_password.get_secret_value(),
+        db=settings.redis_db,
+        socket_connect_timeout=2,
+        decode_responses=True,
+    )

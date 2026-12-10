@@ -1,11 +1,9 @@
 import logging
 import time
 from collections.abc import Callable
-from contextlib import AbstractContextManager
 from datetime import timedelta
 
-from sqlmodel import Session
-
+from app.core.database import SessionOpener
 from app.integrations.queue.job_queue import JobQueue, ReservedJob
 from app.modules.executions.flows import Notifier
 from app.modules.executions.service import process_execution
@@ -14,8 +12,6 @@ from app.shared.clock import utc_now
 logger = logging.getLogger(__name__)
 
 INFRASTRUCTURE_RETRY_DELAY = timedelta(seconds=5)
-
-SessionOpener = Callable[[], AbstractContextManager[Session]]
 
 
 def handle_job(
