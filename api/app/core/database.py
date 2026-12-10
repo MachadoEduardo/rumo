@@ -1,6 +1,8 @@
 from collections.abc import Iterator
 from functools import lru_cache
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Engine, text
 from sqlmodel import Session, create_engine
 
@@ -15,6 +17,9 @@ def get_engine() -> Engine:
 def get_session() -> Iterator[Session]:
     with Session(get_engine()) as session:
         yield session
+
+
+DatabaseSession = Annotated[Session, Depends(get_session)]
 
 
 def check_database_connection() -> None:

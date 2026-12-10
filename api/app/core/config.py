@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     postgres_user: str
     postgres_password: SecretStr
     postgres_db: str
+    postgres_test_db: str = "rumo_test"
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5432
 
@@ -25,15 +26,19 @@ class Settings(BaseSettings):
     storage_bucket: str
     storage_endpoint_url: str = "http://127.0.0.1:8333"
 
-    web_origin: str = "http://localhost:3000"
+    jwt_secret: SecretStr = Field(min_length=32)
+    session_cookie_secure: bool = False
 
-    @property
-    def database_url(self) -> str:
+    def database_url_for(self, database: str) -> str:
         password = self.postgres_password.get_secret_value()
         return (
             f"postgresql+psycopg://{self.postgres_user}:{password}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+            f"@{self.postgres_host}:{self.postgres_port}/{database}"
         )
+
+    @property
+    def database_url(self) -> str:
+        return self.database_url_for(self.postgres_db)
 
 
 @lru_cache
