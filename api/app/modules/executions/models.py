@@ -5,6 +5,7 @@ from enum import StrEnum
 from sqlalchemy import CheckConstraint, DateTime, Index, String, Text, UniqueConstraint, text
 from sqlmodel import Field, SQLModel
 
+from app.modules.auth.models import User
 from app.shared.clock import utc_now
 
 
@@ -67,7 +68,11 @@ class AgentExecution(SQLModel, table=True):
     )
 
     id: uuid.UUID = Field(default_factory=uuid.uuid7, primary_key=True)
-    user_id: uuid.UUID = Field(foreign_key="users.id", index=True, ondelete="CASCADE")
+    # Referencing the table through User also registers it in processes that never import
+    # the auth module themselves, such as the worker.
+    user_id: uuid.UUID = Field(
+        foreign_key=f"{User.__tablename__}.id", index=True, ondelete="CASCADE"
+    )
     flow_type: str = Field(max_length=40)
     status: ExecutionStatus = Field(default=ExecutionStatus.PENDING, sa_type=String(20))
     next_attempt_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
