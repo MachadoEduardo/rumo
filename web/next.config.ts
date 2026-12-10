@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
+const apiInternalUrl = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +12,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // The browser only talks to this origin; the session cookie never crosses sites (D-060).
+  rewrites() {
+    return [{ source: "/api/:path*", destination: `${apiInternalUrl}/:path*` }];
   },
 };
 

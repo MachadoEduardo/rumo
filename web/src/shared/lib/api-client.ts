@@ -1,0 +1,63 @@
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export class NetworkError extends Error {
+  constructor() {
+    super("Não foi possível conectar. Tente de novo.");
+    this.name = "NetworkError";
+  }
+}
+
+type ApiErrorBody = { detail?: { code?: string; message?: string } | unknown };
+
+const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente de novo.";
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => ({}))) as ApiErrorBody;
+  const detail = body.detail;
+  if (detail && typeof detail === "object" && "code" in detail) {
+    const { code, message } = detail as { code: string; message?: string };
+    return new ApiError(response.status, code, message ?? GENERIC_ERROR_MESSAGE);
+  }
+  const code = response.status === 422 ? "validation_error" : "unexpected_error";
+  return new ApiError(response.status, code, GENERIC_ERROR_MESSAGE);
+}
+
+type ApiRequestOptions = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+};
+
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method: options.method ?? "GET",
+      headers: options.body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new NetworkError();
+  }
+
+  if (!response.ok) {
+    throw await toApiError(response);
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  return (await response.json()) as T;
+}
+
+export function isApiError(error: unknown, code?: string): error is ApiError {
+  return error instanceof ApiError && (code === undefined || error.code === code);
+}

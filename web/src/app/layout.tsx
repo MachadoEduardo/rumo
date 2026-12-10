@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Manrope } from "next/font/google";
 
-import { MotionProvider } from "@/shared/components/motion-provider";
+import { AppProviders } from "@/shared/components/app-providers";
 
 import "./globals.css";
 
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geist.variable} ${manrope.variable} h-full scroll-smooth`}>
       <body className="flex min-h-full flex-col">
-        <MotionProvider>{children}</MotionProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );
