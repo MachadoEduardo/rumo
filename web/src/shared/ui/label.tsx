@@ -1,0 +1,13 @@
+import type { ComponentProps } from "react";
+
+import { cn } from "@/shared/lib/utils";
+
+export function Label({ className, ...props }: ComponentProps<"label">) {
+  return (
+    <label
+      data-slot="label"
+      className={cn("text-sm leading-5 font-semibold text-foreground", className)}
+      {...props}
+    />
+  );
+}
