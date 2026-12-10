@@ -1,0 +1,78 @@
+from datetime import UTC, datetime, timedelta
+
+from redis import Redis
+
+from app.integrations.queue.job_queue import Job, ReservedJob
+
+
+class RedisJobQueue:
+    """Reliable queue on Redis lists (D-023).
+
+    - ready: list of jobs waiting; producers push on the left, workers take from the right,
+      so the oldest job runs first.
+    - processing:<worker_id>: jobs a worker took and has not acknowledged yet.
+    - delayed: sorted set of jobs scheduled for later, scored by the time they become ready.
+    - workers:<worker_id>: heartbeat key that expires if the worker stops renewing it.
+    """
+
+    def __init__(self, client: Redis, name: str = "executions") -> None:
+        self._client = client
+        self._ready_key = f"rumo:queue:{name}:ready"
+        self._delayed_key = f"rumo:queue:{name}:delayed"
+        self._processing_prefix = f"rumo:queue:{name}:processing:"
+
+    def _processing_key(self, worker_id: str) -> str:
+        return f"{self._processing_prefix}{worker_id}"
+
+    @staticmethod
+    def _heartbeat_key(worker_id: str) -> str:
+        return f"rumo:workers:{worker_id}"
+
+    def enqueue(self, job: Job) -> None:
+        self._client.lpush(self._ready_key, job.to_message())
+
+    def enqueue_at(self, job: Job, ready_at: datetime) -> None:
+        self._client.zadd(self._delayed_key, {job.to_message(): ready_at.timestamp()})
+
+    def promote_due(self, now: datetime | None = None) -> int:
+        """Move delayed jobs whose time has come into the ready list."""
+        moment = (now or datetime.now(UTC)).timestamp()
+        due_messages: list[str] = self._client.zrangebyscore(self._delayed_key, "-inf", moment)
+        promoted = 0
+        for message in due_messages:
+            # Only the worker whose ZREM actually removed the job pushes it, so two workers
+            # promoting at the same time never duplicate a job.
+            if self._client.zrem(self._delayed_key, message):
+                self._client.lpush(self._ready_key, message)
+                promoted += 1
+        return promoted
+
+    def reserve(self, worker_id: str, wait: timedelta) -> ReservedJob | None:
+        self.promote_due()
+        message: str | None = self._client.blmove(
+            self._ready_key,
+            self._processing_key(worker_id),
+            timeout=wait.total_seconds(),
+            src="RIGHT",
+            dest="LEFT",
+        )
+        if message is None:
+            return None
+        return ReservedJob(job=Job.from_message(message), message=message)
+
+    def acknowledge(self, worker_id: str, reserved: ReservedJob) -> None:
+        self._client.lrem(self._processing_key(worker_id), 1, reserved.message)
+
+    def beat(self, worker_id: str, ttl: timedelta) -> None:
+        self._client.set(self._heartbeat_key(worker_id), "alive", ex=ttl)
+
+    def recover_abandoned(self) -> int:
+        recovered = 0
+        for processing_key in self._client.scan_iter(match=f"{self._processing_prefix}*"):
+            worker_id = processing_key.removeprefix(self._processing_prefix)
+            if self._client.exists(self._heartbeat_key(worker_id)):
+                continue
+            # Oldest first, onto the side workers take from: recovered jobs run next.
+            while self._client.lmove(processing_key, self._ready_key, "RIGHT", "RIGHT"):
+                recovered += 1
+        return recovered

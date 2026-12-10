@@ -5,11 +5,13 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from redis import Redis
 from sqlalchemy import Connection, Engine, text
 from sqlmodel import Session, create_engine
 
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
+from app.core.redis import create_redis_client
 from app.main import app
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -67,3 +69,15 @@ def api(db: Session) -> Iterator[TestClient]:
     with TestClient(app) as client:
         yield client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def redis_client() -> Iterator[Redis]:
+    """Redis database reserved for tests, emptied before and after each test."""
+    settings = get_settings()
+    assert settings.redis_test_db != settings.redis_db, "tests must not use the app's Redis db"
+    client = create_redis_client(db=settings.redis_test_db, socket_timeout=10)
+    client.flushdb()
+    yield client
+    client.flushdb()
+    client.close()
