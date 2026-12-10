@@ -1,10 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion, type TargetAndTransition, type Transition } from "motion/react";
+import { motion, type TargetAndTransition, type Transition } from "motion/react";
 
 import { cn } from "@/shared/lib/utils";
 
 import { Dumo, type DumoProps, type DumoState } from "./dumo";
+
+// MotionConfig reducedMotion="user" (AppProviders) skips the movement for people who prefer less
+// motion, so server and client always render the same tree.
 
 type StateMotion = {
   initial?: TargetAndTransition;
@@ -37,12 +40,6 @@ const motionByState: Record<DumoState, StateMotion> = {
 };
 
 export function AnimatedDumo({ state = "idle", label, className }: DumoProps) {
-  const prefersReducedMotion = useReducedMotion();
-
-  if (prefersReducedMotion) {
-    return <Dumo state={state} label={label} className={className} />;
-  }
-
   const { initial, animate, transition } = motionByState[state];
 
   return (

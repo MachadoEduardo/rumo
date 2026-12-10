@@ -20,7 +20,7 @@ export function FlightTrail() {
       aria-hidden="true"
       viewBox="0 0 400 200"
       fill="none"
-      initial={prefersReducedMotion ? "drawn" : "hidden"}
+      initial="hidden"
       whileInView={prefersReducedMotion ? "drawn" : "looping"}
       viewport={{ once: true, amount: 0.5 }}
       className="pointer-events-none absolute top-1/2 right-6 hidden w-[42%] -translate-y-1/2 lg:block"
@@ -33,7 +33,7 @@ export function FlightTrail() {
         strokeLinecap="round"
         variants={{
           hidden: { pathLength: 0 },
-          drawn: { pathLength: 1 },
+          drawn: { pathLength: 1, transition: { duration: 0 } },
           looping: { pathLength: [0, 1, 1, 0], transition: { ...cycle, times: [0, 0.45, 0.55, 1] } },
         }}
       />
@@ -44,7 +44,7 @@ export function FlightTrail() {
         fill="white"
         variants={{
           hidden: { opacity: 0 },
-          drawn: { opacity: 1 },
+          drawn: { opacity: 1, transition: { duration: 0 } },
           looping: {
             opacity: [0, 0, 1, 1, 0, 0],
             transition: { ...cycle, times: [0, 0.42, 0.46, 0.55, 0.6, 1] },
