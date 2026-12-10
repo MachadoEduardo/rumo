@@ -27,7 +27,8 @@ uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 
-# 4. Frontend (http://localhost:3000), em outro terminal
+# 4. Frontend (http://localhost:3000), em outro terminal.
+#    O Next.js encaminha /api/* para a API; mude o destino com API_INTERNAL_URL.
 cd web
 pnpm install
 pnpm dev
@@ -40,12 +41,13 @@ pnpm dev
 cd api
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest   # requires docker compose up: creates and uses the rumo_test database
+uv run pytest   # precisa do docker compose up: cria e usa o banco rumo_test
 uvx pip-audit --path .venv\Lib\site-packages
 
 # Frontend
 cd web
 pnpm lint
+pnpm test
 pnpm build
 pnpm audit
 ```
