@@ -38,7 +38,7 @@ function FieldMessages({ name, hint, error }: Pick<FormFieldProps, "name" | "hin
 
 export function TextField({ name, label, hint, error, className, ...inputProps }: FormFieldProps) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={name}>{label}</Label>
       <Input
         id={name}
@@ -63,7 +63,7 @@ export function PasswordField({
   const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={name}>{label}</Label>
       <div className="relative">
         <Input

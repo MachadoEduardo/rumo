@@ -1,23 +1,32 @@
 import { ResultMockup } from "@/shared/components/diagnosis/result-mockup";
 
+/**
+ * The content is absolutely positioned so the panel never makes the page taller than the
+ * screen: on short screens the card runs past the bottom edge and fades out.
+ */
 export function BrandPanel() {
   return (
     <aside
       aria-labelledby="brand-panel-title"
-      className="relative hidden overflow-hidden bg-linear-to-br from-navy to-navy-gradient-end px-12 py-16 text-white lg:flex lg:flex-col lg:justify-center"
+      className="relative hidden overflow-hidden bg-linear-to-br from-navy to-navy-gradient-end text-white lg:block"
     >
       <div aria-hidden="true" className="bg-dots-inverse absolute inset-0" />
 
-      <div className="relative mx-auto w-full max-w-md">
-        <h2 id="brand-panel-title" className="text-3xl leading-10 font-extrabold">
-          Cada requisito da vaga, com a evidência do seu currículo
-        </h2>
-        <p className="mt-4 text-lg leading-7 text-pretty text-white">
-          Envie o currículo e a vaga. O diagnóstico mostra o que você atende, o que falta e de
-          onde veio cada conclusão.
-        </p>
+      <div className="absolute inset-0 px-12 pt-14 mask-[linear-gradient(to_bottom,black_calc(100%-5rem),transparent)] short:pt-10">
+        <div className="mx-auto w-full max-w-md">
+          <h2
+            id="brand-panel-title"
+            className="text-3xl leading-10 font-extrabold short:text-2xl short:leading-8"
+          >
+            Cada requisito da vaga, com a evidência do seu currículo
+          </h2>
+          <p className="mt-4 text-lg leading-7 text-pretty text-white short:hidden">
+            Envie o currículo e a vaga. O diagnóstico mostra o que você atende, o que falta e de
+            onde veio cada conclusão.
+          </p>
 
-        <ResultMockup showDumo={false} className="mt-12 text-foreground" />
+          <ResultMockup showDumo={false} className="mt-10 text-foreground short:mt-6" />
+        </div>
       </div>
     </aside>
   );

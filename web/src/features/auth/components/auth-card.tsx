@@ -14,15 +14,15 @@ type AuthCardProps = {
 export function AuthCard({ title, description, dumoState, footer, children }: AuthCardProps) {
   return (
     <div className="w-full max-w-sm">
-      <div className="flex h-20 items-end">
-        <AnimatedDumo state={dumoState} className="w-24 min-w-0" />
+      <div className="flex items-center gap-3">
+        <AnimatedDumo state={dumoState} className="w-20 min-w-0 shrink-0" />
+        <h1 className="text-2xl leading-8 font-extrabold md:text-3xl md:leading-10">{title}</h1>
       </div>
-      <h1 className="mt-4 text-3xl leading-10 font-extrabold">{title}</h1>
-      <p className="mt-2 leading-6 text-pretty text-muted-foreground">{description}</p>
+      <p className="mt-3 leading-6 text-pretty text-muted-foreground short:hidden">{description}</p>
 
-      <div className="mt-8">{children}</div>
+      <div className="mt-6">{children}</div>
 
-      <p className="mt-8 text-center text-muted-foreground">{footer}</p>
+      <p className="mt-4 text-center text-muted-foreground">{footer}</p>
     </div>
   );
 }
