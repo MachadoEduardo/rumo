@@ -19,6 +19,7 @@ export class NetworkError extends Error {
 type ApiErrorBody = { detail?: { code?: string; message?: string } | unknown };
 
 const GENERIC_ERROR_MESSAGE = "Algo deu errado. Tente de novo.";
+const SERVER_UNAVAILABLE_MESSAGE = "O servidor não respondeu. Tente de novo em instantes.";
 
 async function toApiError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => ({}))) as ApiErrorBody;
@@ -26,6 +27,10 @@ async function toApiError(response: Response): Promise<ApiError> {
   if (detail && typeof detail === "object" && "code" in detail) {
     const { code, message } = detail as { code: string; message?: string };
     return new ApiError(response.status, code, message ?? GENERIC_ERROR_MESSAGE);
+  }
+  // The Next.js proxy answers a bare 500 when the API is down, same as an API crash.
+  if (response.status >= 500) {
+    return new ApiError(response.status, "server_unavailable", SERVER_UNAVAILABLE_MESSAGE);
   }
   const code = response.status === 422 ? "validation_error" : "unexpected_error";
   return new ApiError(response.status, code, GENERIC_ERROR_MESSAGE);

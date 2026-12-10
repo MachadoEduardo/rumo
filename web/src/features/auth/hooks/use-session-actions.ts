@@ -28,13 +28,11 @@ export function useSignUp() {
 }
 
 function useEndSession(endSession: () => Promise<void>) {
-  const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: endSession,
     onSuccess: () => {
-      queryClient.clear();
-      // A full load, so no protected page stays in the router cache after leaving.
+      // A full load clears the query cache and keeps no protected page in the router cache.
+      // Clearing the cache first would refetch /me, get a 401 and race this navigation.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/");
     },
