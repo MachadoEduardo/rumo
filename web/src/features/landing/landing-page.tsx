@@ -1,4 +1,5 @@
 import { LandingMotion } from "./components/landing-motion";
+import { DemonstrationSection } from "./sections/demonstration-section";
 import { HeaderSection } from "./sections/header-section";
 import { HeroSection } from "./sections/hero-section";
 import { HowItWorksSection } from "./sections/how-it-works-section";
@@ -12,6 +13,7 @@ export function LandingPage() {
         <HeroSection />
         <ProblemSection />
         <HowItWorksSection />
+        <DemonstrationSection />
       </main>
     </LandingMotion>
   );
