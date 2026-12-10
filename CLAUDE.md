@@ -34,7 +34,7 @@ Nenhum serviço pago durante o desenvolvimento. O desenvolvedor tem só a assina
 
 ## Código
 
-- Código, identificadores, nomes de tabelas e mensagens de commit em **inglês**. Documentação e textos da interface em **português do Brasil**.
+- Código, identificadores e nomes de tabelas em **inglês**. Documentação, textos da interface e mensagens de commit em **português do Brasil**.
 - Nomes claros e descritivos são a principal forma de documentação. Comentários só quando explicam um porquê que o código não deixa claro; nunca comentários que repetem o código.
 - **Sem emojis** em nenhuma parte do projeto: código, logs, documentação e interface. Na interface, use ícones Lucide.
 - Funções e arquivos pequenos e com uma responsabilidade. Tipagem em todo o código Python (type hints) e TypeScript estrito.
