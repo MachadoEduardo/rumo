@@ -24,7 +24,7 @@ const planeRotation: Record<DumoState, number> = {
   error: 50,
 };
 
-type DumoProps = {
+export type DumoProps = {
   state?: DumoState;
   label?: string;
   className?: string;

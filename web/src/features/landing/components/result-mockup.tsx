@@ -1,4 +1,4 @@
-import { Dumo } from "@/shared/components/brand/dumo";
+import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { cn } from "@/shared/lib/utils";
 
 import { RequirementBadge, type RequirementStatus } from "./requirement-badge";
@@ -51,7 +51,7 @@ export function ResultMockup() {
         className="absolute inset-0 translate-x-2 translate-y-1 rotate-[1.5deg] rounded-2xl border border-brand-100 bg-brand-50"
       />
 
-      <Dumo className="absolute -top-16 left-0 z-10 w-28 sm:-left-8 sm:w-32" />
+      <AnimatedDumo className="absolute -top-16 left-0 z-10 w-28 sm:-left-8 sm:w-32" />
 
       <figure className="relative rounded-2xl border border-border bg-card p-5 shadow-[0_24px_48px_-24px_rgb(29_78_216/0.35)] sm:p-6">
         <figcaption className="sr-only">Exemplo de diagnóstico com dados fictícios</figcaption>
