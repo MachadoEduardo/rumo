@@ -1,0 +1,56 @@
+import Link from "next/link";
+
+import { Logo } from "@/shared/components/brand/logo";
+import { Button } from "@/shared/ui/button";
+
+import { Container } from "../components/container";
+import { MobileMenu } from "../components/mobile-menu";
+import { SIGN_IN_HREF, SIGN_UP_HREF, sectionLinks } from "../landing-links";
+
+const focusRing = "focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none";
+
+export function HeaderSection() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <a
+        href="#conteudo"
+        className="sr-only rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+      >
+        Pular para o conteúdo
+      </a>
+
+      <Container className="flex h-16 items-center justify-between gap-6">
+        <Link href="/" className={`flex h-11 items-center rounded-lg ${focusRing}`}>
+          <Logo />
+        </Link>
+
+        <nav aria-label="Seções" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {sectionLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className={`inline-flex h-11 items-center rounded-full px-4 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${focusRing}`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" asChild className="hidden lg:inline-flex">
+            <Link href={SIGN_IN_HREF}>Entrar</Link>
+          </Button>
+          <Button asChild className="hidden sm:inline-flex">
+            <Link href={SIGN_UP_HREF}>Analisar meu currículo</Link>
+          </Button>
+          <div className="lg:hidden">
+            <MobileMenu />
+          </div>
+        </div>
+      </Container>
+    </header>
+  );
+}
