@@ -35,7 +35,7 @@ from app.shared.clock import utc_now
 logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 3
-# Wait before attempt 2 and before attempt 3 (D-069).
+# Wait before attempt 2 and before attempt 3.
 RETRY_DELAYS = (timedelta(seconds=5), timedelta(seconds=30))
 ONE_ACTIVE_PER_USER_INDEX = "uq_agent_executions_one_active_per_user"
 WORKER_LOST = "worker_lost"

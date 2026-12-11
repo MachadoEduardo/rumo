@@ -1,5 +1,5 @@
 """Simulated flow used to prove the queue, the worker and the progress screen before the
-real agents exist (D-067). Only reachable through the API in development."""
+real agents exist. Only reachable through the API in development."""
 
 from collections.abc import Callable
 

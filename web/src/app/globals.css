@@ -5,7 +5,6 @@
 /* Screens with little height (small phones, landscape, 720p laptops with browser chrome). */
 @custom-variant short (@media (max-height: 700px));
 
-/* Design tokens: docs/modulos/01-fundacao.md (contrast ratios are documented there). */
 :root {
   --background: #ffffff;
   --foreground: #0f1b2d;

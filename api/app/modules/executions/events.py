@@ -1,4 +1,4 @@
-"""Server-Sent Events for one execution (D-066).
+"""Server-Sent Events for one execution.
 
 Every event carries the whole current state (a snapshot), read from the database. Redis
 pub/sub only wakes the stream up, so a missed message delays an update but never shows a

@@ -6,7 +6,7 @@ from app.integrations.queue.job_queue import Job, ReservedJob
 
 
 class RedisJobQueue:
-    """Reliable queue on Redis lists (D-023).
+    """Reliable queue on Redis lists.
 
     - ready: list of jobs waiting; producers push on the left, workers take from the right,
       so the oldest job runs first.
