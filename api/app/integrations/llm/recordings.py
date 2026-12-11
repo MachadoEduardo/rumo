@@ -1,6 +1,4 @@
-"""Recorded answers: a real call is saved once and replayed afterwards with no network and
-no cost (D-073). Recordings live in the public repository, so they only ever hold
-fictional or anonymized content."""
+"""Recordings are versioned in the public repository: only fictional or anonymized content."""
 
 import hashlib
 import json
@@ -26,8 +24,7 @@ class Recording(BaseModel):
 
 
 def request_key(request: LlmRequest) -> str:
-    """SHA-256 of the request as canonical JSON. Sorting the keys and fixing the separators
-    makes the same request always produce the same text, and so the same hash."""
+    """Sorted keys and fixed separators make the same request always hash the same."""
     canonical = json.dumps(
         asdict(request), sort_keys=True, ensure_ascii=False, separators=(",", ":")
     )
@@ -57,7 +54,7 @@ def save_recording(directory: Path, request: LlmRequest, response: LlmResponse) 
 
 
 class RecordedLlmClient:
-    """Replay mode: answers only from recordings and never calls a real provider."""
+    """Replay mode: never calls a real provider."""
 
     provider = "recorded"
 
@@ -72,7 +69,7 @@ class RecordedLlmClient:
 
 
 class RecordingLlmClient:
-    """Record mode: calls the real client it wraps and saves every successful answer."""
+    """Record mode: calls the wrapped client and saves each successful answer."""
 
     def __init__(self, inner: LlmClient, directory: Path) -> None:
         self._inner = inner

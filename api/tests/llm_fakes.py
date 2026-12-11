@@ -5,9 +5,6 @@ from app.integrations.llm.llm_client import LlmRequest, LlmResponse
 
 
 class FakeLlmClient:
-    """Answers every request with a fixed text, or raises a fixed error, and remembers the
-    requests it received."""
-
     provider = "fake"
 
     def __init__(self, text: str = "{}", error: Exception | None = None) -> None:

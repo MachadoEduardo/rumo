@@ -6,8 +6,7 @@ JsonSchema = dict[str, Any]
 
 @dataclass(frozen=True)
 class LlmRequest:
-    """Everything that defines a call. Every field takes part in the recording key, so two
-    requests with the same fields always get the same recorded answer."""
+    """Every field takes part in the recording key."""
 
     model: str
     system_prompt: str
@@ -26,10 +25,9 @@ class LlmResponse:
 
 class LlmClient(Protocol):
     provider: str
-    """Stored with each call: "gemini" or "recorded"."""
 
     def generate(self, request: LlmRequest) -> LlmResponse:
-        """Make exactly one call. Retrying is up to the worker (D-069) or the Validator."""
+        """Make exactly one call; retrying is up to the caller."""
         ...
 
 

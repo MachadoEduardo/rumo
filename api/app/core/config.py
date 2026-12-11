@@ -1,11 +1,12 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+API_DIR = Path(__file__).resolve().parents[2]
+ROOT_ENV_FILE = API_DIR.parent / ".env"
 
 
 class Settings(BaseSettings):
@@ -33,6 +34,23 @@ class Settings(BaseSettings):
 
     jwt_secret: SecretStr = Field(min_length=32)
     session_cookie_secure: bool = False
+
+    llm_mode: Literal["replay", "live", "record"] = "replay"
+    llm_model: str = "gemini-3.5-flash-lite"
+    llm_timeout_seconds: float = Field(default=60, gt=0)
+    llm_recordings_dir: Path = API_DIR / "llm_recordings"
+    gemini_api_key: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def check_llm_mode(self) -> Self:
+        if self.app_env == "test" and self.llm_mode != "replay":
+            raise ValueError("APP_ENV=test requires LLM_MODE=replay: tests never call a provider")
+        if self.llm_mode != "replay" and not self.gemini_key():
+            raise ValueError(f"LLM_MODE={self.llm_mode} requires GEMINI_API_KEY")
+        return self
+
+    def gemini_key(self) -> str:
+        return self.gemini_api_key.get_secret_value() if self.gemini_api_key else ""
 
     def database_url_for(self, database: str) -> str:
         password = self.postgres_password.get_secret_value()
