@@ -1,0 +1,55 @@
+{
+  "request": {
+    "model": "gemini-3.5-flash-lite",
+    "system_prompt": "Você lê vagas de emprego e lista os requisitos que a vaga pede.\nCada requisito é uma frase curta, no português da vaga.\nUse \"required\" para o que a vaga exige e \"preferred\" para diferenciais ou desejáveis.\nNão invente requisitos que o texto não menciona.",
+    "user_prompt": "Pessoa Desenvolvedora Back-end Pleno - Cooperativa Fictícia Horizonte\n\nSobre a vaga\nBuscamos uma pessoa para manter e evoluir as APIs do nosso aplicativo de crédito.\n\nRequisitos\n- Experiência profissional com Python e FastAPI.\n- Modelagem de bancos relacionais com PostgreSQL.\n- Escrita de testes automatizados.\n- Uso diário de Git e revisão de código.\n\nDiferenciais\n- Experiência com filas de processamento, como Redis.\n- Conhecimento de Docker.\n- Inglês para leitura técnica.\n",
+    "output_schema": {
+      "$defs": {
+        "DemoRequirement": {
+          "properties": {
+            "text": {
+              "description": "O requisito em uma frase curta",
+              "title": "Text",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "required",
+                "preferred"
+              ],
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text",
+            "type"
+          ],
+          "title": "DemoRequirement",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/DemoRequirement"
+          },
+          "title": "Requirements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requirements"
+      ],
+      "title": "DemoJobRequirements",
+      "type": "object"
+    }
+  },
+  "response": {
+    "text": "{\n  \"requirements\": [\n    {\n      \"text\": \"Experiência profissional com Python e FastAPI\",\n      \"type\": \"required\"\n    },\n    {\n      \"text\": \"Modelagem de bancos relacionais com PostgreSQL\",\n      \"type\": \"required\"\n    },\n    {\n      \"text\": \"Escrita de testes automatizados\",\n      \"type\": \"required\"\n    },\n    {\n      \"text\": \"Uso diário de Git e revisão de código\",\n      \"type\": \"required\"\n    },\n    {\n      \"text\": \"Experiência com filas de processamento, como Redis\",\n      \"type\": \"preferred\"\n    },\n    {\n      \"text\": \"Conhecimento de Docker\",\n      \"type\": \"preferred\"\n    },\n    {\n      \"text\": \"Inglês para leitura técnica\",\n      \"type\": \"preferred\"\n    }\n  ]\n}",
+    "model": "gemini-3.5-flash-lite",
+    "input_tokens": 182,
+    "output_tokens": 213
+  },
+  "recorded_at": "2026-12-11T19:50:37.798987Z"
+}

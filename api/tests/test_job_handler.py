@@ -18,7 +18,7 @@ from app.modules.executions.models import AgentExecution, ExecutionStatus
 from app.modules.executions.notifier import execution_channel, redis_notifier
 from app.modules.executions.service import start_execution
 from app.shared.clock import utc_now
-from tests.llm_fakes import FakeLlmClient
+from tests.llm_fakes import DEMO_ANSWER, FakeLlmClient
 
 WORKER = "worker-a"
 DELAYED_KEY = "rumo:queue:test:delayed"
@@ -57,7 +57,13 @@ def start_and_reserve(
 
 def handle(db: Session, queue: RedisJobQueue, reserved: ReservedJob) -> None:
     handle_job(
-        queue, WORKER, reserved, lambda: nullcontext(db), ignore, FakeLlmClient(), sleep=no_sleep
+        queue,
+        WORKER,
+        reserved,
+        lambda: nullcontext(db),
+        ignore,
+        FakeLlmClient(DEMO_ANSWER),
+        sleep=no_sleep,
     )
 
 

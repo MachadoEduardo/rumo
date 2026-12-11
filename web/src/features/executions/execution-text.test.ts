@@ -50,4 +50,22 @@ describe("labels and messages", () => {
     expect(errorMessage("anything")).toBe("Algo deu errado durante o processamento.");
     expect(errorMessage(null)).toBe("Algo deu errado durante o processamento.");
   });
+
+  it.each([
+    "llm_rate_limited",
+    "llm_quota_exhausted",
+    "llm_unavailable",
+    "llm_invalid_response",
+    "llm_auth_failed",
+    "llm_request_rejected",
+    "llm_recording_missing",
+  ])("has a specific message for the model error %s", (code) => {
+    expect(errorMessage(code)).not.toBe(errorMessage(null));
+  });
+
+  it("tells when to try again after the daily limit", () => {
+    expect(errorMessage("llm_quota_exhausted")).toBe(
+      "O limite diário do modelo gratuito acabou. Tente de novo amanhã.",
+    );
+  });
 });

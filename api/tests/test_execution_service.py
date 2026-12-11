@@ -26,7 +26,7 @@ from app.modules.executions.service import (
     start_execution,
 )
 from app.shared.clock import utc_now
-from tests.llm_fakes import FakeLlmClient
+from tests.llm_fakes import DEMO_ANSWER, FakeLlmClient
 
 
 class RecordingQueue:
@@ -72,7 +72,7 @@ def start(db: Session, user: User, flow_type: str = "demo.success") -> AgentExec
 
 def run(db: Session, execution: AgentExecution, notify: NotificationLog | None = None):
     return process_execution(
-        db, execution.id, notify or NotificationLog(), FakeLlmClient(), sleep=no_sleep
+        db, execution.id, notify or NotificationLog(), FakeLlmClient(DEMO_ANSWER), sleep=no_sleep
     )
 
 

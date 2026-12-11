@@ -10,6 +10,14 @@ const ERROR_MESSAGES: Record<string, string> = {
   demo_simulated_failure:
     "A análise da vaga falhou em todas as tentativas. Essa falha foi simulada.",
   worker_lost: "O processamento parou no meio do caminho.",
+  llm_rate_limited:
+    "O modelo recebeu pedidos demais em pouco tempo. Tente de novo em alguns minutos.",
+  llm_quota_exhausted: "O limite diário do modelo gratuito acabou. Tente de novo amanhã.",
+  llm_unavailable: "O modelo não respondeu. Tente de novo em alguns minutos.",
+  llm_invalid_response: "O modelo respondeu fora do formato esperado.",
+  llm_auth_failed: "O modelo recusou o pedido.",
+  llm_request_rejected: "O modelo recusou o pedido.",
+  llm_recording_missing: "Não há resposta gravada para esse pedido.",
 };
 
 const DEFAULT_ERROR_MESSAGE = "Algo deu errado durante o processamento.";

@@ -19,6 +19,9 @@ class FakeLlmClient:
         return LlmResponse(text=self._text, model=request.model, input_tokens=120, output_tokens=30)
 
 
+DEMO_ANSWER = '{"requirements": [{"text": "Python e FastAPI", "type": "required"}]}'
+"""A valid answer for the demonstration flow's contract."""
+
 SAMPLE_REQUEST = LlmRequest(
     model="test-model",
     system_prompt="Extraia os requisitos da vaga.",
