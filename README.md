@@ -41,6 +41,16 @@ pnpm dev
 
 ## Verificações
 
+O GitHub Actions (`.github/workflows/ci.yml`) roda lint, formatação, tipos e testes da API e do frontend a cada push na `main` e em cada pull request.
+
+Localmente, um hook de pre-commit roda só o lint e a formatação da parte alterada. Ative uma vez por clone:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+Para rodar tudo à mão:
+
 ```powershell
 # API
 cd api
@@ -52,6 +62,8 @@ uvx pip-audit --path .venv\Lib\site-packages
 # Frontend
 cd web
 pnpm lint
+pnpm format:check   # pnpm format corrige
+pnpm typecheck
 pnpm test
 pnpm build
 pnpm audit

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Only the fast checks; types and tests run in CI.
+set -e
+
+root=$(git rev-parse --show-toplevel)
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if echo "$staged" | grep -q '^api/'; then
+  echo "pre-commit: Ruff (api)"
+  cd "$root/api"
+  uv run --quiet ruff check .
+  uv run --quiet ruff format --check .
+fi
+
+if echo "$staged" | grep -q '^web/'; then
+  echo "pre-commit: ESLint e Prettier (web)"
+  cd "$root/web"
+  pnpm --silent lint
+  pnpm --silent format:check
+fi
