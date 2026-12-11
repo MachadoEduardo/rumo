@@ -5,13 +5,19 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
-import type { DumoState } from "@/shared/components/brand/dumo";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import type { Execution, ExecutionStatus, ExecutionStep, StepStatus } from "../api";
+import type { Execution, ExecutionStatus, StepStatus } from "../api";
 import { errorMessage, formatDuration, stepLabel, stepStatusText } from "../execution-text";
+import {
+  announcement,
+  currentStepIndex,
+  dumoStateFor,
+  secondsUntil,
+  totalDuration,
+} from "../execution-view";
 import type { StreamConnection } from "../hooks/use-execution-stream";
 import { useNow } from "../hooks/use-now";
 
@@ -22,31 +28,9 @@ const DESCRIPTION_TONE: Partial<Record<ExecutionStatus, string>> = {
   failed: "text-danger",
 };
 
-const DUMO_STATE: Record<ExecutionStatus, DumoState> = {
-  pending: "processing",
-  running: "processing",
-  retry_scheduled: "uncertain",
-  succeeded: "success",
-  failed: "error",
-};
-
-/** The step the Dumo stands next to: the one running, the one that failed, or the last one. */
-function currentStepIndex(steps: ExecutionStep[]): number {
-  const active = steps.findIndex((step) => step.status === "running" || step.status === "failed");
-  if (active !== -1) return active;
-  const firstPending = steps.findIndex((step) => step.status === "pending");
-  return firstPending === -1 ? steps.length - 1 : Math.max(firstPending - 1, 0);
-}
-
-function totalDuration(execution: Execution): number | null {
-  const lastFinished = execution.steps.at(-1)?.finished_at;
-  return lastFinished ? Date.parse(lastFinished) - Date.parse(execution.created_at) : null;
-}
-
 function RetryCountdown({ execution }: { execution: Execution }) {
-  const target = execution.next_attempt_at ? Date.parse(execution.next_attempt_at) : null;
-  const now = useNow(target !== null);
-  const seconds = target === null ? 0 : Math.ceil((target - now) / 1000);
+  const now = useNow(execution.next_attempt_at !== null);
+  const seconds = execution.next_attempt_at ? secondsUntil(execution.next_attempt_at, now) : 0;
   const when = seconds > 0 ? `em ${seconds} s` : "agora";
 
   return (
@@ -87,32 +71,6 @@ function heading(execution: Execution): { title: string; description: ReactNode 
     }
     case "failed":
       return { title: "A análise não terminou", description: errorMessage(execution.error_code) };
-  }
-}
-
-/** The wait as scheduled, from the failure to the next attempt; stable, unlike a countdown. */
-function retryDelayText(execution: Execution): string {
-  const failedAt = execution.steps.find((step) => step.status === "failed")?.finished_at;
-  if (!failedAt || !execution.next_attempt_at) return "em instantes";
-  const delay = Date.parse(execution.next_attempt_at) - Date.parse(failedAt);
-  return `em ${formatDuration(Math.round(delay / 1000) * 1000)}`;
-}
-
-function announcement(execution: Execution): string {
-  const running = execution.steps.find((step) => step.status === "running");
-  switch (execution.status) {
-    case "pending":
-      return "Análise na fila.";
-    case "running":
-      return running ? `${stepLabel(running.key)}.` : "Análise começou.";
-    case "retry_scheduled":
-      return `Uma etapa falhou. Tentativa ${execution.attempt_number + 1} de ${
-        execution.max_attempts
-      } ${retryDelayText(execution)}.`;
-    case "succeeded":
-      return "Análise concluída.";
-    case "failed":
-      return `A análise não terminou. ${errorMessage(execution.error_code)}`;
   }
 }
 
@@ -165,7 +123,7 @@ function FlightRoute({ execution }: { execution: Execution }) {
           <div className="w-14 shrink-0 sm:w-16">
             {index === currentIndex && (
               <motion.div layoutId="execution-dumo" transition={DUMO_FLIGHT}>
-                <AnimatedDumo state={DUMO_STATE[execution.status]} className="w-full min-w-0" />
+                <AnimatedDumo state={dumoStateFor(execution.status)} className="w-full min-w-0" />
               </motion.div>
             )}
           </div>
