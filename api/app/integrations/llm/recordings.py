@@ -48,7 +48,7 @@ def save_recording(directory: Path, request: LlmRequest, response: LlmResponse) 
     directory.mkdir(parents=True, exist_ok=True)
     # Written aside and then renamed, so an interruption never leaves half a recording.
     partial = path.with_suffix(".json.partial")
-    partial.write_text(recording.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    partial.write_text(recording.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
     partial.replace(path)
     return path
 

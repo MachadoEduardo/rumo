@@ -76,6 +76,7 @@ def test_recording_file_is_readable_json_with_request_and_response(tmp_path: Pat
     assert saved["response"]["output_tokens"] == 30
     assert "recorded_at" in saved
     assert list(tmp_path.iterdir()) == [recording_path(tmp_path, request)]
+    assert b"\r\n" not in recording_path(tmp_path, request).read_bytes()
 
 
 def test_record_saves_nothing_when_the_real_call_fails(tmp_path: Path) -> None:
