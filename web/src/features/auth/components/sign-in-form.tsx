@@ -44,7 +44,8 @@ export function SignInForm() {
       dumoState={dumoStateFor(signIn, "invalid_credentials")}
       footer={
         <>
-          Ainda não tem conta? <InlineLink href="/cadastro" className="inline-flex min-h-11 items-center">
+          Ainda não tem conta?{" "}
+          <InlineLink href="/cadastro" className="inline-flex min-h-11 items-center">
             Criar conta
           </InlineLink>
         </>

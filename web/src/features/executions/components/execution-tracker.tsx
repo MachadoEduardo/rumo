@@ -42,7 +42,11 @@ export function ExecutionTracker({ executionId, onRetry, isRetrying }: Execution
         {notFound ? "Ela pode ter sido apagada." : "A conexão com o servidor falhou."}
       </p>
       {!notFound && (
-        <Button variant="outline" onClick={() => void query.refetch()} className="mt-4 w-full sm:w-auto">
+        <Button
+          variant="outline"
+          onClick={() => void query.refetch()}
+          className="mt-4 w-full sm:w-auto"
+        >
           <RotateCw aria-hidden="true" />
           Tentar de novo
         </Button>

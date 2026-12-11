@@ -136,7 +136,11 @@ export function DemonstrationPage() {
         ) : activeQuery.isError && !executionId ? (
           <div role="alert" className="rounded-2xl border border-border bg-card p-5">
             <p className="leading-6">Não foi possível verificar se há uma análise em andamento.</p>
-            <Button variant="outline" onClick={() => void activeQuery.refetch()} className="mt-4 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              onClick={() => void activeQuery.refetch()}
+              className="mt-4 w-full sm:w-auto"
+            >
               <RotateCw aria-hidden="true" />
               Tentar de novo
             </Button>

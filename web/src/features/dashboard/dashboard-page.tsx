@@ -25,7 +25,10 @@ function DashboardSkeleton() {
 
 function DashboardError({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: boolean }) {
   return (
-    <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-6 py-12 text-center">
+    <div
+      role="alert"
+      className="mx-auto flex max-w-md flex-col items-center gap-6 py-12 text-center"
+    >
       <AnimatedDumo state="error" className="w-28" />
       <div>
         <h1 className="text-2xl leading-8 font-bold">Não foi possível carregar seu painel</h1>

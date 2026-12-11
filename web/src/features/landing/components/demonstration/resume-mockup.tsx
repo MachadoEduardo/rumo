@@ -25,10 +25,7 @@ export function ResumeMockup({ annotations }: ResumeMockupProps) {
 
       const style = requirementStatusStyles[annotation.status];
       return (
-        <mark
-          key={index}
-          className={cn("rounded px-1 font-medium", style.background, style.text)}
-        >
+        <mark key={index} className={cn("rounded px-1 font-medium", style.background, style.text)}>
           {part.text}
           <span
             className={cn(

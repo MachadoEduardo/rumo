@@ -2,7 +2,10 @@
 
 import { motion } from "motion/react";
 
-import { RequirementBadge, type RequirementStatus } from "@/shared/components/diagnosis/requirement-badge";
+import {
+  RequirementBadge,
+  type RequirementStatus,
+} from "@/shared/components/diagnosis/requirement-badge";
 import { IllustrationFrame, popIn } from "./illustration-frame";
 
 const EXAMPLE_SCORE = 78;

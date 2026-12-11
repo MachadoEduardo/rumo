@@ -59,7 +59,8 @@ export function SignUpForm() {
       dumoState={dumoStateFor(signUp, "email_taken")}
       footer={
         <>
-          Já tem conta? <InlineLink href="/entrar" className="inline-flex min-h-11 items-center">
+          Já tem conta?{" "}
+          <InlineLink href="/entrar" className="inline-flex min-h-11 items-center">
             Entrar
           </InlineLink>
         </>

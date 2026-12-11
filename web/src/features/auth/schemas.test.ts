@@ -34,7 +34,9 @@ describe("signUpSchema", () => {
   });
 
   it("does not require uppercase letters, numbers or symbols", () => {
-    expect(signUpSchema.safeParse({ ...validSignUp, password: "somenteletras" }).success).toBe(true);
+    expect(signUpSchema.safeParse({ ...validSignUp, password: "somenteletras" }).success).toBe(
+      true,
+    );
   });
 });
 
@@ -46,6 +48,8 @@ describe("signInSchema", () => {
   });
 
   it("does not apply the sign-up length rule, so older passwords still work", () => {
-    expect(signInSchema.safeParse({ email: "ana@example.com", password: "curta" }).success).toBe(true);
+    expect(signInSchema.safeParse({ email: "ana@example.com", password: "curta" }).success).toBe(
+      true,
+    );
   });
 });

@@ -34,7 +34,10 @@ export function FlightTrail() {
         variants={{
           hidden: { pathLength: 0 },
           drawn: { pathLength: 1, transition: { duration: 0 } },
-          looping: { pathLength: [0, 1, 1, 0], transition: { ...cycle, times: [0, 0.45, 0.55, 1] } },
+          looping: {
+            pathLength: [0, 1, 1, 0],
+            transition: { ...cycle, times: [0, 0.45, 0.55, 1] },
+          },
         }}
       />
       <motion.circle

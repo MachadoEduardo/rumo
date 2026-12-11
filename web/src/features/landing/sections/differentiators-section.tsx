@@ -77,7 +77,9 @@ export function DifferentiatorsSection() {
                     aria-hidden="true"
                     className={cn(
                       "absolute top-1 left-0 size-4 rounded-full ring-4 ring-background lg:top-[-7px]",
-                      upcoming ? "border-2 border-dashed border-brand-500 bg-background" : "bg-primary",
+                      upcoming
+                        ? "border-2 border-dashed border-brand-500 bg-background"
+                        : "bg-primary",
                     )}
                   />
                   <h3 className="flex flex-wrap items-center gap-2 text-xl leading-7 font-bold">

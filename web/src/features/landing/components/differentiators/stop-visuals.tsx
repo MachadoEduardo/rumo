@@ -2,7 +2,10 @@ import { ArrowRight, Check, CircleHelp, Pencil } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 
-import { requirementStatusStyles, type RequirementStatus } from "@/shared/components/diagnosis/requirement-badge";
+import {
+  requirementStatusStyles,
+  type RequirementStatus,
+} from "@/shared/components/diagnosis/requirement-badge";
 
 const formulaStatuses: RequirementStatus[] = ["met", "met", "met", "partial"];
 
@@ -53,8 +56,8 @@ export function UncertainVisual() {
     >
       <CircleHelp className="size-4 shrink-0" strokeWidth={1.75} />
       <span>
-        <strong className="font-semibold">Incerto:</strong> cita AWS, mas sem projeto que mostre
-        o uso.
+        <strong className="font-semibold">Incerto:</strong> cita AWS, mas sem projeto que mostre o
+        uso.
       </span>
     </p>
   );

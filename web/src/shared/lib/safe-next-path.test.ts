@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_SIGNED_IN_PATH, safeNextPath, signInPathFor } from "./safe-next-path";
 
 describe("safeNextPath", () => {
-  it.each(["/painel", "/painel?aba=historico", "/curriculos/123"])("keeps internal path %s", (path) => {
-    expect(safeNextPath(path)).toBe(path);
-  });
+  it.each(["/painel", "/painel?aba=historico", "/curriculos/123"])(
+    "keeps internal path %s",
+    (path) => {
+      expect(safeNextPath(path)).toBe(path);
+    },
+  );
 
   it.each([
     null,

@@ -25,7 +25,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${geist.variable} ${manrope.variable} h-full scroll-smooth`}>
+    <html
+      lang="pt-BR"
+      data-scroll-behavior="smooth"
+      className={`${geist.variable} ${manrope.variable} h-full scroll-smooth`}
+    >
       <body className="flex min-h-full flex-col">
         <AppProviders>{children}</AppProviders>
       </body>

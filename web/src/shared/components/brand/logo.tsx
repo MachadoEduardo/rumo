@@ -8,7 +8,12 @@ type LogoMarkProps = {
 
 export function LogoMark({ className }: LogoMarkProps) {
   return (
-    <svg viewBox="1 12 108 64" fill="none" aria-hidden="true" className={cn("h-7 w-auto", className)}>
+    <svg
+      viewBox="1 12 108 64"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-7 w-auto", className)}
+    >
       <PaperPlane strokeWidth={5} />
     </svg>
   );
