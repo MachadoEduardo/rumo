@@ -4,6 +4,7 @@ from collections.abc import Callable
 from datetime import timedelta
 
 from app.core.database import SessionOpener
+from app.integrations.llm.llm_client import LlmClient
 from app.integrations.queue.job_queue import JobQueue, ReservedJob
 from app.modules.executions.flows import Notifier
 from app.modules.executions.service import process_execution
@@ -20,6 +21,7 @@ def handle_job(
     reserved: ReservedJob,
     open_session: SessionOpener,
     notify: Notifier,
+    llm: LlmClient,
     sleep: Callable[[float], None] = time.sleep,
 ) -> None:
     """Process one reserved job and acknowledge it.
@@ -30,7 +32,7 @@ def handle_job(
     job = reserved.job
     try:
         with open_session() as db:
-            result = process_execution(db, job.execution_id, notify, sleep)
+            result = process_execution(db, job.execution_id, notify, llm, sleep)
         if result.retry_at is not None:
             queue.enqueue_at(job, result.retry_at)
     except Exception:

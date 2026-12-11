@@ -1,8 +1,10 @@
 import uuid
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import CheckConstraint, DateTime, Index, String, Text, UniqueConstraint, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 
 from app.modules.auth.models import User
@@ -124,3 +126,48 @@ class AgentExecutionStep(SQLModel, table=True):
     error_code: str | None = Field(default=None, max_length=60)
     started_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
     finished_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+
+
+class AgentCallStatus(StrEnum):
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class AgentCall(SQLModel, table=True):
+    """One call to a language model, made inside a step. Prompts and answer are stored as
+    sent and received: prompts change over time, and evaluation needs the exact text."""
+
+    __tablename__ = "agent_calls"
+    __table_args__ = (
+        status_check("agent_calls", AgentCallStatus),
+        finished_after_started_check("agent_calls"),
+        CheckConstraint(
+            "status = 'failed' OR (response_text IS NOT NULL"
+            " AND input_tokens IS NOT NULL AND output_tokens IS NOT NULL)",
+            name="ck_agent_calls_succeeded_has_answer",
+        ),
+        CheckConstraint(
+            "status = 'succeeded' OR error_code IS NOT NULL",
+            name="ck_agent_calls_failed_has_error_code",
+        ),
+        CheckConstraint("input_tokens >= 0", name="ck_agent_calls_input_tokens_not_negative"),
+        CheckConstraint("output_tokens >= 0", name="ck_agent_calls_output_tokens_not_negative"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid7, primary_key=True)
+    step_id: uuid.UUID = Field(
+        foreign_key="agent_execution_steps.id", index=True, ondelete="CASCADE"
+    )
+    provider: str = Field(max_length=20)
+    model: str = Field(max_length=60)
+    status: AgentCallStatus = Field(sa_type=String(20))
+    error_code: str | None = Field(default=None, max_length=60)
+    error_detail: str | None = Field(default=None, sa_type=Text)
+    system_prompt: str = Field(sa_type=Text)
+    user_prompt: str = Field(sa_type=Text)
+    output_schema: dict[str, Any] = Field(sa_type=JSONB)
+    response_text: str | None = Field(default=None, sa_type=Text)
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    started_at: datetime = Field(sa_type=DateTime(timezone=True))
+    finished_at: datetime = Field(sa_type=DateTime(timezone=True))

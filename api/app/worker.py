@@ -17,8 +17,10 @@ from types import FrameType
 
 from redis.exceptions import RedisError
 
+from app.core.config import get_settings
 from app.core.database import open_session
 from app.core.redis import create_redis_client
+from app.integrations.llm.build import build_llm_client
 from app.integrations.queue.job_queue import JobQueue
 from app.integrations.queue.redis_job_queue import RedisJobQueue
 from app.modules.executions.job_handler import handle_job
@@ -63,6 +65,8 @@ def run_worker() -> None:
     client = create_redis_client(socket_timeout=RESERVE_WAIT.total_seconds() + 5)
     queue = RedisJobQueue(client)
     notify = redis_notifier(client)
+    settings = get_settings()
+    llm = build_llm_client(settings)
 
     stopping = threading.Event()
     stop_on_signals(stopping)
@@ -71,7 +75,9 @@ def run_worker() -> None:
     threading.Thread(
         target=keep_beating, args=(queue, worker_id, stopping), name="heartbeat", daemon=True
     ).start()
-    logger.info("Worker %s waiting for jobs", worker_id)
+    logger.info(
+        "Worker %s waiting for jobs (LLM %s, %s)", worker_id, settings.llm_mode, settings.llm_model
+    )
 
     next_recovery = 0.0
     try:
@@ -86,7 +92,7 @@ def run_worker() -> None:
                 if reserved is None:
                     continue
                 logger.info("Running execution %s", reserved.job.execution_id)
-                handle_job(queue, worker_id, reserved, open_session, notify)
+                handle_job(queue, worker_id, reserved, open_session, notify, llm)
             except RedisError:
                 logger.exception("Redis unavailable, trying again shortly")
                 stopping.wait(REDIS_DOWN_PAUSE.total_seconds())

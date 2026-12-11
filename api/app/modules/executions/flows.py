@@ -5,6 +5,8 @@ from uuid import UUID
 
 from sqlmodel import Session
 
+from app.integrations.llm.llm_client import LlmClient, LlmError
+from app.modules.executions.llm_calls import PERMANENT_LLM_ERRORS, StepLlmClient
 from app.modules.executions.models import (
     AgentExecutionAttempt,
     AgentExecutionStep,
@@ -36,7 +38,13 @@ class PermanentExecutionError(ExecutionError):
 
 
 def error_code_of(error: Exception) -> str:
-    return error.code if isinstance(error, ExecutionError) else ExecutionError.code
+    if isinstance(error, (ExecutionError, LlmError)):
+        return error.code
+    return ExecutionError.code
+
+
+def is_permanent(error: Exception) -> bool:
+    return isinstance(error, (PermanentExecutionError, *PERMANENT_LLM_ERRORS))
 
 
 class ExecutionContext:
@@ -48,9 +56,12 @@ class ExecutionContext:
         attempt: AgentExecutionAttempt,
         steps: list[AgentExecutionStep],
         notify: Notifier,
+        llm: LlmClient,
         sleep: Callable[[float], None],
     ) -> None:
         self._db = db
+        self._llm = llm
+        self._current_step: AgentExecutionStep | None = None
         self._attempt = attempt
         self._steps = {step.step_key: step for step in steps}
         self._notify = notify
@@ -59,6 +70,13 @@ class ExecutionContext:
     @property
     def attempt_number(self) -> int:
         return self._attempt.number
+
+    @property
+    def llm(self) -> LlmClient:
+        """A client that records each call under the step running now."""
+        if self._current_step is None:
+            raise RuntimeError("LLM calls must happen inside context.step(...)")
+        return StepLlmClient(self._llm, self._db, self._current_step.id)
 
     def pause(self, seconds: float) -> None:
         self._sleep(seconds)
@@ -79,6 +97,7 @@ class ExecutionContext:
         step.status = StepStatus.RUNNING
         step.started_at = utc_now()
         self._save(step)
+        self._current_step = step
         try:
             yield
         except Exception as error:
@@ -87,6 +106,8 @@ class ExecutionContext:
             step.finished_at = utc_now()
             self._save(step)
             raise
+        finally:
+            self._current_step = None
         step.status = StepStatus.SUCCEEDED
         step.finished_at = utc_now()
         self._save(step)

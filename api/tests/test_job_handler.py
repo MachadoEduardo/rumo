@@ -18,6 +18,7 @@ from app.modules.executions.models import AgentExecution, ExecutionStatus
 from app.modules.executions.notifier import execution_channel, redis_notifier
 from app.modules.executions.service import start_execution
 from app.shared.clock import utc_now
+from tests.llm_fakes import FakeLlmClient
 
 WORKER = "worker-a"
 DELAYED_KEY = "rumo:queue:test:delayed"
@@ -55,7 +56,9 @@ def start_and_reserve(
 
 
 def handle(db: Session, queue: RedisJobQueue, reserved: ReservedJob) -> None:
-    handle_job(queue, WORKER, reserved, lambda: nullcontext(db), ignore, sleep=no_sleep)
+    handle_job(
+        queue, WORKER, reserved, lambda: nullcontext(db), ignore, FakeLlmClient(), sleep=no_sleep
+    )
 
 
 def scheduled_in_seconds(redis_client: Redis) -> list[float]:
@@ -101,7 +104,7 @@ def test_infrastructure_failure_puts_the_job_back_shortly(
         raise ConnectionError("database is down")
         yield db
 
-    handle_job(queue, WORKER, reserved, database_down, ignore, sleep=no_sleep)
+    handle_job(queue, WORKER, reserved, database_down, ignore, FakeLlmClient(), sleep=no_sleep)
 
     assert redis_client.llen(PROCESSING_KEY) == 0
     assert scheduled_in_seconds(redis_client) == [pytest.approx(5, abs=1)]

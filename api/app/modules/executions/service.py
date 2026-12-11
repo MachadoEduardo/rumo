@@ -11,13 +11,14 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 
+from app.integrations.llm.llm_client import LlmClient
 from app.integrations.queue.job_queue import Job, JobQueue
 from app.modules.executions.flows import (
     ExecutionContext,
     Flow,
     Notifier,
-    PermanentExecutionError,
     error_code_of,
+    is_permanent,
 )
 from app.modules.executions.models import (
     ACTIVE_EXECUTION_STATUSES,
@@ -241,7 +242,7 @@ def record_failure(
     attempt.finished_at = utc_now()
     db.add(attempt)
 
-    if isinstance(error, PermanentExecutionError) or attempt.number >= MAX_ATTEMPTS:
+    if is_permanent(error) or attempt.number >= MAX_ATTEMPTS:
         finish(db, execution, ExecutionStatus.FAILED, notify)
         return ProcessResult(ProcessOutcome.FAILED)
 
@@ -258,6 +259,7 @@ def process_execution(
     db: Session,
     execution_id: UUID,
     notify: Notifier,
+    llm: LlmClient,
     sleep: Callable[[float], None] = time.sleep,
 ) -> ProcessResult:
     """Run one attempt of an execution. Safe to call twice for the same job: a finished
@@ -277,7 +279,7 @@ def process_execution(
     notify(execution.id)
 
     try:
-        flow.run(ExecutionContext(db, attempt, steps, notify, sleep))
+        flow.run(ExecutionContext(db, attempt, steps, notify, llm, sleep))
     except Exception as error:
         return record_failure(db, execution, attempt, error, notify)
 
