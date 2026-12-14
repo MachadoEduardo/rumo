@@ -88,8 +88,8 @@ describe("retry announcement", () => {
   });
 
   it("says the scheduled wait, not a countdown", () => {
-    expect(retryDelayText(waiting)).toBe("em 30 s");
-    expect(announcement(waiting)).toBe("Uma etapa falhou. Tentativa 3 de 3 em 30 s.");
+    expect(retryDelayText(waiting)).toBe("em 30 s");
+    expect(announcement(waiting)).toBe("Uma etapa falhou. Tentativa 3 de 3 em 30 s.");
   });
 
   it("names the running step", () => {

@@ -32,13 +32,16 @@ export function errorMessage(code: string | null): string {
 
 const secondsFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 
+const NO_BREAK_SPACE = " ";
+
 export function formatDuration(milliseconds: number): string {
   const seconds = Math.max(milliseconds, 0) / 1000;
-  if (seconds < 10) return `${secondsFormat.format(seconds)} s`;
-  if (seconds < 60) return `${Math.round(seconds)} s`;
+  if (seconds < 10) return `${secondsFormat.format(seconds)}${NO_BREAK_SPACE}s`;
+  if (seconds < 60) return `${Math.round(seconds)}${NO_BREAK_SPACE}s`;
   const minutes = Math.floor(seconds / 60);
   const rest = Math.round(seconds % 60);
-  return rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`;
+  const minutesText = `${minutes}${NO_BREAK_SPACE}min`;
+  return rest === 0 ? minutesText : `${minutesText} ${rest}${NO_BREAK_SPACE}s`;
 }
 
 export function stepDuration(step: ExecutionStep): number | null {

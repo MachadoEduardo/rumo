@@ -1,8 +1,8 @@
 "use client";
 
 import { Check, Loader2, RotateCw, WifiOff, X } from "lucide-react";
-import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { cn } from "@/shared/lib/utils";
@@ -31,7 +31,7 @@ const DESCRIPTION_TONE: Partial<Record<ExecutionStatus, string>> = {
 function RetryCountdown({ execution }: { execution: Execution }) {
   const now = useNow(execution.next_attempt_at !== null);
   const seconds = execution.next_attempt_at ? secondsUntil(execution.next_attempt_at, now) : 0;
-  const when = seconds > 0 ? `em ${seconds} s` : "agora";
+  const when = seconds > 0 ? `em ${formatDuration(seconds * 1000)}` : "agora";
 
   return (
     <>
@@ -164,6 +164,24 @@ function ConnectionLostNotice({ onReconnect }: { onReconnect: () => void }) {
   );
 }
 
+function useRevealOnFailure(status: ExecutionStatus) {
+  const targetRef = useRef<HTMLButtonElement>(null);
+  const previousStatus = useRef(status);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (status === "failed" && previousStatus.current !== "failed") {
+      targetRef.current?.scrollIntoView({
+        block: "nearest",
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+    previousStatus.current = status;
+  }, [status, prefersReducedMotion]);
+
+  return targetRef;
+}
+
 type ExecutionProgressProps = {
   execution: Execution;
   connection: StreamConnection;
@@ -180,6 +198,7 @@ export function ExecutionProgress({
   isRetrying = false,
 }: ExecutionProgressProps) {
   const { title, description } = heading(execution);
+  const retryButtonRef = useRevealOnFailure(execution.status);
 
   return (
     <section
@@ -212,7 +231,12 @@ export function ExecutionProgress({
       <FlightRoute execution={execution} />
 
       {execution.status === "failed" && onRetry && (
-        <Button onClick={onRetry} disabled={isRetrying} className="mt-4 w-full sm:w-auto">
+        <Button
+          ref={retryButtonRef}
+          onClick={onRetry}
+          disabled={isRetrying}
+          className="mt-4 w-full scroll-mb-6 sm:w-auto"
+        >
           <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
           Tentar de novo
         </Button>
