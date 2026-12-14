@@ -39,6 +39,28 @@ pnpm install
 pnpm dev
 ```
 
+## Modelo de linguagem
+
+O worker chama o modelo (Gemini, plano gratuito) conforme o `LLM_MODE` do `.env`, lido na partida. O log do worker mostra o modo e o modelo em uso.
+
+| Modo | O que faz |
+|---|---|
+| `replay` (padrão) | Responde só com as gravações de `api/llm_recordings/`, sem rede. Um pedido sem gravação falha com `llm_recording_missing` |
+| `live` | Chama o Gemini. Precisa de `GEMINI_API_KEY` |
+| `record` | Chama o Gemini e salva a resposta como gravação. Precisa de `GEMINI_API_KEY` |
+
+Os testes rodam sempre em `replay`. As gravações ficam neste repositório público, então só conteúdo fictício ou anonimizado vai para o Gemini.
+
+### Gravar uma resposta nova
+
+A gravação é encontrada pelo hash do modelo, dos prompts e do schema. Mudar qualquer um deles exige gravar de novo; até lá, o `replay` responde `llm_recording_missing`. Na demonstração, um teste do `pytest` também falha.
+
+1. No `.env`, troque para `LLM_MODE=record` e preencha `GEMINI_API_KEY` com uma chave do Google AI Studio.
+2. Reinicie o worker e rode o fluxo uma vez. Para a demonstração: http://localhost:3000/painel/demonstracao, "Simular sucesso".
+3. Abra o arquivo novo em `api/llm_recordings/` e confira o pedido e a resposta.
+4. Volte para `LLM_MODE=replay`, reinicie o worker, apague a gravação que deixou de ser usada e rode `uv run pytest`.
+5. Versione o arquivo novo.
+
 ## Verificações
 
 O GitHub Actions (`.github/workflows/ci.yml`) roda lint, formatação, tipos e testes da API e do frontend a cada push na `main` e em cada pull request.
