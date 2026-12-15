@@ -1,0 +1,80 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { isApiError } from "@/shared/lib/api-client";
+
+import {
+  confirmResumeContent,
+  deleteResume,
+  fetchResume,
+  fetchResumes,
+  importResumeAgain,
+  type ResumeDetail,
+  resumeListQueryKey,
+  resumeQueryKey,
+  resumesQueryKey,
+  uploadResume,
+} from "../api";
+import type { ResumeContent } from "../resume-content";
+
+const IMPORTING_REFRESH_MS = 3000;
+
+export function useResumes() {
+  return useQuery({
+    queryKey: resumeListQueryKey,
+    queryFn: fetchResumes,
+    refetchInterval: ({ state }) =>
+      state.data?.some(({ status }) => status === "importing") ? IMPORTING_REFRESH_MS : false,
+  });
+}
+
+export function useResume(resumeId: string) {
+  return useQuery({
+    queryKey: resumeQueryKey(resumeId),
+    queryFn: () => fetchResume(resumeId),
+    // The import has its own live stream; a refetch here would change screens by surprise.
+    refetchOnReconnect: false,
+  });
+}
+
+function useKeepResume() {
+  const queryClient = useQueryClient();
+
+  return (resume: ResumeDetail) => {
+    queryClient.setQueryData(resumeQueryKey(resume.id), resume);
+    void queryClient.invalidateQueries({ queryKey: resumeListQueryKey });
+  };
+}
+
+export function useUploadResume() {
+  return useMutation({ mutationFn: uploadResume, onSuccess: useKeepResume() });
+}
+
+export function useImportResumeAgain(resumeId: string) {
+  return useMutation({
+    mutationFn: () => importResumeAgain(resumeId),
+    onSuccess: useKeepResume(),
+  });
+}
+
+export function useConfirmResume(resumeId: string) {
+  return useMutation({
+    mutationFn: (content: ResumeContent) => confirmResumeContent(resumeId, content),
+    onSuccess: useKeepResume(),
+  });
+}
+
+export function useDeleteResume() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    // Already deleted in another tab: the person got what they asked for.
+    mutationFn: (resumeId: string) =>
+      deleteResume(resumeId).catch((error: unknown) => {
+        if (!isApiError(error, "resume_not_found")) throw error;
+      }),
+    onSuccess: (_, resumeId) => {
+      queryClient.removeQueries({ queryKey: resumeQueryKey(resumeId) });
+      return queryClient.invalidateQueries({ queryKey: resumesQueryKey });
+    },
+  });
+}

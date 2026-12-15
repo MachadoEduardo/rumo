@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { almostEmptyResume, resumeWithWarnings } from "../prototype/review-samples";
 import { formatDate, formatPeriod, isBefore, parseTypedDate } from "./resume-dates";
-import { createDraft, removeItem, restoreItem, saveItem, toContent } from "./review-draft";
+import {
+  createDraft,
+  removeItem,
+  restoreItem,
+  saveItem,
+  settleSaved,
+  toContent,
+} from "./review-draft";
 import { foundSummary } from "./review-summary";
 import { certificationSection, experienceSection } from "./section-definitions";
 
@@ -33,6 +40,25 @@ describe("review draft", () => {
     ]);
     expect(restored.warnings).toHaveLength(3);
     expect(restored.sections.languages).toHaveLength(1);
+  });
+
+  it("takes the evidence calculated on saving and keeps the ids, so undoing still works", () => {
+    const before = createDraft(resumeWithWarnings);
+    const draft = removeItem(before, "skills", "skills-0");
+    const content = toContent(draft);
+    const [first, ...others] = content.skills;
+    const settled = settleSaved(draft, {
+      ...content,
+      skills: [{ ...first, evidence: "education" }, ...others],
+    });
+    expect(settled.warnings).toEqual([]);
+    expect(settled.sections.skills[0]).toEqual({
+      id: "skills-1",
+      value: { ...first, evidence: "education" },
+    });
+    expect(restoreItem(settled, before, "skills", "skills-0").sections.skills[0].id).toBe(
+      "skills-0",
+    );
   });
 
   it("settles the repetition warning when the other copy is removed, and undoes it", () => {

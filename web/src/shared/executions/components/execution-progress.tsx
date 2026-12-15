@@ -2,6 +2,7 @@
 
 import { ArrowRight, Check, Loader2, RotateCw, WifiOff, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
@@ -209,6 +210,8 @@ type ExecutionProgressProps = {
   onReconnect: () => void;
   onRetry?: () => void;
   isRetrying?: boolean;
+  /** Replaces "Tentar de novo" when trying again can only fail the same way. */
+  failureAction?: { label: string; href: string };
   successAction?: { label: string; onClick: () => void };
 };
 
@@ -219,6 +222,7 @@ export function ExecutionProgress({
   onReconnect,
   onRetry,
   isRetrying = false,
+  failureAction,
   successAction,
 }: ExecutionProgressProps) {
   const { title, description } = heading(execution, copy);
@@ -260,7 +264,13 @@ export function ExecutionProgress({
 
       <FlightRoute execution={execution} copy={copy} />
 
-      {execution.status === "failed" && onRetry && (
+      {execution.status === "failed" && failureAction && (
+        <Button asChild className="mt-4 w-full sm:w-auto">
+          <Link href={failureAction.href}>{failureAction.label}</Link>
+        </Button>
+      )}
+
+      {execution.status === "failed" && onRetry && !failureAction && (
         <Button
           ref={finalActionRef}
           onClick={onRetry}

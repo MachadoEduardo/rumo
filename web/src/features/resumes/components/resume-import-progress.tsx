@@ -35,6 +35,11 @@ export function ResumeImportProgress({
         onReconnect={onReconnect}
         onRetry={onRetry}
         isRetrying={isRetrying}
+        failureAction={
+          execution.error_code === "resume_no_text"
+            ? { label: "Enviar outro arquivo", href: "/curriculos/novo" }
+            : undefined
+        }
         successAction={{ label: "Revisar dados", onClick: onReview }}
       />
       {execution.status !== "failed" && <ReviewPreview isReading={isExecutionActive(execution)} />}

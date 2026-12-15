@@ -162,3 +162,13 @@ export function restoreItem<Key extends SectionKey>(
 export function dismissWarning(draft: ReviewDraft, warningId: string): ReviewDraft {
   return { ...draft, warnings: draft.warnings.filter(({ id }) => id !== warningId) };
 }
+
+/** After saving, only the skills' evidence comes back different. Ids stay, so a removal made
+ * just before can still be undone. */
+export function settleSaved(draft: ReviewDraft, saved: ResumeContent): ReviewDraft {
+  const skills = draft.sections.skills.map((item, index) => ({
+    id: item.id,
+    value: saved.skills[index] ?? item.value,
+  }));
+  return { sections: { ...draft.sections, skills }, warnings: [] };
+}

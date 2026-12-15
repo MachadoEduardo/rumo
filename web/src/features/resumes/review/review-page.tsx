@@ -1,13 +1,13 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { ArrowLeft, CircleCheck, Loader2, TriangleAlert } from "lucide-react";
-import Link from "next/link";
+import { CircleCheck, Loader2, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/shared/ui/button";
 
+import { BackLink } from "../components/back-link";
 import type { ResumeContent } from "../resume-content";
 import { EditItemDialog } from "./components/edit-item-dialog";
 import { ItemSection } from "./components/item-section";
@@ -20,6 +20,7 @@ import {
   removeItem,
   restoreItem,
   saveItem,
+  settleSaved,
   type SectionItems,
   type SectionKey,
   toContent,
@@ -41,31 +42,65 @@ type ReviewPageProps = {
   title: string;
   content: ResumeContent;
   isConfirmed: boolean;
-  save: (content: ResumeContent) => Promise<unknown>;
+  /** Resolves with the content as it was saved. */
+  save: (content: ResumeContent) => Promise<ResumeContent>;
   backHref: string;
+  /** For who gets here from the import, where the button that had the focus is gone. */
+  focusTitle?: boolean;
 };
+
+function opensElsewhere(event: MouseEvent): boolean {
+  return event.ctrlKey || event.metaKey || event.shiftKey;
+}
 
 function useLeaveWarning(hasChanges: boolean) {
   useEffect(() => {
     if (!hasChanges) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    // Links inside the app change the page without a "beforeunload".
+    const confirmLink = (event: MouseEvent) => {
+      const link = (event.target as Element).closest?.("a");
+      if (!link || link.pathname === window.location.pathname || opensElsewhere(event)) return;
+      if (!window.confirm("Há alterações que ainda não foram salvas. Sair mesmo assim?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    document.addEventListener("click", confirmLink, { capture: true });
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", confirmLink, { capture: true });
+    };
   }, [hasChanges]);
 }
 
-export function ReviewPage({ title, content, isConfirmed, save, backHref }: ReviewPageProps) {
+export function ReviewPage({
+  title,
+  content,
+  isConfirmed,
+  save,
+  backHref,
+  focusTitle = false,
+}: ReviewPageProps) {
   const [draft, setDraft] = useState(() => createDraft(content));
   const [savedDraft, setSavedDraft] = useState(draft);
   const [wasConfirmed, setWasConfirmed] = useState(isConfirmed);
   const [openDialog, setOpenDialog] = useState<ReactNode>(null);
   const addedItems = useRef(0);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const saving = useMutation({ mutationFn: save });
 
   const { sections, warnings } = draft;
   const hasChanges = sections !== savedDraft.sections;
   const canSave = !wasConfirmed || hasChanges;
   useLeaveWarning(hasChanges);
+
+  useEffect(() => {
+    if (!focusTitle) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    titleRef.current?.focus({ preventScroll: true });
+  }, [focusTitle]);
 
   function nextId(section: SectionKey) {
     addedItems.current += 1;
@@ -120,9 +155,10 @@ export function ReviewPage({ title, content, isConfirmed, save, backHref }: Revi
 
   function confirm() {
     saving.mutate(toContent(draft), {
-      onSuccess: () => {
-        const settled = { ...draft, warnings: [] };
-        setDraft(settled);
+      onSuccess: (saved) => {
+        const settled = settleSaved(draft, saved);
+        // Anything edited while it was being saved stays, and still has to be saved.
+        setDraft((current) => (current.sections === draft.sections ? settled : current));
         setSavedDraft(settled);
         setWasConfirmed(true);
         toast.success(wasConfirmed ? "Alterações salvas" : "Dados confirmados");
@@ -161,15 +197,15 @@ export function ReviewPage({ title, content, isConfirmed, save, backHref }: Revi
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link
-        href={backHref}
-        className="-ml-3 inline-flex h-11 items-center gap-2 rounded-full px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
-      >
-        <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
-        Meus currículos
-      </Link>
+      <BackLink href={backHref} />
 
-      <h1 className="mt-2 text-3xl leading-10 font-extrabold">Confira seus dados</h1>
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="mt-2 text-3xl leading-10 font-extrabold outline-none"
+      >
+        Confira seus dados
+      </h1>
       <p className="mt-1 leading-6 [overflow-wrap:anywhere] text-muted-foreground">{title}</p>
       <p className="mt-4 text-lg leading-7 text-pretty">
         {foundSummary(content)} A comparação com a vaga usa o que você confirmar aqui.

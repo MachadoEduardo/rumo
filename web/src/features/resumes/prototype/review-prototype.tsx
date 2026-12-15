@@ -6,6 +6,7 @@ import { NetworkError } from "@/shared/lib/api-client";
 import { Button } from "@/shared/ui/button";
 
 import { ReviewPreview } from "../components/review-preview";
+import type { ResumeContent } from "../resume-content";
 import { ReviewPage } from "../review/review-page";
 import { almostEmptyResume, resumeWithoutWarnings, resumeWithWarnings } from "./review-samples";
 
@@ -29,9 +30,10 @@ export function ReviewPrototype() {
   const [round, setRound] = useState(0);
   const [answer, setAnswer] = useState(answers[0]);
 
-  async function simulateSave() {
+  async function simulateSave(content: ResumeContent) {
     await new Promise((resolve) => setTimeout(resolve, SAVE_MS));
     if (answer.fails) throw new NetworkError();
+    return content;
   }
 
   return (

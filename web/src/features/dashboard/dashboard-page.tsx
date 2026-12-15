@@ -1,13 +1,18 @@
 "use client";
 
-import { RotateCw } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowRight, Upload } from "lucide-react";
+import Link from "next/link";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
-import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
+import type { ResumeSummary } from "@/features/resumes/api";
+import { ResumeList } from "@/features/resumes/components/resume-list";
+import { useResumes } from "@/features/resumes/hooks/use-resumes";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { LoadError } from "@/shared/components/load-error";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
+
+const RECENT_RESUMES = 3;
 
 function firstNameOf(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
@@ -18,56 +23,80 @@ function DashboardSkeleton() {
     <div role="status" aria-label="Carregando seu painel">
       <Skeleton className="h-10 w-56" />
       <Skeleton className="mt-3 h-6 w-full max-w-md" />
-      <Skeleton className="mx-auto mt-16 h-72 w-full max-w-md rounded-2xl" />
+      <Skeleton className="mt-8 h-72 w-full rounded-2xl" />
     </div>
   );
 }
 
-function DashboardError({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: boolean }) {
+function RecentResumes({ resumes }: { resumes: ResumeSummary[] }) {
   return (
-    <div
-      role="alert"
-      className="mx-auto flex max-w-md flex-col items-center gap-6 py-12 text-center"
-    >
-      <AnimatedDumo state="error" className="w-28" />
-      <div>
-        <h1 className="text-2xl leading-8 font-bold">Não foi possível carregar seu painel</h1>
-        <p className="mt-2 leading-6 text-muted-foreground">
-          A conexão com o servidor falhou. Seus dados continuam salvos.
-        </p>
+    <section aria-labelledby="resumes-title" className="mt-8">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="resumes-title" className="text-xl leading-7 font-bold">
+          Currículos
+        </h2>
+        <Button asChild variant="ghost">
+          <Link href="/curriculos">
+            Ver todos
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
       </div>
-      <Button onClick={onRetry} disabled={isRetrying} className="w-full sm:w-auto">
-        <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
-        Tentar de novo
-      </Button>
-    </div>
+      <div className="mt-3">
+        <ResumeList resumes={resumes.slice(0, RECENT_RESUMES)} />
+      </div>
+    </section>
   );
 }
 
 export function DashboardPage() {
-  const { user, isPending, isError, refetch, isRefetching } = useCurrentUser();
+  const account = useCurrentUser();
+  const resumesQuery = useResumes();
+  const { user } = account;
+  const resumes = resumesQuery.data;
 
-  if (isPending) return <DashboardSkeleton />;
-  if (isError || !user) {
-    return <DashboardError onRetry={() => void refetch()} isRetrying={isRefetching} />;
+  if ((account.isError && !user) || (resumesQuery.isError && !resumes)) {
+    return (
+      <LoadError
+        title="Não foi possível carregar seu painel"
+        onRetry={() => {
+          void account.refetch();
+          void resumesQuery.refetch();
+        }}
+        isRetrying={account.isRefetching || resumesQuery.isRefetching}
+      />
+    );
   }
+  if (!user || !resumes) return <DashboardSkeleton />;
+
+  const hasResumes = resumes.length > 0;
 
   return (
-    <>
-      <h1 className="text-3xl leading-10 font-extrabold">Olá, {firstNameOf(user.name)}</h1>
-      <p className="mt-2 leading-6 text-muted-foreground">
-        Seus currículos e análises vão aparecer aqui.
-      </p>
+    <div className="mx-auto max-w-3xl">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
+          Olá, {firstNameOf(user.name)}
+        </h1>
+        {hasResumes && (
+          <Button asChild className="w-full sm:w-auto">
+            <Link href="/curriculos/novo">
+              <Upload aria-hidden="true" />
+              Enviar currículo
+            </Link>
+          </Button>
+        )}
+      </div>
 
-      <GuidedEmptyState
-        className="mt-8"
-        title="Envie seu primeiro currículo"
-        description="Com o currículo e uma vaga, o Rumo mostra requisito por requisito o que você já comprova e o que falta."
-        action={{
-          label: "Enviar currículo",
-          onClick: () => toast.info("O envio de currículos ainda está em construção."),
-        }}
-      />
-    </>
+      {hasResumes ? (
+        <RecentResumes resumes={resumes} />
+      ) : (
+        <GuidedEmptyState
+          className="mt-8"
+          title="Envie seu primeiro currículo"
+          description="O Rumo lê o arquivo, organiza seus dados em seções e você confere tudo antes de comparar com uma vaga."
+          action={{ label: "Enviar currículo", href: "/curriculos/novo" }}
+        />
+      )}
+    </div>
   );
 }

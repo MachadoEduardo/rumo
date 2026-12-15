@@ -1,0 +1,97 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { LoadError } from "@/shared/components/load-error";
+import { ApiError } from "@/shared/lib/api-client";
+
+import { ResumeImport } from "./components/resume-import";
+import { ReviewPreview } from "./components/review-preview";
+import { useConfirmResume, useResume } from "./hooks/use-resumes";
+import type { ResumeContent } from "./resume-content";
+import { ReviewPage } from "./review/review-page";
+
+export function ResumePageSkeleton() {
+  return (
+    <div className="mx-auto max-w-3xl">
+      <p role="status" className="sr-only">
+        Carregando o currículo
+      </p>
+      <ReviewPreview isReading />
+    </div>
+  );
+}
+
+/** 422 is an address whose id is not even valid. */
+function isMissing(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 404 || error.status === 422);
+}
+
+export function ResumePage({ resumeId }: { resumeId: string }) {
+  const query = useResume(resumeId);
+  const confirming = useConfirmResume(resumeId);
+  const [hasFollowedImport, setHasFollowedImport] = useState(false);
+  const [wantsReview, setWantsReview] = useState(false);
+  const resume = query.data;
+
+  // Whoever watched the import stays on it until asking for the review.
+  // A copy kept from an earlier visit may be out of date, so it does not count.
+  if (resume?.status === "importing" && !query.isFetching && !hasFollowedImport) {
+    setHasFollowedImport(true);
+  }
+
+  if (isMissing(query.error)) {
+    return (
+      <GuidedEmptyState
+        dumoState="error"
+        title="Não encontramos esse currículo"
+        description="Ele pode ter sido excluído, ou o endereço está incompleto."
+        action={{ label: "Ver meus currículos", href: "/curriculos" }}
+      />
+    );
+  }
+  if (query.isPending) return <ResumePageSkeleton />;
+  if (!resume) {
+    return (
+      <LoadError
+        title="Não foi possível carregar o currículo"
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isRefetching}
+      />
+    );
+  }
+
+  const isRead = resume.status === "ready_for_review" || resume.status === "confirmed";
+  const content = resume.confirmed_content ?? resume.extraction;
+
+  async function openReview() {
+    setWantsReview(true);
+    if (isRead) return;
+    const { error } = await query.refetch();
+    if (error) {
+      setWantsReview(false);
+      toast.error(error.message);
+    }
+  }
+
+  async function save(reviewed: ResumeContent): Promise<ResumeContent> {
+    const saved = await confirming.mutateAsync(reviewed);
+    return saved.confirmed_content ?? reviewed;
+  }
+
+  if (!isRead || !content || (hasFollowedImport && !wantsReview)) {
+    return <ResumeImport resume={resume} onReview={() => void openReview()} />;
+  }
+  return (
+    <ReviewPage
+      title={resume.title}
+      content={content}
+      isConfirmed={resume.status === "confirmed"}
+      save={save}
+      backHref="/curriculos"
+      focusTitle={wantsReview}
+    />
+  );
+}

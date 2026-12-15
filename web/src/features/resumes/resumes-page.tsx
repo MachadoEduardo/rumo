@@ -1,0 +1,90 @@
+"use client";
+
+import { Upload } from "lucide-react";
+import Link from "next/link";
+import { useRef, useState } from "react";
+
+import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { LoadError } from "@/shared/components/load-error";
+import { Button } from "@/shared/ui/button";
+
+import type { ResumeSummary } from "./api";
+import { DeleteResumeDialog } from "./components/delete-resume-dialog";
+import { ResumeList, ResumeListSkeleton } from "./components/resume-list";
+import { useResumes } from "./hooks/use-resumes";
+
+export function ResumesPage() {
+  const query = useResumes();
+  const [selected, setSelected] = useState<ResumeSummary | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const resumes = query.data;
+
+  if (query.isError && !resumes) {
+    return (
+      <LoadError
+        title="Não foi possível carregar seus currículos"
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isRefetching}
+      />
+    );
+  }
+
+  function askToDelete(resume: ResumeSummary, menuButton: HTMLElement | null) {
+    returnFocusRef.current = menuButton;
+    setSelected(resume);
+    setIsDeleting(true);
+  }
+
+  function handleDeleted() {
+    // The menu button went away with the resume.
+    returnFocusRef.current = titleRef.current;
+    setIsDeleting(false);
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1
+          ref={titleRef}
+          tabIndex={-1}
+          className="text-3xl leading-10 font-extrabold outline-none"
+        >
+          Meus currículos
+        </h1>
+        {resumes && resumes.length > 0 && (
+          <Button asChild className="w-full sm:w-auto">
+            <Link href="/curriculos/novo">
+              <Upload aria-hidden="true" />
+              Enviar currículo
+            </Link>
+          </Button>
+        )}
+      </div>
+
+      <div className="mt-6">
+        {!resumes && <ResumeListSkeleton />}
+        {resumes && resumes.length > 0 && <ResumeList resumes={resumes} onDelete={askToDelete} />}
+        {resumes?.length === 0 && (
+          <GuidedEmptyState
+            title="Nenhum currículo por aqui"
+            description="Envie um PDF ou DOCX. O Rumo organiza os dados em seções para você conferir."
+            action={{ label: "Enviar currículo", href: "/curriculos/novo" }}
+          />
+        )}
+      </div>
+
+      {selected && (
+        <DeleteResumeDialog
+          key={selected.id}
+          resume={selected}
+          open={isDeleting}
+          onClose={() => setIsDeleting(false)}
+          onDeleted={handleDeleted}
+          returnFocusRef={returnFocusRef}
+        />
+      )}
+    </div>
+  );
+}
