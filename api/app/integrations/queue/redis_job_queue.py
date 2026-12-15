@@ -32,7 +32,14 @@ class RedisJobQueue:
         self._client.lpush(self._ready_key, job.to_message())
 
     def enqueue_at(self, job: Job, ready_at: datetime) -> None:
-        self._client.zadd(self._delayed_key, {job.to_message(): ready_at.timestamp()})
+        self._client.zadd(self._delayed_key, {job.to_message(): ready_at.timestamp()}, lt=True)
+
+    def is_waiting(self, job: Job) -> bool:
+        message = job.to_message()
+        return (
+            self._client.lpos(self._ready_key, message) is not None
+            or self._client.zscore(self._delayed_key, message) is not None
+        )
 
     def promote_due(self, now: datetime | None = None) -> int:
         """Move delayed jobs whose time has come into the ready list."""

@@ -38,6 +38,7 @@ logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
 # Wait before attempt 2 and before attempt 3.
 RETRY_DELAYS = (timedelta(seconds=5), timedelta(seconds=30))
+STRANDED_AFTER = timedelta(minutes=1)
 ONE_ACTIVE_PER_USER_INDEX = "uq_agent_executions_one_active_per_user"
 WORKER_LOST = "worker_lost"
 
@@ -68,6 +69,11 @@ def find_user_execution(db: Session, user_id: UUID, execution_id: UUID) -> Agent
     if execution is None or execution.user_id != user_id:
         return None
     return execution
+
+
+def scheduled_retry(db: Session, execution_id: UUID) -> datetime | None:
+    execution = db.get(AgentExecution, execution_id)
+    return execution.next_attempt_at if execution else None
 
 
 def latest_attempt(db: Session, execution_id: UUID) -> AgentExecutionAttempt | None:
@@ -152,6 +158,22 @@ def start_execution(db: Session, queue: JobQueue, user_id: UUID, flow_type: str)
 
 
 # Processing (worker side)
+
+
+def requeue_stranded_executions(db: Session, queue: JobQueue) -> int:
+    """Enqueue executions whose job never reached the queue because the API stopped between
+    saving the execution and enqueueing it. Returns how many were enqueued."""
+    query = select(AgentExecution.id).where(
+        AgentExecution.status == ExecutionStatus.PENDING,
+        AgentExecution.created_at < utc_now() - STRANDED_AFTER,
+    )
+    requeued = 0
+    for execution_id in db.exec(query):
+        job = Job(execution_id=execution_id)
+        if not queue.is_waiting(job):
+            queue.enqueue(job)
+            requeued += 1
+    return requeued
 
 
 class ProcessOutcome(StrEnum):

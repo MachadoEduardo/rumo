@@ -18,12 +18,13 @@ from types import FrameType
 from redis.exceptions import RedisError
 
 from app.core.config import get_settings
-from app.core.database import open_session
+from app.core.database import get_engine, open_session
 from app.core.redis import create_redis_client
 from app.integrations.llm.build import build_llm_client
 from app.integrations.queue.job_queue import JobQueue
 from app.integrations.queue.redis_job_queue import RedisJobQueue
-from app.modules.executions.job_handler import handle_job
+from app.modules.executions.execution_lock import postgres_execution_lock
+from app.modules.executions.job_handler import handle_job, recover_jobs
 from app.modules.executions.notifier import redis_notifier
 
 logger = logging.getLogger("app.worker")
@@ -65,6 +66,7 @@ def run_worker() -> None:
     client = create_redis_client(socket_timeout=RESERVE_WAIT.total_seconds() + 5)
     queue = RedisJobQueue(client)
     notify = redis_notifier(client)
+    lock_execution = postgres_execution_lock(get_engine())
     settings = get_settings()
     llm = build_llm_client(settings)
 
@@ -84,15 +86,14 @@ def run_worker() -> None:
         while not stopping.is_set():
             try:
                 if time.monotonic() >= next_recovery:
-                    if recovered := queue.recover_abandoned():
-                        logger.info("Recovered %s job(s) from stopped workers", recovered)
+                    recover_jobs(queue, open_session)
                     next_recovery = time.monotonic() + RECOVERY_INTERVAL.total_seconds()
 
                 reserved = queue.reserve(worker_id, RESERVE_WAIT)
                 if reserved is None:
                     continue
-                logger.info("Running execution %s", reserved.job.execution_id)
-                handle_job(queue, worker_id, reserved, open_session, notify, llm)
+                logger.info("Took the job of execution %s", reserved.job.execution_id)
+                handle_job(queue, worker_id, reserved, open_session, lock_execution, notify, llm)
             except RedisError:
                 logger.exception("Redis unavailable, trying again shortly")
                 stopping.wait(REDIS_DOWN_PAUSE.total_seconds())

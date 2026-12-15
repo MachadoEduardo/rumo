@@ -65,6 +65,30 @@ def test_delayed_job_is_only_available_after_its_time(queue: RedisJobQueue) -> N
     assert queue.reserve("worker-a", NO_WAIT).job == job
 
 
+def test_job_scheduled_twice_is_kept_once_at_the_earlier_time(
+    queue: RedisJobQueue, redis_client: Redis
+) -> None:
+    job = new_job()
+    soon = datetime.now(UTC) + timedelta(seconds=5)
+
+    queue.enqueue_at(job, soon)
+    queue.enqueue_at(job, soon + timedelta(seconds=25))
+
+    scheduled = redis_client.zrange("rumo:queue:test:delayed", 0, -1, withscores=True)
+    assert scheduled == [(job.to_message(), pytest.approx(soon.timestamp()))]
+
+
+def test_job_is_waiting_until_a_worker_reserves_it(queue: RedisJobQueue) -> None:
+    ready, scheduled = new_job(), new_job()
+    queue.enqueue(ready)
+    queue.enqueue_at(scheduled, datetime.now(UTC) + timedelta(seconds=30))
+
+    assert queue.is_waiting(ready)
+    assert queue.is_waiting(scheduled)
+    queue.reserve("worker-a", NO_WAIT)
+    assert not queue.is_waiting(ready)
+
+
 def test_jobs_of_a_worker_without_heartbeat_are_recovered(queue: RedisJobQueue) -> None:
     job = new_job()
     queue.enqueue(job)
