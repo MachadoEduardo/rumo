@@ -17,8 +17,9 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 
-# Private planning docs, kept local for now
-docs/
+# Visual references and session notes, kept local
+docs/refs/
+docs/andamento.md
 
 # Evaluation data that must never leave the machine
 evals/private/

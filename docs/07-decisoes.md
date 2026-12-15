@@ -1,0 +1,161 @@
+# 07 — Decisões
+
+Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela sai, se outra a substituir. Os números não são reaproveitados, por isso há falhas na sequência.
+
+## Produto e projeto
+
+| ID | Decisão |
+|---|---|
+| D-001 | Produto híbrido: empregabilidade e inteligência de carreira |
+| D-002 | Público B2C: quem procura emprego e quem já está empregado |
+| D-003 | Arquitetura agêntica com orquestrador e agentes especializados |
+| D-004 | Mercado inicial: Brasil |
+| D-005 | Objetivo: portfólio e aprendizado em primeiro lugar; produto comercial se viável |
+| D-006 | Modelo futuro: SaaS independente |
+| D-007 | Estrutura multidisciplinar, com qualidade validada primeiro em poucas áreas |
+| D-008 | Desenvolvimento individual |
+| D-009 | Áreas de validação inicial: Tecnologia/desenvolvimento e Dados/análise |
+| D-012 | O MVP 1 entrega o diagnóstico e o currículo em formato ATS; a otimização por vaga fica no MVP 2 |
+| D-015 | MVP 1 somente local, como portfólio |
+| D-019 | A análise currículo × vaga usa só o currículo. O perfil profissional é a fonte da frente de carreira |
+| D-028 | Descoberta (entrevistas, concorrentes) adiada para antes de abrir a usuários |
+| D-031 | Career Analyst fora do MVP 1 |
+| D-035 | Nome do produto: Rumo (sujeito a verificação de domínio e registro) |
+| D-081 | Sem aviso sobre dados pessoais na tela de envio no MVP 1, que só roda localmente. A regra de só enviar conteúdo fictício ou anonimizado ao provedor continua valendo para quem desenvolve |
+| D-084 | Onboarding, na fase de carreira: em etapas, uma pergunta por tela, com respostas em botões (situação atual, área e objetivo). O objetivo aceita texto livre, e o onboarding pode ser pulado |
+| D-098 | O MVP 1 é apresentado no README, com vídeo curto, capturas e diagrama da arquitetura. A aplicação completa no ar é meta futura; hospedagem e LLM estão nas D-129 a D-133 |
+| D-099 | O perfil profissional vai para a fase de carreira. No MVP 1, cada lacuna do resultado aceita a resposta "Tenho, mas não está no currículo" ou "Não tenho". Motivo: com um só currículo, o perfil repetiria os mesmos dados, e a resposta já dá à pessoa um próximo passo |
+| D-100 | O onboarding fica na fase de carreira, quando o objetivo passa a mudar o resultado. Até lá, o estado vazio do painel leva ao envio do currículo |
+
+## Forma de trabalho
+
+| ID | Decisão |
+|---|---|
+| D-029 | Ordem de construção do MVP 1: infraestrutura primeiro |
+| D-038 | Código e nomes em inglês; documentação, interface e mensagens de commit em português do Brasil |
+| D-039 | Trabalho por módulo: a especificação é aprovada antes do código, e cada tela nova passa por protótipo aprovado, comparação com o protótipo e teste manual ([fluxo](modulos/README.md#fluxo-de-trabalho-por-módulo)) |
+| D-040 | Custo zero no desenvolvimento: nenhum serviço pago |
+| D-041 | Sem emojis no projeto (código, documentação e interface); comentários só quando o código não se explica sozinho |
+| D-087 | Simplicidade de MVP: uma corrida ou falha só ganha código se acontecer no uso real ou se causar perda de dados ou bloqueio da pessoa. As demais ficam anotadas no documento do módulo como limite conhecido |
+| D-097 | `docs/` contém só o que orienta o trabalho. Serve a agentes de IA e a quem clona ou avalia o projeto, sem informação pessoal |
+
+## Arquitetura e tecnologia
+
+| ID | Decisão |
+|---|---|
+| D-010 | Backend e orquestração em um único projeto Python com FastAPI |
+| D-011 | Orquestrador escrito à mão |
+| D-013 | Frontend em Next.js com React |
+| D-016 | Framework de orquestração só com ganho real e depois de entender a implementação própria |
+| D-020 | Execução assíncrona com Redis e worker, implementada de forma didática |
+| D-023 | Fila implementada à mão sobre o Redis, atrás de interface |
+| D-027 | Autenticação simples multiusuário (email/senha e JWT) no MVP 1 |
+| D-032 | Monorepo (`api/`, `web/`) com Postgres, Redis e storage S3 via Docker Compose |
+| D-034 | SQLModel e Alembic |
+| D-036 | LLM híbrido: respostas gravadas no desenvolvimento e nos testes, mais um provedor com plano gratuito para execuções reais |
+| D-037 | UI com Tailwind, shadcn/ui e ícones Lucide |
+| D-042 | Arquivos no SeaweedFS. Motivo: o MinIO Community foi arquivado e não recebe mais correções de segurança |
+| D-043 | Ferramentas de apoio aprovadas: uv, Ruff, pytest, TanStack Query, React Hook Form + Zod, Motion, Sonner; JWT com PyJWT |
+| D-044 | pnpm como gerenciador de pacotes do frontend |
+| D-045 | Pastas `shared/` no backend e no frontend, só para o que dois ou mais módulos reutilizam |
+| D-046 | Versões mínimas de segurança e política contra ataques de cadeia de suprimentos ([02](02-arquitetura.md#segurança-de-dependências-d-046)) |
+| D-047 | Somente tema claro |
+| D-048 | Paleta azul monocromática na proporção 60-30-10 (neutros, azul da marca, azul intenso de destaque) |
+| D-049 | Tipografia: Manrope nos títulos, Geist na interface |
+| D-050 | Mascote original: aviãozinho de papel, desenhado em SVG |
+| D-051 | Orientação por estados vazios guiados, sem tours nem tutoriais em texto |
+| D-052 | Landing page no módulo Fundação, sem prova social inventada nem preços |
+| D-053 | Nome do mascote: Dumo (lembra "Rumo" e Santos Dumont) |
+| D-054 | Slogan provisório: "Do currículo à evolução profissional" |
+| D-056 | Textos sem fórmulas típicas de IA (ex.: "não é X, é Y") e design sem eyebrow acima de títulos |
+| D-058 | Logo e favicon com a silhueta do aviãozinho sem rosto ao lado de "Rumo"; Dumo com rosto só em ilustrações a partir de 64 px |
+| D-059 | Frontend componentizado por seção: cada seção de uma página é um componente próprio (ex.: `HeroSection`) em `features/<assunto>/sections/`, e um componente de página (ex.: `LandingPage`) as compõe; o arquivo de rota em `app/` só renderiza esse componente |
+| D-060 | Sessão em cookie `httpOnly` com JWT; o Next.js encaminha `/api/*` para a API, que deixa de precisar de CORS |
+| D-061 | Sessão de 7 dias sem refresh token; `token_version` no usuário invalida todos os tokens ("sair de todos os dispositivos") |
+| D-062 | Hash de senha com Argon2 via `pwdlib` |
+| D-063 | Cadastro pede nome, email e senha; situação e objetivo ficam no onboarding |
+| D-064 | Testes que dependem do banco rodam contra o Postgres de teste `rumo_test`, com transação desfeita a cada teste |
+| D-065 | Vitest para testes unitários do frontend |
+| D-066 | Progresso das execuções por SSE; o worker avisa por Redis pub/sub e a API envia o estado lido do banco |
+| D-067 | Fluxo de demonstração, só em desenvolvimento, para exercitar fila, worker, tela de progresso e uma chamada ao modelo com uma vaga fictícia |
+| D-068 | Uma execução ativa por usuário, garantida por índice único parcial |
+| D-069 | Falhas de infraestrutura: até 3 tentativas por execução, com espera de 5 s e 30 s |
+| D-070 | Execuções normalizadas até a 3FN: execução, tentativa, etapa e chamada ao LLM em tabelas separadas, sem colunas deriváveis. A exceção é o `status` da execução, de que o índice único da D-068 depende |
+| D-071 | Provedor gratuito: Gemini API pelo plano gratuito do AI Studio, com o Flash-Lite como modelo padrão configurável. Motivo: lê PDF (abordagem B do D-026) e aceita JSON Schema na resposta. O plano gratuito usa os dados para treino, o que mantém a regra de só enviar conteúdo fictício ou anonimizado |
+| D-072 | Chamadas ao Gemini por HTTP direto com `httpx2`, sem o SDK do Google |
+| D-073 | Modos do LLM: `replay` (padrão, só gravações), `live` e `record`. Gravação ausente é erro, nunca chamada real escondida; com `APP_ENV=test`, só `replay`. Gravações versionadas em `api/llm_recordings/` |
+| D-074 | Erros do provedor: limite por minuto, indisponibilidade e resposta inválida são retentáveis pelo D-069; cota diária, autenticação, pedido rejeitado e gravação ausente são permanentes. O cliente não tem retentativa própria |
+| D-075 | Tabela `agent_calls` ligada à etapa, com prompts, schema e resposta como enviados e recebidos. O contexto da execução entrega um cliente que registra cada chamada; agentes continuam sem acesso ao banco |
+| D-077 | CI no GitHub Actions a cada push na `main` e em pull requests: Ruff e pytest na API; ESLint, Prettier, `tsc --noEmit` e Vitest no frontend. Hook local de pre-commit (`.githooks/`) só com lint e formatação. Actions fixadas por SHA de commit |
+| D-078 | Prettier no frontend com linha de 100 caracteres (igual ao Ruff), sem `eslint-config-prettier` |
+| D-082 | Currículo em PDF ou DOCX, até 5 MB; PDF com até 5 páginas. O tipo é conferido pelo conteúdo do arquivo, não pela extensão |
+| D-085 | `pypdf` e `python-docx` (com `lxml`) para ler PDF e DOCX, e `python-multipart` para o FastAPI receber arquivos |
+| D-088 | Sem trava por execução: com um worker não há disputa. O worker reenfileira execuções `pending` há mais de 1 minuto sem job. Limite conhecido: com vários workers, um que passe 30 s vivo sem renovar o heartbeat pode ter a execução repetida por outro |
+| D-090 | Uma tabela `resumes`, com arquivo, texto, extração e conteúdo confirmado. Versões de currículo entram no MVP 2, com a otimização |
+| D-092 | O acompanhamento da importação fica em `/curriculos/<id>`: diz qual currículo está sendo lido, avisa que dá para sair, explica cada etapa, mostra a prévia das seções da revisão e termina no botão "Revisar dados". Sem porcentagem nem estimativa de tempo |
+| D-093 | Ordem da landing: a demonstração vem logo depois do hero, e há perguntas frequentes. Nada que o produto ainda não faz aparece nela |
+| D-124 | Cada currículo tem uma só execução de importação. Importar de novo apaga a que falhou, e excluir o currículo apaga a execução junto, porque as chamadas ao modelo (`agent_calls`) guardam o texto dele. O custo é perder o histórico das importações que falharam |
+
+## Agentes e avaliação
+
+| ID | Decisão |
+|---|---|
+| D-017 | Score híbrido: o LLM classifica cada requisito com evidência e o código calcula o número |
+| D-018 | Quality Validator devolve o resultado para correção |
+| D-021 | Pesos do score por tipo e, se a avaliação justificar, por categoria do requisito. Os valores estão na D-108 |
+| D-022 | No máximo uma tentativa de correção por agente |
+| D-024 | Modelo de cada agente escolhido por benchmark, entre os disponíveis sem custo |
+| D-025 | Conjunto de avaliação com currículos fictícios, reais anonimizados, vagas fictícias baseadas em vagas reais e datasets públicos |
+| D-026 | Leitura de documentos: comparar extração de texto com envio direto do arquivo |
+| D-089 | No módulo Currículos, só a leitura por texto (`pypdf` e `python-docx`) estruturado pelo LLM. O envio direto do arquivo ao modelo vai para o módulo Avaliação, onde as duas são comparadas (D-026) |
+| D-094 | Datas do currículo aceitam `AAAA-MM` ou só `AAAA`. Muitos currículos trazem só o ano na formação, e o Parser não pode inventar o mês. Na revisão, o mês é opcional; no cálculo de tempo de experiência (módulo 6), o ano sem mês é aproximado |
+| D-095 | A evidência de cada competência (experiência, projeto, formação ou só listada, nesta prioridade) é calculada em código, procurando o nome no texto. Nas gravações, o modelo marcou a mais com um prompt e a menos com outro. Precisa ser recalculada quando a revisão mudar o conteúdo |
+| D-096 | O contrato do Resume Parser ganha `projects`: nome, descrição, tecnologias e link. Para júnior e transição de carreira, projetos são a principal evidência. Um currículo fictício de júnior com projetos entra nos exemplos |
+| D-101 | Quarta classe de requisito, `not_assessable` ("não dá para avaliar pelo currículo"), fora do cálculo da nota e mostrada à parte. Só para requisitos comportamentais e de disponibilidade, nunca para técnicos, de formação ou de idioma |
+| D-102 | Os 6 primeiros pares de currículo e vaga (3 de Tecnologia e 3 de Dados), com gabarito humano, ficam prontos antes de o Matching Agent ser escrito |
+| D-103 | Uma tela única, "Nova análise": escolher o currículo e colar o texto da vaga. O Rumo extrai cargo e empresa, editáveis depois, e a vaga fica salva para novas análises. Sem link de vaga, porque muitos sites bloqueiam leitura automática |
+| D-104 | Os requisitos da vaga não passam por revisão antes do resultado. Nele, a pessoa troca um requisito entre obrigatório e diferencial ou o remove, e o código recalcula a nota sem chamar o LLM |
+| D-105 | Nova categoria de requisito, `availability`: presencial, viagens, horário e local. Salário e benefícios são ignorados |
+| D-106 | Competência só listada, sem experiência ou projeto que mostre o uso, é classificada como parcial |
+| D-107 | Tempo de experiência: o LLM aponta as experiências que contam e o código soma os períodos sem sobreposição. Atende com o tempo pedido, parcial a partir da metade |
+| D-108 | Pesos iniciais: obrigatório 1, diferencial 0,5, sem peso por categoria até a avaliação justificar |
+| D-109 | Faixas da nota: boa a partir de 75, média de 50 a 74, baixa abaixo de 50. Obrigatório ausente não limita a nota; aparece num aviso fixo ao lado dela |
+| D-110 | "Incerto" é só o resultado que o Quality Validator reprovou duas vezes. Currículo que não deixa claro se a pessoa atende é "parcial" |
+| D-111 | Terceira resposta à lacuna, "Está no currículo", para contestar a análise. Nenhuma resposta muda a nota, que mede o que está no currículo |
+| D-112 | A análise é um retrato: editar o currículo não a altera, e a tela avisa e oferece "Analisar de novo". Excluir um currículo ou uma vaga apaga as análises ligadas, e a confirmação diz quantas são |
+| D-113 | "Analisar de novo" reaproveita os requisitos da vaga, com as correções da pessoa, e as respostas às lacunas que sobrarem, e mostra a nota anterior e a nova. Texto curto demais é barrado no envio; texto que não é vaga para a análise com o motivo; sem requisito avaliável, o resultado sai sem nota |
+| D-114 | Sem comparação lado a lado no MVP 1: a página da vaga lista as análises com o currículo e a nota |
+| D-115 | Painel com "Nova análise", pendências e as cinco últimas análises com nota, sem gráficos. Menu: Painel, Currículos, Vagas |
+| D-116 | O MVP 2 começa pela otimização por vaga; o diagnóstico geral (Career Analyst) vem depois |
+| D-117 | A otimização reordena, reescreve e destaca o que existe, sem acrescentar fatos. Um item "Tenho, mas não está no currículo" só entra depois de a pessoa dizer onde usou e o que fez |
+| D-118 | Cada mudança da otimização é aprovada separadamente, com antes, depois e motivo, e há "Aceitar todas". O resultado vira uma nova versão; a original fica intacta |
+| D-119 | O currículo mantém o formato do arquivo enviado, e formatar para ATS é uma opção obrigatória do produto. A formatação (módulo 8, MVP 1) usa os dados confirmados, sem LLM; o uso de palavras-chave da vaga fica na otimização (MVP 2). Motivo: o Rumo precisa entregar um currículo correto, além do diagnóstico |
+| D-120 | O conjunto de avaliação usa vagas fictícias baseadas em vagas reais, porque o repositório é público |
+| D-121 | No resultado, cada requisito aparece em um só cartão, com a evidência, o motivo da classificação, as respostas à lacuna e quantos pontos ele ainda vale, pela fórmula da D-108. Sem nota futura prometida, porque ela dependeria de experiências que a pessoa pode não ter |
+| D-122 | O acompanhamento da análise mostra cargo, empresa e número de requisitos quando a etapa da vaga termina |
+| D-123 | A revisão do currículo abre com um resumo do que foi encontrado ("3 experiências, 1 projeto e 10 competências"), com os avisos contados em um quadro logo abaixo, e os campos dos formulários trazem exemplos concretos |
+| D-125 | O arquivo original fica sempre disponível para baixar. Na otimização (MVP 2), quem enviou DOCX pode manter a aparência; quem enviou PDF recebe o formato ATS, porque trocar texto dentro de um PDF não é confiável. A tela explica a diferença |
+| D-126 | O currículo ATS sai em DOCX e em PDF, gerado na hora a partir dos dados confirmados. A opção fica na página do currículo, com prévia, e no resultado da análise |
+| D-127 | O Rumo avisa sobre formatação que atrapalha a triagem só quando o código detecta com segurança, começando pelo DOCX (tabelas, colunas e caixas de texto). Sem "nota ATS" |
+| D-128 | No formato ATS, Projetos vem depois de Experiência (ou no lugar dela, se não houver) e Certificações depois de Formação. Seção vazia não aparece |
+| D-129 | Publicação depois do MVP 1, com cadastro por convite e uma conta de exemplo que usa respostas gravadas |
+| D-130 | Hospedagem na Vercel, plano Hobby, com Postgres, Redis e storage S3 em planos gratuitos (candidatos: Neon, Upstash e Cloudflare R2). O Hobby só permite uso pessoal ou não comercial: cobrar pelo Rumo exige o plano Pro. O worker sempre ligado não cabe nas cotas gratuitas, então em produção cada execução precisa ser disparada sob demanda. O corpo do pedido é limitado a 4,5 MB, e o limite do arquivo (D-082) cai para 4 MB na publicação |
+| D-131 | LLM em produção: Gemini pago, com crédito pré-pago, começando pelo `gemini-3.5-flash-lite`. Os Flash-Lite mais baratos são comparados no módulo 7. DeepSeek e Kimi ficam de fora: os termos permitem treinar com o conteúdo enviado, e currículos têm dados pessoais. Sem modelo local (Ollama) |
+| D-132 | Limite de 5 análises por pessoa por dia, mais um teto mensal geral de gasto |
+| D-133 | Antes do primeiro convidado: política de privacidade, aviso no envio do currículo e exclusão completa da conta |
+| D-134 | Na revisão do currículo, as competências aparecem em dois grupos, com e sem exemplo de uso no currículo, para mostrar o que ainda falta provar. Avisos não impedem a confirmação, porque a pessoa pode não ter o dado que falta |
+| D-135 | Só experiências somam tempo, porque projetos não têm datas. Projetos continuam valendo como prova de uso |
+| D-136 | A correção de um requisito pertence à vaga e muda a nota de todas as análises dela, para as notas continuarem comparáveis. A nota é calculada na leitura, não gravada |
+| D-137 | Enviar um currículo novo no meio da "Nova análise" guarda o texto da vaga no navegador e oferece "Continuar a análise" depois da revisão |
+| D-138 | O Quality Validator do MVP 1 só tem checagens em código. A checagem com LLM entra se os 6 pares de avaliação mostrarem erros que o código não pega |
+
+## Pendentes
+
+| Assunto | Onde será decidido |
+|---|---|
+| Como o worker roda sem processo sempre ligado (D-130) | Especificação da publicação |
+| Estrutura do perfil (tabelas ou JSONB) | Fase de carreira (D-099) |
+
+## Adiados
+
+Ficam para quando o projeto abrir a usuários reais: precificação e planos, aquisição de usuários, entrevistas de descoberta, fontes de cursos e competências (fase de carreira), LGPD além do mínimo da D-133, verificação do nome "Rumo" (domínio e INPI) e estrutura societária.

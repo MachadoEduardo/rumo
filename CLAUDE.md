@@ -6,16 +6,16 @@ A documentação completa está em `docs/` e começa por `docs/README.md`. Consu
 
 ## Forma de trabalho
 
-- **Ensinar enquanto constrói.** O desenvolvedor conhece Python e seu ecossistema só superficialmente. Explique cada conceito, biblioteca e padrão novo ao usá-lo: o que é, por que foi escolhido e como se conecta ao resto. Prefira explicações curtas e concretas, ligadas ao código que está sendo escrito.
+- **Ensinar enquanto constrói.** Explique cada conceito, biblioteca e padrão novo ao usá-lo: o que é, por que foi escolhido e como se conecta ao resto. Prefira explicações curtas e concretas, ligadas ao código que está sendo escrito.
 - **Especificar antes de codificar, módulo a módulo.** Nenhum módulo é implementado sem o documento em `docs/modulos/` revisado (fluxos, regras, dados, API, interface, critérios de aceite). O trabalho é por módulo, não global. Ver `docs/modulos/README.md`.
 - **Perguntar em vez de presumir** quando uma decisão de produto ou arquitetura não estiver documentada. Registre a resposta em `docs/07-decisoes.md` (próximo `D-xxx`) e atualize os documentos afetados.
 - **Manter a documentação enxuta.** Só entra o que será usado e orienta decisões. Atualize o documento existente em vez de criar outro paralelo.
-- Repositório público em `github.com/MachadoEduardo/rumo`, branch `main`. Commits só com pedido explícito, em commit semântico (`feat:`, `fix:`, `docs:`...). A pasta `docs/` fica fora do repositório (`.gitignore`).
+- Repositório público em `github.com/MachadoEduardo/rumo`, branch `main`. Commits só com pedido explícito, em commit semântico (`feat:`, `fix:`, `docs:`...). A pasta `docs/` é versionada e pública: nada de informação pessoal nela. Só `docs/refs/` e `docs/andamento.md` ficam fora do repositório (`.gitignore`).
 - **Commits e pushes nunca levam co-autor.** Sem trailer `Co-Authored-By`, sem menção ao Claude na mensagem e sem linhas de atribuição; o autor é só o desenvolvedor.
 
 ## Restrição de custo
 
-Nenhum serviço pago durante o desenvolvimento. O desenvolvedor tem só a assinatura do Claude, que não inclui a API.
+Nenhum serviço pago durante o desenvolvimento.
 
 - O LLM da aplicação é acessado por uma interface com duas implementações: **respostas gravadas** (dia a dia e testes) e **um provedor com plano gratuito** (execuções reais e benchmark).
 - Testes automatizados nunca chamam um provedor real.
@@ -54,6 +54,6 @@ A experiência de uso é requisito do produto e é planejada junto com cada func
 - Toda ação tem feedback imediato; processos longos mostram o progresso real vindo do backend.
 - Todo dado tem estados de carregamento (skeleton), vazio, erro e sucesso.
 - Transições suaves e consistentes, acessibilidade WCAG AA e layout mobile-first.
-- Referências visuais ficam em `docs/refs/`. A identidade visual (tokens, mascote Dumo, elementos) está em `docs/modulos/01-fundacao.md`.
+- Referências visuais ficam em `docs/refs/` (só local). A identidade visual (tokens, mascote Dumo, elementos) está em `docs/modulos/01-fundacao.md`.
 - **Textos sem cara de IA.** Nada de "não é X, é Y", promessas vagas ("desbloqueie seu potencial"), trios de efeito, perguntas retóricas em série ou travessões dramáticos. Frases concretas sobre o que a pessoa faz e recebe. Vale para a interface, a landing e a documentação.
 - **Sem eyebrow:** nenhum texto pequeno em caixa alta acima de títulos.
