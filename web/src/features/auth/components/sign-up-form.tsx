@@ -4,14 +4,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { TextField } from "@/shared/components/text-field";
 import { isApiError } from "@/shared/lib/api-client";
 
 import { useSignUp } from "../hooks/use-session-actions";
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpData } from "../schemas";
 import { AuthCard } from "./auth-card";
 import { dumoStateFor } from "./auth-form-status";
-import { PasswordField, TextField } from "./form-field";
 import { InlineLink } from "./inline-link";
+import { PasswordField } from "./password-field";
 import { SubmitButton } from "./submit-button";
 
 function EmailTakenMessage({ email }: { email: string }) {

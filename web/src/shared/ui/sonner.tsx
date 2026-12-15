@@ -19,6 +19,8 @@ export function Toaster() {
           toast:
             "!rounded-xl !border !border-border !bg-card !font-sans !text-base !text-foreground !shadow-card",
           description: "!text-muted-foreground",
+          actionButton:
+            "!h-11 !rounded-full !bg-brand-50 !px-4 !text-base !font-semibold !text-brand-700",
         },
       }}
     />

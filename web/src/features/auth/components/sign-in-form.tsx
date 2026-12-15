@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { TextField } from "@/shared/components/text-field";
 import { isApiError } from "@/shared/lib/api-client";
 
 import { useSignIn } from "../hooks/use-session-actions";
@@ -12,8 +13,8 @@ import { signInSchema, type SignInData } from "../schemas";
 import { AuthCard } from "./auth-card";
 import { dumoStateFor } from "./auth-form-status";
 import { FormAlert } from "./form-alert";
-import { PasswordField, TextField } from "./form-field";
 import { InlineLink } from "./inline-link";
+import { PasswordField } from "./password-field";
 import { SubmitButton } from "./submit-button";
 
 export function SignInForm() {
