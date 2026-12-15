@@ -101,9 +101,12 @@ def violated_constraint(error: IntegrityError) -> str | None:
     return getattr(diagnostics, "constraint_name", None)
 
 
-def start_execution(db: Session, queue: JobQueue, user_id: UUID, flow_type: str) -> AgentExecution:
-    get_flow(flow_type)
-    execution = AgentExecution(user_id=user_id, flow_type=flow_type)
+def start_execution(db: Session, queue: JobQueue, execution: AgentExecution) -> None:
+    """Save the execution and enqueue it. Rows the caller already added to the session, such
+    as a resume, are saved in the same transaction. The job is enqueued only after the commit,
+    so a worker never looks for rows that do not exist yet."""
+    get_flow(execution.flow_type)
+    user_id = execution.user_id
     db.add(execution)
     try:
         db.commit()
@@ -123,4 +126,3 @@ def start_execution(db: Session, queue: JobQueue, user_id: UUID, flow_type: str)
         db.delete(execution)
         db.commit()
         raise QueueUnavailableError from error
-    return execution

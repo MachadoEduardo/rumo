@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Annotated
 from uuid import UUID
 
@@ -11,7 +13,11 @@ from app.integrations.queue.job_queue import JobQueue
 from app.integrations.queue.redis_job_queue import RedisJobQueue
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.executions.models import AgentExecution
-from app.modules.executions.service import find_user_execution
+from app.modules.executions.service import (
+    ExecutionInProgressError,
+    QueueUnavailableError,
+    find_user_execution,
+)
 
 
 def get_job_queue() -> JobQueue:
@@ -39,3 +45,22 @@ OwnedExecution = Annotated[AgentExecution, Depends(get_owned_execution)]
 def require_development(settings: Annotated[Settings, Depends(get_settings)]) -> None:
     if settings.app_env == "production":
         raise api_error(status.HTTP_404_NOT_FOUND, "not_found", "Rota não encontrada.")
+
+
+@contextmanager
+def start_errors_as_http() -> Iterator[None]:
+    """Every route that starts an execution answers these two failures the same way."""
+    try:
+        yield
+    except ExecutionInProgressError as error:
+        raise api_error(
+            status.HTTP_409_CONFLICT,
+            "execution_in_progress",
+            "Você já tem uma análise em andamento. Espere ela terminar para começar outra.",
+        ) from error
+    except QueueUnavailableError as error:
+        raise api_error(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "queue_unavailable",
+            "Não deu para começar a análise agora. Tente de novo em instantes.",
+        ) from error

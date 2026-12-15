@@ -20,8 +20,8 @@ from app.modules.executions.models import (
     ExecutionStatus,
 )
 from app.modules.executions.notifier import execution_channel, redis_notifier
-from app.modules.executions.service import start_execution
 from app.shared.clock import utc_now
+from tests.execution_helpers import start_flow
 from tests.llm_fakes import DEMO_ANSWER, FakeLlmClient
 
 WORKER = "worker-a"
@@ -54,7 +54,7 @@ def user(db: Session) -> User:
 def start_and_reserve(
     db: Session, queue: RedisJobQueue, user: User, flow_type: str
 ) -> tuple[AgentExecution, ReservedJob]:
-    execution = start_execution(db, queue, user.id, flow_type)
+    execution = start_flow(db, queue, user.id, flow_type)
     reserved = queue.reserve(WORKER, timedelta(seconds=0.1))
     assert reserved is not None
     return execution, reserved

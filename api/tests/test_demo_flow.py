@@ -13,7 +13,7 @@ from app.modules.executions.models import (
     AgentExecutionStep,
 )
 from app.modules.executions.processing import process_execution
-from app.modules.executions.service import start_execution
+from tests.execution_helpers import start_flow
 from tests.llm_fakes import DEMO_ANSWER, FakeLlmClient
 
 
@@ -31,7 +31,7 @@ def user(db: Session) -> User:
 
 
 def run_until_finished(db: Session, user: User, flow_type: str) -> AgentExecution:
-    execution = start_execution(db, Queue(), user.id, flow_type)
+    execution = start_flow(db, Queue(), user.id, flow_type)
     llm = FakeLlmClient(DEMO_ANSWER)
     while process_execution(db, execution.id, lambda i: None, llm, sleep=lambda s: None).retry_at:
         pass

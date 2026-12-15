@@ -6,18 +6,17 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel
 
 from app.core.database import DatabaseSession, SessionOpenerDependency
-from app.core.errors import api_error
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.executions.dependencies import (
     JobQueueDependency,
     OwnedExecution,
     require_development,
+    start_errors_as_http,
 )
 from app.modules.executions.events import execution_events, forbid_proxy_transform
+from app.modules.executions.models import AgentExecution
 from app.modules.executions.schemas import ExecutionPublic
 from app.modules.executions.service import (
-    ExecutionInProgressError,
-    QueueUnavailableError,
     describe_execution,
     find_active_execution,
     start_execution,
@@ -41,20 +40,9 @@ def start_demo_execution(
     db: DatabaseSession,
     queue: JobQueueDependency,
 ) -> ExecutionPublic:
-    try:
-        execution = start_execution(db, queue, current_user.id, f"demo.{data.outcome}")
-    except ExecutionInProgressError as error:
-        raise api_error(
-            status.HTTP_409_CONFLICT,
-            "execution_in_progress",
-            "Você já tem uma análise em andamento. Espere ela terminar para começar outra.",
-        ) from error
-    except QueueUnavailableError as error:
-        raise api_error(
-            status.HTTP_503_SERVICE_UNAVAILABLE,
-            "queue_unavailable",
-            "Não deu para começar a análise agora. Tente de novo em instantes.",
-        ) from error
+    execution = AgentExecution(user_id=current_user.id, flow_type=f"demo.{data.outcome}")
+    with start_errors_as_http():
+        start_execution(db, queue, execution)
     return describe_execution(db, execution)
 
 

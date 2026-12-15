@@ -25,9 +25,9 @@ from app.modules.executions.service import (
     ExecutionInProgressError,
     QueueUnavailableError,
     describe_execution,
-    start_execution,
 )
 from app.shared.clock import utc_now
+from tests.execution_helpers import start_flow
 from tests.llm_fakes import DEMO_ANSWER, FakeLlmClient
 
 
@@ -69,7 +69,7 @@ def user(db: Session) -> User:
 
 
 def start(db: Session, user: User, flow_type: str = "demo.success") -> AgentExecution:
-    return start_execution(db, RecordingQueue(), user.id, flow_type)
+    return start_flow(db, RecordingQueue(), user.id, flow_type)
 
 
 def run(db: Session, execution: AgentExecution, notify: NotificationLog | None = None):
@@ -93,7 +93,7 @@ def attempts_of(db: Session, execution: AgentExecution) -> list[AgentExecutionAt
 def test_start_creates_a_pending_execution_and_enqueues_its_id(db: Session, user: User) -> None:
     queue = RecordingQueue()
 
-    execution = start_execution(db, queue, user.id, "demo.success")
+    execution = start_flow(db, queue, user.id, "demo.success")
 
     assert execution.status == ExecutionStatus.PENDING
     assert queue.jobs == [Job(execution_id=execution.id)]
@@ -111,7 +111,7 @@ def test_second_start_while_one_is_active_points_to_the_active_one(db: Session, 
 
 def test_execution_is_removed_when_the_queue_is_unavailable(db: Session, user: User) -> None:
     with pytest.raises(QueueUnavailableError):
-        start_execution(db, BrokenQueue(), user.id, "demo.success")
+        start_flow(db, BrokenQueue(), user.id, "demo.success")
 
     assert db.exec(select(AgentExecution)).all() == []
 

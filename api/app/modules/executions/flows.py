@@ -68,6 +68,15 @@ class ExecutionContext:
         self._sleep = sleep
 
     @property
+    def db(self) -> Session:
+        """For the flow to read its input and save its result. Agents never receive it."""
+        return self._db
+
+    @property
+    def execution_id(self) -> UUID:
+        return self._attempt.execution_id
+
+    @property
     def attempt_number(self) -> int:
         return self._attempt.number
 
