@@ -6,22 +6,22 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
-import { isApiError } from "@/shared/lib/api-client";
-import { Button } from "@/shared/ui/button";
-import { Skeleton } from "@/shared/ui/skeleton";
-
 import {
   activeExecutionQueryKey,
-  type DemoOutcome,
   type Execution,
   executionQueryKey,
   fetchActiveExecution,
   fetchExecution,
   isExecutionActive,
-  startDemoExecution,
-} from "./api";
-import { ExecutionTracker } from "./components/execution-tracker";
-import { useNow } from "./hooks/use-now";
+} from "@/shared/executions/api";
+import { ExecutionTracker } from "@/shared/executions/components/execution-tracker";
+import { useNow } from "@/shared/executions/hooks/use-now";
+import { isApiError } from "@/shared/lib/api-client";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/skeleton";
+
+import { type DemoOutcome, startDemoExecution } from "./api";
+import { demonstrationCopy } from "./demonstration-copy";
 
 const scenarios = [
   { outcome: "success", label: "Simular sucesso", Icon: CircleCheck },
@@ -150,6 +150,7 @@ export function DemonstrationPage() {
             <ExecutionTracker
               key={executionId}
               executionId={executionId}
+              copy={demonstrationCopy}
               onRetry={execution ? () => start.mutate(outcomeOf(execution)) : undefined}
               isRetrying={start.isPending}
             />

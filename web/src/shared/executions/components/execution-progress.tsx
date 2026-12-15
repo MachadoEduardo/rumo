@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, RotateCw, WifiOff, X } from "lucide-react";
+import { ArrowRight, Check, Loader2, RotateCw, WifiOff, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useRef } from "react";
 
@@ -9,7 +9,8 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import type { Execution, ExecutionStatus, StepStatus } from "../api";
+import { type Execution, type ExecutionStatus, isExecutionActive, type StepStatus } from "../api";
+import type { ExecutionCopy } from "../execution-copy";
 import { errorMessage, formatDuration, stepLabel, stepStatusText } from "../execution-text";
 import {
   announcement,
@@ -41,17 +42,20 @@ function RetryCountdown({ execution }: { execution: Execution }) {
   );
 }
 
-function heading(execution: Execution): { title: string; description: ReactNode } {
+function heading(
+  execution: Execution,
+  copy: ExecutionCopy,
+): { title: string; description: ReactNode } {
   const runningIndex = execution.steps.findIndex((step) => step.status === "running");
   switch (execution.status) {
     case "pending":
       return {
         title: "Na fila",
-        description: "A análise começa assim que o processador ficar livre.",
+        description: `A ${copy.subject} começa assim que o processador ficar livre.`,
       };
     case "running":
       return {
-        title: "Analisando",
+        title: copy.runningTitle,
         description:
           runningIndex === -1
             ? "Preparando as etapas."
@@ -62,7 +66,7 @@ function heading(execution: Execution): { title: string; description: ReactNode 
     case "succeeded": {
       const duration = totalDuration(execution);
       return {
-        title: "Análise concluída",
+        title: copy.succeededTitle,
         description:
           duration === null
             ? "Todas as etapas terminaram."
@@ -70,7 +74,10 @@ function heading(execution: Execution): { title: string; description: ReactNode 
       };
     }
     case "failed":
-      return { title: "A análise não terminou", description: errorMessage(execution.error_code) };
+      return {
+        title: `A ${copy.subject} não terminou`,
+        description: errorMessage(execution.error_code, copy),
+      };
   }
 }
 
@@ -99,20 +106,25 @@ function StepMarker({ status }: { status: StepStatus }) {
   );
 }
 
-function FlightRoute({ execution }: { execution: Execution }) {
+function FlightRoute({ execution, copy }: { execution: Execution; copy: ExecutionCopy }) {
   const currentIndex = currentStepIndex(execution.steps);
 
   return (
-    <ol className="relative mt-6" aria-label="Etapas da análise">
-      <span
-        aria-hidden="true"
-        className="absolute top-6 bottom-6 left-[15px] border-l-2 border-dashed border-brand-200"
-      />
+    <ol className="mt-6" aria-label={`Etapas da ${copy.subject}`}>
       {execution.steps.map((step, index) => (
-        <li key={step.key} className="relative flex min-h-18 items-center gap-4 py-2">
+        <li key={step.key} className="relative flex min-h-18 items-start gap-4 py-2">
+          {index < execution.steps.length - 1 && (
+            <span
+              aria-hidden="true"
+              className="absolute top-6 -bottom-6 left-[15px] border-l-2 border-dashed border-brand-200"
+            />
+          )}
           <StepMarker status={step.status} />
-          <div className="min-w-0 flex-1">
-            <p className="leading-6 font-semibold">{stepLabel(step.key)}</p>
+          <div className="min-w-0 flex-1 pt-1">
+            <p className="leading-6 font-semibold">{stepLabel(step.key, copy)}</p>
+            {copy.steps[step.key]?.description && (
+              <p className="leading-6 text-pretty">{copy.steps[step.key]?.description}</p>
+            )}
             <p
               className={cn(
                 "text-sm leading-5",
@@ -122,7 +134,7 @@ function FlightRoute({ execution }: { execution: Execution }) {
               {stepStatusText(step)}
             </p>
           </div>
-          <div className="w-14 shrink-0 sm:w-16">
+          <div className="w-14 shrink-0 self-center sm:w-16">
             {index === currentIndex && (
               <motion.div layoutId="execution-dumo" transition={DUMO_FLIGHT}>
                 <AnimatedDumo state={dumoStateFor(execution.status)} className="w-full min-w-0" />
@@ -147,7 +159,13 @@ function ReconnectingBadge() {
   );
 }
 
-function ConnectionLostNotice({ onReconnect }: { onReconnect: () => void }) {
+function ConnectionLostNotice({
+  copy,
+  onReconnect,
+}: {
+  copy: ExecutionCopy;
+  onReconnect: () => void;
+}) {
   return (
     <div
       role="alert"
@@ -155,7 +173,8 @@ function ConnectionLostNotice({ onReconnect }: { onReconnect: () => void }) {
     >
       <WifiOff aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
       <p className="flex-1 leading-6">
-        A conexão com o servidor caiu. A análise continua rodando; reconecte para ver o andamento.
+        A conexão com o servidor caiu. A {copy.subject} continua rodando; reconecte para ver o
+        andamento.
       </p>
       <Button variant="outline" onClick={onReconnect} className="w-full sm:w-auto">
         Reconectar
@@ -164,13 +183,14 @@ function ConnectionLostNotice({ onReconnect }: { onReconnect: () => void }) {
   );
 }
 
-function useRevealOnFailure(status: ExecutionStatus) {
+function useRevealWhenFinished(status: ExecutionStatus) {
   const targetRef = useRef<HTMLButtonElement>(null);
   const previousStatus = useRef(status);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (status === "failed" && previousStatus.current !== "failed") {
+    const isFinished = status === "failed" || status === "succeeded";
+    if (isFinished && previousStatus.current !== status) {
       targetRef.current?.scrollIntoView({
         block: "nearest",
         behavior: prefersReducedMotion ? "auto" : "smooth",
@@ -184,21 +204,25 @@ function useRevealOnFailure(status: ExecutionStatus) {
 
 type ExecutionProgressProps = {
   execution: Execution;
+  copy: ExecutionCopy;
   connection: StreamConnection;
   onReconnect: () => void;
   onRetry?: () => void;
   isRetrying?: boolean;
+  successAction?: { label: string; onClick: () => void };
 };
 
 export function ExecutionProgress({
   execution,
+  copy,
   connection,
   onReconnect,
   onRetry,
   isRetrying = false,
+  successAction,
 }: ExecutionProgressProps) {
-  const { title, description } = heading(execution);
-  const retryButtonRef = useRevealOnFailure(execution.status);
+  const { title, description } = heading(execution, copy);
+  const finalActionRef = useRevealWhenFinished(execution.status);
 
   return (
     <section
@@ -223,22 +247,39 @@ export function ExecutionProgress({
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {announcement(execution)}
+        {announcement(execution, copy)}
       </p>
 
-      {connection === "lost" && <ConnectionLostNotice onReconnect={onReconnect} />}
+      {copy.leaveNotice && isExecutionActive(execution) && (
+        <p className="mt-4 rounded-xl bg-brand-50 px-4 py-3 leading-6 text-pretty">
+          {copy.leaveNotice}
+        </p>
+      )}
 
-      <FlightRoute execution={execution} />
+      {connection === "lost" && <ConnectionLostNotice copy={copy} onReconnect={onReconnect} />}
+
+      <FlightRoute execution={execution} copy={copy} />
 
       {execution.status === "failed" && onRetry && (
         <Button
-          ref={retryButtonRef}
+          ref={finalActionRef}
           onClick={onRetry}
           disabled={isRetrying}
           className="mt-4 w-full scroll-mb-6 sm:w-auto"
         >
           <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
           Tentar de novo
+        </Button>
+      )}
+
+      {execution.status === "succeeded" && successAction && (
+        <Button
+          ref={finalActionRef}
+          onClick={successAction.onClick}
+          className="mt-4 w-full scroll-mb-6 sm:w-auto"
+        >
+          {successAction.label}
+          <ArrowRight aria-hidden="true" />
         </Button>
       )}
     </section>

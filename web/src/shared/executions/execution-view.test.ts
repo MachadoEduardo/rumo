@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Execution, ExecutionStep, StepStatus } from "./api";
+import type { ExecutionCopy } from "./execution-copy";
 import {
   announcement,
   currentStepIndex,
@@ -8,6 +9,16 @@ import {
   retryDelayText,
   secondsUntil,
 } from "./execution-view";
+
+const copy: ExecutionCopy = {
+  subject: "análise",
+  runningTitle: "Analisando",
+  succeededTitle: "Análise concluída",
+  steps: {
+    reading_resume: { label: "Lendo o currículo" },
+    analyzing_job: { label: "Analisando a vaga" },
+  },
+};
 
 const KEYS = ["reading_resume", "analyzing_job", "comparing_requirements"];
 
@@ -89,12 +100,12 @@ describe("retry announcement", () => {
 
   it("says the scheduled wait, not a countdown", () => {
     expect(retryDelayText(waiting)).toBe("em 30 s");
-    expect(announcement(waiting)).toBe("Uma etapa falhou. Tentativa 3 de 3 em 30 s.");
+    expect(announcement(waiting, copy)).toBe("Uma etapa falhou. Tentativa 3 de 3 em 30 s.");
   });
 
   it("names the running step", () => {
     const running = execution({ steps: steps("succeeded", "running", "pending") });
 
-    expect(announcement(running)).toBe("Analisando a vaga.");
+    expect(announcement(running, copy)).toBe("Analisando a vaga.");
   });
 });

@@ -1,6 +1,7 @@
 import type { DumoState } from "@/shared/components/brand/dumo";
 
 import type { Execution, ExecutionStatus, ExecutionStep } from "./api";
+import type { ExecutionCopy } from "./execution-copy";
 import { errorMessage, formatDuration, stepLabel } from "./execution-text";
 
 const DUMO_STATE: Record<ExecutionStatus, DumoState> = {
@@ -42,20 +43,20 @@ export function retryDelayText(execution: Execution): string {
 }
 
 /** What screen readers hear when the state changes. */
-export function announcement(execution: Execution): string {
+export function announcement(execution: Execution, copy: ExecutionCopy): string {
   const running = execution.steps.find((step) => step.status === "running");
   switch (execution.status) {
     case "pending":
-      return "Análise na fila.";
+      return `A ${copy.subject} está na fila.`;
     case "running":
-      return running ? `${stepLabel(running.key)}.` : "Análise começou.";
+      return running ? `${stepLabel(running.key, copy)}.` : `A ${copy.subject} começou.`;
     case "retry_scheduled":
       return `Uma etapa falhou. Tentativa ${execution.attempt_number + 1} de ${
         execution.max_attempts
       } ${retryDelayText(execution)}.`;
     case "succeeded":
-      return "Análise concluída.";
+      return `${copy.succeededTitle}.`;
     case "failed":
-      return `A análise não terminou. ${errorMessage(execution.error_code)}`;
+      return `A ${copy.subject} não terminou. ${errorMessage(execution.error_code, copy)}`;
   }
 }

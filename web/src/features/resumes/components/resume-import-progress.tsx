@@ -1,0 +1,43 @@
+"use client";
+
+import { type Execution, isExecutionActive } from "@/shared/executions/api";
+import { ExecutionProgress } from "@/shared/executions/components/execution-progress";
+import type { StreamConnection } from "@/shared/executions/hooks/use-execution-stream";
+
+import { resumeImportCopy } from "../import-copy";
+import { ReviewPreview } from "./review-preview";
+
+type ResumeImportProgressProps = {
+  resumeTitle: string;
+  execution: Execution;
+  connection: StreamConnection;
+  onReconnect: () => void;
+  onRetry: () => void;
+  isRetrying?: boolean;
+  onReview: () => void;
+};
+
+export function ResumeImportProgress({
+  resumeTitle,
+  execution,
+  connection,
+  onReconnect,
+  onRetry,
+  isRetrying,
+  onReview,
+}: ResumeImportProgressProps) {
+  return (
+    <div className="grid gap-8">
+      <ExecutionProgress
+        execution={execution}
+        copy={resumeImportCopy(resumeTitle)}
+        connection={connection}
+        onReconnect={onReconnect}
+        onRetry={onRetry}
+        isRetrying={isRetrying}
+        successAction={{ label: "Revisar dados", onClick: onReview }}
+      />
+      {execution.status !== "failed" && <ReviewPreview isReading={isExecutionActive(execution)} />}
+    </div>
+  );
+}

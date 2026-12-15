@@ -1,14 +1,7 @@
 import type { ExecutionStep, StepStatus } from "./api";
-
-const STEP_LABELS: Record<string, string> = {
-  reading_resume: "Lendo o currículo",
-  analyzing_job: "Analisando a vaga",
-  comparing_requirements: "Comparando os requisitos",
-};
+import type { ExecutionCopy } from "./execution-copy";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  demo_simulated_failure:
-    "A análise da vaga falhou em todas as tentativas. Essa falha foi simulada.",
   worker_lost: "O processamento parou no meio do caminho.",
   llm_rate_limited:
     "O modelo recebeu pedidos demais em pouco tempo. Tente de novo em alguns minutos.",
@@ -22,12 +15,12 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 const DEFAULT_ERROR_MESSAGE = "Algo deu errado durante o processamento.";
 
-export function stepLabel(key: string): string {
-  return STEP_LABELS[key] ?? key;
+export function stepLabel(key: string, copy: ExecutionCopy): string {
+  return copy.steps[key]?.label ?? key;
 }
 
-export function errorMessage(code: string | null): string {
-  return (code && ERROR_MESSAGES[code]) || DEFAULT_ERROR_MESSAGE;
+export function errorMessage(code: string | null, copy: ExecutionCopy): string {
+  return (code && (copy.errors?.[code] ?? ERROR_MESSAGES[code])) || DEFAULT_ERROR_MESSAGE;
 }
 
 const secondsFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
