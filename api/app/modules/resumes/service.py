@@ -2,20 +2,46 @@ import logging
 import uuid
 from pathlib import PurePath
 
-from sqlmodel import Session
+from sqlmodel import Session, col, select
 
+from app.agents.resume_parser.contract import ParsedResume
 from app.integrations.queue.job_queue import JobQueue
 from app.integrations.storage.file_storage import FileStorage, StorageError
-from app.modules.executions.models import AgentExecution
-from app.modules.executions.service import QueueUnavailableError, start_execution
+from app.modules.executions.models import (
+    ACTIVE_EXECUTION_STATUSES,
+    AgentExecution,
+    ExecutionStatus,
+)
+from app.modules.executions.service import (
+    ExecutionInProgressError,
+    QueueUnavailableError,
+    describe_execution,
+    start_execution,
+)
 from app.modules.resumes.documents import check_file
+from app.modules.resumes.extraction_checks import skills_with_evidence
 from app.modules.resumes.import_flow import RESUME_IMPORT
 from app.modules.resumes.models import Resume
+from app.modules.resumes.schemas import (
+    ResumeDetail,
+    ResumeStatus,
+    ResumeSummary,
+    ReviewedResume,
+)
+from app.shared.clock import utc_now
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_TITLE = "Currículo"
 MAX_TITLE_LENGTH = 120
+
+
+class ResumeNotImportedError(Exception):
+    """There is nothing to review yet."""
+
+
+class ResumeAlreadyImportedError(Exception):
+    """Importing again would replace an extraction that worked."""
 
 
 def title_from(file_name: str | None) -> str:
@@ -38,7 +64,7 @@ def upload_resume(
     user_id: uuid.UUID,
     file_name: str | None,
     content: bytes,
-) -> tuple[Resume, AgentExecution]:
+) -> Resume:
     """Store the file, save the resume and start importing it. The storage, the database and
     the queue share no transaction, so a failure undoes the steps already taken."""
     file_type = check_file(content)
@@ -66,4 +92,109 @@ def upload_resume(
     except Exception:
         discard_file(storage, file_key)
         raise
-    return resume, execution
+    return resume
+
+
+def find_user_resume(db: Session, user_id: uuid.UUID, resume_id: uuid.UUID) -> Resume | None:
+    resume = db.get(Resume, resume_id)
+    if resume is None or resume.user_id != user_id:
+        return None
+    return resume
+
+
+def import_execution(db: Session, resume: Resume) -> AgentExecution | None:
+    if resume.import_execution_id is None:
+        return None
+    return db.get(AgentExecution, resume.import_execution_id)
+
+
+def status_of(resume: Resume, execution_status: ExecutionStatus | None) -> ResumeStatus:
+    if execution_status in ACTIVE_EXECUTION_STATUSES:
+        return ResumeStatus.IMPORTING
+    if resume.confirmed_at is not None:
+        return ResumeStatus.CONFIRMED
+    if execution_status == ExecutionStatus.SUCCEEDED:
+        return ResumeStatus.READY_FOR_REVIEW
+    return ResumeStatus.IMPORT_FAILED
+
+
+def list_resumes(db: Session, user_id: uuid.UUID) -> list[ResumeSummary]:
+    query = (
+        select(Resume, AgentExecution.status)
+        .outerjoin(AgentExecution, col(Resume.import_execution_id) == col(AgentExecution.id))
+        .where(Resume.user_id == user_id)
+        .order_by(col(Resume.created_at).desc())
+    )
+    return [
+        ResumeSummary(
+            id=resume.id,
+            title=resume.title,
+            file_type=resume.file_type,
+            created_at=resume.created_at,
+            status=status_of(resume, execution_status),
+        )
+        for resume, execution_status in db.exec(query)
+    ]
+
+
+def describe_resume(db: Session, resume: Resume) -> ResumeDetail:
+    execution = import_execution(db, resume)
+    return ResumeDetail(
+        id=resume.id,
+        title=resume.title,
+        file_type=resume.file_type,
+        created_at=resume.created_at,
+        status=status_of(resume, execution.status if execution else None),
+        execution=describe_execution(db, execution) if execution else None,
+        extraction=resume.extraction,
+        confirmed_content=resume.confirmed_content,
+        confirmed_at=resume.confirmed_at,
+    )
+
+
+def confirm_content(db: Session, resume: Resume, reviewed: ReviewedResume) -> None:
+    """Replace what was confirmed before. The original extraction stays as it was, to measure
+    how well the Resume Parser did."""
+    if resume.extraction is None:
+        raise ResumeNotImportedError
+    content: ParsedResume = reviewed.model_copy(
+        update={
+            # An edit may have removed the job or the project that proved a skill.
+            "skills": skills_with_evidence(reviewed),
+            # The person has just settled them, and their positions may no longer match.
+            "extraction_warnings": [],
+        }
+    )
+    resume.confirmed_content = content.model_dump(mode="json")
+    resume.confirmed_at = utc_now()
+    db.add(resume)
+    db.commit()
+
+
+def import_again(db: Session, queue: JobQueue, resume: Resume) -> None:
+    failed = import_execution(db, resume)
+    if failed is not None and failed.status in ACTIVE_EXECUTION_STATUSES:
+        raise ExecutionInProgressError(failed.id)
+    if resume.extraction is not None:
+        raise ResumeAlreadyImportedError
+
+    execution = AgentExecution(user_id=resume.user_id, flow_type=RESUME_IMPORT)
+    resume.import_execution_id = execution.id
+    db.add(resume)
+    if failed is not None:
+        # Its calls hold the resume's text, so each resume keeps a single execution and
+        # deleting the resume leaves no copy behind.
+        db.delete(failed)
+    start_execution(db, queue, execution)
+
+
+def delete_resume(db: Session, storage: FileStorage, resume: Resume) -> None:
+    execution = import_execution(db, resume)
+    if execution is not None and execution.status in ACTIVE_EXECUTION_STATUSES:
+        raise ExecutionInProgressError(execution.id)
+    file_key = resume.file_key
+    db.delete(resume)
+    if execution is not None:
+        db.delete(execution)
+    db.commit()
+    discard_file(storage, file_key)

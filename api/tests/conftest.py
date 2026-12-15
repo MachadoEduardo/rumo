@@ -13,7 +13,12 @@ from sqlmodel import Session, create_engine
 from app.core.config import Settings, get_settings
 from app.core.database import get_session, get_session_opener
 from app.core.redis import create_redis_client
+from app.integrations.queue.redis_job_queue import RedisJobQueue
+from app.integrations.storage.build import get_file_storage
 from app.main import app
+from app.modules.executions.dependencies import get_job_queue
+from app.modules.resumes import import_flow
+from tests.storage_fakes import InMemoryFileStorage
 
 API_DIR = Path(__file__).resolve().parents[1]
 
@@ -83,3 +88,19 @@ def redis_client() -> Iterator[Redis]:
     yield client
     client.flushdb()
     client.close()
+
+
+@pytest.fixture
+def storage(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> Iterator[InMemoryFileStorage]:
+    storage = InMemoryFileStorage()
+    app.dependency_overrides[get_file_storage] = lambda: storage
+    monkeypatch.setattr(import_flow, "get_file_storage", lambda: storage)
+    yield storage
+
+
+@pytest.fixture
+def signed_in(api: TestClient, redis_client: Redis, storage: InMemoryFileStorage) -> TestClient:
+    app.dependency_overrides[get_job_queue] = lambda: RedisJobQueue(redis_client, name="test")
+    account = {"name": "Ana", "email": "ana@example.com", "password": "senha-segura"}
+    assert api.post("/auth/register", json=account).status_code == 201
+    return api
