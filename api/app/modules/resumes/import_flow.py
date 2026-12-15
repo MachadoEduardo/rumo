@@ -1,9 +1,13 @@
 from sqlmodel import select
 
+from app.agents.resume_parser.agent import parse_resume
+from app.core.config import get_settings
 from app.integrations.storage.build import get_file_storage
 from app.modules.executions.flows import ExecutionContext, Flow, PermanentExecutionError
 from app.modules.resumes.documents import extract_text
+from app.modules.resumes.extraction_checks import check_extraction
 from app.modules.resumes.models import Resume
+from app.shared.clock import utc_now
 
 RESUME_IMPORT = "resume.import"
 
@@ -18,11 +22,18 @@ def import_resume(context: ExecutionContext) -> None:
         if not text:
             raise PermanentExecutionError("The file has no text", code="resume_no_text")
 
-    resume.extracted_text = text
-    context.db.add(resume)
-    context.db.commit()
+    with context.step("extracting_resume"):
+        parsed = parse_resume(context.llm, get_settings().llm_model, text)
+
+    with context.step("checking_extraction"):
+        checked = check_extraction(parsed, today=utc_now().date())
+        # Saved by the commit that ends the step, so a finished step always has its result.
+        resume.extracted_text = text
+        resume.extraction = checked.model_dump(mode="json")
 
 
 RESUME_IMPORT_FLOW = Flow(
-    flow_type=RESUME_IMPORT, step_keys=("reading_document",), run=import_resume
+    flow_type=RESUME_IMPORT,
+    step_keys=("reading_document", "extracting_resume", "checking_extraction"),
+    run=import_resume,
 )

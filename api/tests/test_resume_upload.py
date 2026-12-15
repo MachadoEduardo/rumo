@@ -7,6 +7,7 @@ from httpx2 import Response
 from redis import Redis
 from sqlmodel import Session, select
 
+from app.agents.resume_parser.contract import ParsedResume
 from app.integrations.queue.job_queue import Job
 from app.integrations.queue.redis_job_queue import RedisJobQueue
 from app.integrations.storage.build import get_file_storage
@@ -21,6 +22,7 @@ from app.modules.resumes.models import Resume
 from app.modules.resumes.service import title_from
 from tests.llm_fakes import FakeLlmClient
 from tests.storage_fakes import InMemoryFileStorage, UnavailableFileStorage
+from tests.test_extraction_checks import parsed_resume, skill
 from tests.test_resume_documents import sample
 
 READY_KEY = "rumo:queue:test:ready"
@@ -145,28 +147,56 @@ def test_title_comes_from_the_file_name(file_name: str | None, title: str) -> No
     assert title_from(file_name) == title
 
 
-def run_import(db: Session) -> AgentExecution:
+def run_import(db: Session, answer: str = "{}") -> tuple[AgentExecution, FakeLlmClient]:
     execution = db.exec(select(AgentExecution)).one()
-    process_execution(db, execution.id, lambda execution_id: None, FakeLlmClient())
-    return execution
+    llm = FakeLlmClient(answer)
+    process_execution(db, execution.id, lambda execution_id: None, llm)
+    return execution, llm
 
 
-def test_import_saves_the_text_of_the_file(signed_in: TestClient, db: Session) -> None:
+def test_import_saves_the_text_and_the_checked_extraction(
+    signed_in: TestClient, db: Session
+) -> None:
     upload(signed_in)
+    answer = parsed_resume(
+        links=["https://example.com/marina", "javascript:alert(1)"],
+        skills=[skill("Python"), skill("python")],
+    )
 
-    execution = run_import(db)
+    execution, llm = run_import(db, answer.model_dump_json())
 
     assert execution.status == "succeeded"
-    assert db.exec(select(Resume)).one().extracted_text.startswith("Marina Duarte")
+    assert "<curriculo>\nMarina Duarte" in llm.requests[0].user_prompt
+    resume = db.exec(select(Resume)).one()
+    assert resume.extracted_text.startswith("Marina Duarte")
+    extraction = ParsedResume.model_validate(resume.extraction)
+    assert extraction.personal_information.links == ["https://example.com/marina"]
+    assert [warning.field for warning in extraction.extraction_warnings] == ["skills.1"]
 
 
-def test_import_of_a_scanned_pdf_fails_without_retrying(signed_in: TestClient, db: Session) -> None:
+def test_answer_outside_the_contract_is_retried_and_saves_nothing(
+    signed_in: TestClient, db: Session
+) -> None:
+    upload(signed_in)
+
+    execution, _ = run_import(db, '{"skills": "Python"}')
+
+    assert execution.status == "retry_scheduled"
+    assert describe_execution(db, execution).error_code == "llm_invalid_response"
+    resume = db.exec(select(Resume)).one()
+    assert (resume.extracted_text, resume.extraction) == (None, None)
+
+
+def test_import_of_a_scanned_pdf_fails_before_calling_the_model(
+    signed_in: TestClient, db: Session
+) -> None:
     upload(signed_in, "scanned.pdf")
 
-    execution = run_import(db)
+    execution, llm = run_import(db)
 
     assert execution.status == "failed"
     assert describe_execution(db, execution).error_code == "resume_no_text"
+    assert llm.requests == []
 
 
 def test_import_of_a_deleted_resume_fails_without_retrying(
@@ -176,7 +206,7 @@ def test_import_of_a_deleted_resume_fails_without_retrying(
     db.delete(db.exec(select(Resume)).one())
     db.commit()
 
-    execution = run_import(db)
+    execution, _ = run_import(db)
 
     assert execution.status == "failed"
     assert describe_execution(db, execution).error_code == "resume_not_found"
