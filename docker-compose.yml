@@ -49,6 +49,18 @@ services:
       - "127.0.0.1:8333:8333"
     volumes:
       - storage_data:/data
+    healthcheck:
+      # The server answers before creating the bucket, so ask for the bucket itself.
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent --head --output /dev/null
+          --aws-sigv4 aws:amz:us-east-1:s3
+          --user "$${AWS_ACCESS_KEY_ID}:$${AWS_SECRET_ACCESS_KEY}"
+          http://127.0.0.1:8333/${STORAGE_BUCKET}
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   postgres_data:

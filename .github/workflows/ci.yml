@@ -26,11 +26,11 @@ jobs:
           persist-credentials: false
 
       # The example values are enough for tests, and the images match local development.
-      - name: Start Postgres and Redis
+      - name: Start Postgres, Redis and SeaweedFS
         working-directory: .
         run: |
           cp .env.example .env
-          docker compose up --detach --wait postgres redis
+          docker compose up --detach --wait
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
