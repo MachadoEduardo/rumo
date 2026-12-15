@@ -19,7 +19,7 @@ export function HeaderSection() {
         Pular para o conteúdo
       </a>
 
-      <Container className="flex h-16 items-center justify-between gap-6">
+      <Container className="flex h-16 items-center justify-between gap-4 xl:gap-6">
         <Link href="/" className={`flex h-11 items-center rounded-lg ${focusRing}`}>
           <Logo />
         </Link>
@@ -30,7 +30,7 @@ export function HeaderSection() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className={`inline-flex h-11 items-center rounded-full px-4 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${focusRing}`}
+                  className={`inline-flex h-11 items-center rounded-full px-2 font-medium whitespace-nowrap text-muted-foreground xl:px-4 transition-colors hover:bg-muted hover:text-foreground ${focusRing}`}
                 >
                   {link.label}
                 </a>

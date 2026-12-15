@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleHelp, Pencil } from "lucide-react";
+import { ArrowRight, CircleHelp, CodeXml } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -6,6 +6,9 @@ import {
   requirementStatusStyles,
   type RequirementStatus,
 } from "@/shared/components/diagnosis/requirement-badge";
+import { Button } from "@/shared/ui/button";
+
+import { REPOSITORY_HREF } from "../../landing-links";
 
 const formulaStatuses: RequirementStatus[] = ["met", "met", "met", "partial"];
 
@@ -28,26 +31,6 @@ export function ScoreFormulaVisual() {
   );
 }
 
-export function ReviewVisual() {
-  return (
-    <div aria-hidden="true" className="flex flex-wrap gap-1.5">
-      {["SQL", "Power BI"].map((skill) => (
-        <span
-          key={skill}
-          className="inline-flex items-center gap-1 rounded-full bg-success-bg px-2.5 py-1 text-xs font-semibold text-success"
-        >
-          <Check className="size-3.5" strokeWidth={2} />
-          {skill}
-        </span>
-      ))}
-      <span className="inline-flex items-center gap-1 rounded-full border border-brand-200 bg-card px-2.5 py-1 text-xs font-semibold text-brand-700">
-        <Pencil className="size-3.5" strokeWidth={2} />
-        Excel avançado
-      </span>
-    </div>
-  );
-}
-
 export function UncertainVisual() {
   return (
     <p
@@ -63,17 +46,14 @@ export function UncertainVisual() {
   );
 }
 
-export function NextStepsVisual() {
+export function RepositoryLink() {
   return (
-    <div aria-hidden="true" className="flex flex-wrap gap-1.5">
-      {["Estudar Spark", "Projeto com AWS"].map((step) => (
-        <span
-          key={step}
-          className="rounded-full border border-dashed border-input px-2.5 py-1 text-xs font-medium text-muted-foreground"
-        >
-          {step}
-        </span>
-      ))}
-    </div>
+    <Button variant="outline" asChild>
+      <a href={REPOSITORY_HREF} target="_blank" rel="noreferrer">
+        <CodeXml aria-hidden="true" />
+        Ver o código
+        <span className="sr-only">(abre em nova aba)</span>
+      </a>
+    </Button>
   );
 }

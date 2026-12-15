@@ -30,7 +30,7 @@ export function HeroSection() {
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <a href="#como-funciona">Ver como funciona</a>
+              <a href="#demonstracao">Ver um exemplo</a>
             </Button>
           </div>
         </div>

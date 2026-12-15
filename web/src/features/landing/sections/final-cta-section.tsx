@@ -9,7 +9,7 @@ import { SIGN_UP_HREF } from "../landing-links";
 
 export function FinalCtaSection() {
   return (
-    <section aria-labelledby="final-cta-title" className="pb-16 md:pb-24">
+    <section aria-labelledby="final-cta-title" className="py-16 md:py-24">
       <Container>
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-navy to-navy-gradient-end px-6 py-14 text-white md:px-14 md:py-20">
           <div aria-hidden="true" className="bg-dots-inverse absolute inset-0" />

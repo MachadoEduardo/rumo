@@ -1,6 +1,8 @@
 import { Container } from "../components/container";
+import { AnalysisRoute } from "../components/how-it-works/analysis-route";
 import { DiagnosisIllustration } from "../components/how-it-works/diagnosis-illustration";
 import { JobDescriptionIllustration } from "../components/how-it-works/job-description-illustration";
+import { ResumeReviewIllustration } from "../components/how-it-works/resume-review-illustration";
 import { ResumeUploadIllustration } from "../components/how-it-works/resume-upload-illustration";
 
 const steps = [
@@ -9,6 +11,12 @@ const steps = [
     description:
       "Arquivo em PDF ou DOCX. O Rumo lê suas experiências e lista as competências que encontrar.",
     Illustration: ResumeUploadIllustration,
+  },
+  {
+    title: "Confira o que foi lido",
+    description:
+      "Você revisa os dados e corrige o que estiver errado. A análise usa a versão que você confirmar.",
+    Illustration: ResumeReviewIllustration,
   },
   {
     title: "Cole a descrição da vaga",
@@ -35,10 +43,10 @@ export function HowItWorksSection() {
           id="how-it-works-title"
           className="max-w-2xl text-3xl leading-10 font-extrabold md:text-4xl md:leading-12"
         >
-          Do currículo ao diagnóstico em três passos
+          Do currículo ao diagnóstico em quatro passos
         </h2>
 
-        <ol className="mt-10 grid gap-6 md:mt-14 lg:grid-cols-3">
+        <ol className="mt-10 grid grid-cols-1 gap-6 md:mt-14 md:grid-cols-2">
           {steps.map(({ title, description, Illustration }, index) => (
             <li
               key={title}
@@ -60,6 +68,8 @@ export function HowItWorksSection() {
             </li>
           ))}
         </ol>
+
+        <AnalysisRoute />
       </Container>
     </section>
   );

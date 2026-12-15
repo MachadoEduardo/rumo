@@ -6,7 +6,7 @@ import { useRef, type ReactNode } from "react";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 
 const FIRST_STOP = "0%";
-const LAST_STOP = "77%";
+const LAST_STOP = "70%";
 
 export function FlightRoute({ children }: { children: ReactNode }) {
   const routeRef = useRef<HTMLDivElement>(null);

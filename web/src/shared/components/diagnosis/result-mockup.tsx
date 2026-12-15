@@ -66,7 +66,7 @@ export function ResultMockup({ showDumo = true, className }: ResultMockupProps) 
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-muted-foreground">Vaga</p>
-            <p className="font-heading text-lg leading-6 font-bold">Analista de Dados Pleno</p>
+            <p className="font-heading text-lg leading-6 font-bold">Analista de BI Pleno</p>
           </div>
           <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
             Exemplo

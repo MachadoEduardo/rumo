@@ -18,7 +18,7 @@ const classifiedRequirements: { name: string; status: RequirementStatus }[] = [
 
 export function DiagnosisIllustration() {
   return (
-    <IllustrationFrame className="flex items-center gap-4">
+    <IllustrationFrame className="flex items-center gap-3 sm:gap-4">
       <div className="relative size-20 shrink-0">
         <svg viewBox="0 0 80 80" fill="none" className="size-full -rotate-90">
           <circle cx="40" cy="40" r="32" strokeWidth={7} className="stroke-success-bg" />
@@ -54,7 +54,7 @@ export function DiagnosisIllustration() {
             key={requirement.name}
             variants={popIn}
             custom={0.3 + index * 0.2}
-            className="flex items-center justify-between gap-2 text-sm font-medium"
+            className="flex items-center justify-between gap-1 text-sm font-medium"
           >
             {requirement.name}
             <RequirementBadge status={requirement.status} />

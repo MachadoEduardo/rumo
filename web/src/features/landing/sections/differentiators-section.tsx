@@ -1,11 +1,9 @@
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
-import { cn } from "@/shared/lib/utils";
 
 import { Container } from "../components/container";
 import { FlightRoute } from "../components/differentiators/flight-route";
 import {
-  NextStepsVisual,
-  ReviewVisual,
+  RepositoryLink,
   ScoreFormulaVisual,
   UncertainVisual,
 } from "../components/differentiators/stop-visuals";
@@ -14,30 +12,19 @@ const stops = [
   {
     title: "A nota vem das evidências",
     description:
-      "A IA aponta o trecho do currículo e classifica cada requisito. A nota sai de uma conta fixa sobre essas classificações, igual para todos.",
+      "A IA aponta o trecho do currículo e classifica cada requisito. Depois, uma conta fixa soma tudo: atende vale 1, parcial vale metade e não atende vale zero, com um peso para cada tipo de requisito.",
     Visual: ScoreFormulaVisual,
-    upcoming: false,
-  },
-  {
-    title: "Você confere o que foi lido",
-    description:
-      "Antes da análise, você revisa as competências que o Rumo encontrou no seu currículo e corrige o que estiver errado.",
-    Visual: ReviewVisual,
-    upcoming: false,
   },
   {
     title: "Dúvida aparece como dúvida",
     description:
       "Quando o currículo não deixa claro se você atende a um requisito, o resultado vem marcado como incerto e explica o motivo.",
     Visual: UncertainVisual,
-    upcoming: false,
   },
   {
-    title: "O caminho para evoluir",
-    description:
-      "Para cada requisito que faltar, o Rumo vai indicar o que estudar ou praticar para chegar lá.",
-    Visual: NextStepsVisual,
-    upcoming: true,
+    title: "O código está no GitHub",
+    description: "Dá para ler como o projeto foi construído, da fila de análises aos testes.",
+    Visual: RepositoryLink,
   },
 ];
 
@@ -58,7 +45,7 @@ export function DifferentiatorsSection() {
               Uma análise que você pode conferir
             </h2>
             <p className="mt-4 text-lg leading-7 text-pretty text-muted-foreground">
-              O Rumo mostra como chegou em cada resultado e deixa você corrigir o que ele leu.
+              A regra da nota é a mesma para todos, e o que ficou em dúvida aparece no resultado.
             </p>
           </div>
           <AnimatedDumo className="hidden w-24 shrink-0 sm:block lg:hidden" />
@@ -70,26 +57,14 @@ export function DifferentiatorsSection() {
               aria-hidden="true"
               className="absolute top-2 bottom-2 left-[7px] border-l-2 border-dashed border-brand-200 lg:top-28 lg:right-0 lg:bottom-auto lg:left-0 lg:border-t-2 lg:border-l-0"
             />
-            <ol className="relative grid gap-10 lg:grid-cols-4 lg:gap-8 lg:pt-28">
-              {stops.map(({ title, description, Visual, upcoming }) => (
+            <ol className="relative grid gap-10 lg:grid-cols-3 lg:gap-8 lg:pt-28">
+              {stops.map(({ title, description, Visual }) => (
                 <li key={title} className="relative pl-10 lg:pt-10 lg:pl-0">
                   <span
                     aria-hidden="true"
-                    className={cn(
-                      "absolute top-1 left-0 size-4 rounded-full ring-4 ring-background lg:top-[-7px]",
-                      upcoming
-                        ? "border-2 border-dashed border-brand-500 bg-background"
-                        : "bg-primary",
-                    )}
+                    className="absolute top-1 left-0 size-4 rounded-full bg-primary ring-4 ring-background lg:top-[-7px]"
                   />
-                  <h3 className="flex flex-wrap items-center gap-2 text-xl leading-7 font-bold">
-                    {title}
-                    {upcoming && (
-                      <span className="rounded-full bg-accent px-2.5 py-0.5 font-sans text-xs font-semibold text-accent-foreground">
-                        Em breve
-                      </span>
-                    )}
-                  </h3>
+                  <h3 className="text-xl leading-7 font-bold">{title}</h3>
                   <p className="mt-2 leading-6 text-muted-foreground">{description}</p>
                   <div className="mt-4">
                     <Visual />
