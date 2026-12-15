@@ -1,6 +1,7 @@
 import {
   Award,
   BriefcaseBusiness,
+  FolderCode,
   GraduationCap,
   Languages,
   type LucideIcon,
@@ -18,6 +19,7 @@ const sections: PreviewSection[] = [
   { title: "Dados pessoais", Icon: UserRound, lineWidths: ["w-2/5", "w-3/5"] },
   { title: "Resumo", Icon: TextQuote, lineWidths: ["w-full", "w-4/5"] },
   { title: "Experiências", Icon: BriefcaseBusiness, lineWidths: ["w-1/2", "w-full", "w-11/12"] },
+  { title: "Projetos", Icon: FolderCode, lineWidths: ["w-2/5", "w-full"] },
   { title: "Formação", Icon: GraduationCap, lineWidths: ["w-3/5", "w-2/5"] },
   { title: "Competências", Icon: Sparkles, lineWidths: ["w-full", "w-2/3"] },
   { title: "Idiomas", Icon: Languages, lineWidths: ["w-1/3"] },

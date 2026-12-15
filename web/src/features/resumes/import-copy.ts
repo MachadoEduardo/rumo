@@ -14,7 +14,8 @@ export function resumeImportCopy(resumeTitle: string): ExecutionCopy {
       },
       extracting_resume: {
         label: "Extraindo os dados",
-        description: "Separamos experiências, formação, competências, idiomas e certificações.",
+        description:
+          "Separamos experiências, projetos, formação, competências, idiomas e certificações.",
       },
       checking_extraction: {
         label: "Conferindo o resultado",
