@@ -6,6 +6,7 @@ from sqlmodel import SQLModel
 
 import app.modules.auth.models  # noqa: F401
 import app.modules.executions.models  # noqa: F401
+import app.modules.resumes.models  # noqa: F401
 from app.core.config import get_settings
 from app.core.database import get_engine
 
