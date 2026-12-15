@@ -18,6 +18,10 @@ describe("safeNextPath", () => {
     "https://outro-site.com",
     "//outro-site.com",
     "/\\outro-site.com",
+    "/..//outro-site.com",
+    "/painel/..//outro-site.com",
+    "/%2e%2e//outro-site.com",
+    "/\t/outro-site.com",
     "javascript:alert(1)",
     "/painel\n",
   ])("falls back to the dashboard for %j", (value) => {

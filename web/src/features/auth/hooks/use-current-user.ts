@@ -1,11 +1,36 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 
 import { currentUserQueryKey, fetchCurrentUser } from "../api";
 
+const subscribeToNothing = () => () => {};
+
+function useIsHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+}
+
+/**
+ * The header and the page hydrate separately and share this query. Whichever comes second
+ * may already find the user in the cache, while the server's HTML still shows loading, so
+ * the user only appears after hydration.
+ */
 export function useCurrentUser() {
-  return useQuery({
+  const isHydrated = useIsHydrated();
+  const { data, isPending, isError, refetch, isRefetching } = useQuery({
     queryKey: currentUserQueryKey,
     queryFn: fetchCurrentUser,
     staleTime: 5 * 60 * 1000,
   });
+
+  return {
+    user: isHydrated ? data : undefined,
+    isPending: !isHydrated || isPending,
+    isError: isHydrated && isError,
+    refetch,
+    isRefetching,
+  };
 }

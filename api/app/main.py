@@ -1,5 +1,7 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
+from app.core.errors import describe_invalid_request
 from app.modules.auth.router import router as auth_router
 from app.modules.executions.router import router as executions_router
 from app.modules.health.router import router as health_router
@@ -7,6 +9,7 @@ from app.modules.health.router import router as health_router
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Rumo API", version="0.1.0")
+    app.add_exception_handler(RequestValidationError, describe_invalid_request)
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(executions_router)

@@ -45,7 +45,7 @@ function DashboardError({ onRetry, isRetrying }: { onRetry: () => void; isRetryi
 }
 
 export function DashboardPage() {
-  const { data: user, isPending, isError, refetch, isRefetching } = useCurrentUser();
+  const { user, isPending, isError, refetch, isRefetching } = useCurrentUser();
 
   if (isPending) return <DashboardSkeleton />;
   if (isError || !user) {

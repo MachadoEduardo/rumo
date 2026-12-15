@@ -27,7 +27,7 @@ const dangerItemClass =
   "text-danger data-highlighted:bg-danger-bg data-highlighted:text-danger-hover [&_svg]:text-danger";
 
 export function AccountMenu() {
-  const { data: user } = useCurrentUser();
+  const { user } = useCurrentUser();
   const signOut = useSignOut();
   const [isConfirmingSignOutEverywhere, setIsConfirmingSignOutEverywhere] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);

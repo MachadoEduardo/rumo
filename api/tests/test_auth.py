@@ -75,6 +75,14 @@ def test_register_rejects_invalid_input(api: TestClient, field_override: dict[st
     assert response.status_code == 422
 
 
+def test_invalid_input_is_not_repeated_in_the_answer(api: TestClient) -> None:
+    response = register(api, password="curta")
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "password"]
+    assert "curta" not in response.text
+
+
 def test_register_only_accepts_json(api: TestClient) -> None:
     response = api.post("/auth/register", data=VALID_ACCOUNT)
 
