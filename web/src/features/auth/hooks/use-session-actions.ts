@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { safeNextPath } from "@/shared/lib/safe-next-path";
 
 import { currentUserQueryKey, signIn, signOut, signOutEverywhere, signUp, type User } from "../api";
+import { leaveSignedOutMessage } from "../signed-out-message";
 
 function nextPathFromUrl(): string {
   return safeNextPath(new URLSearchParams(window.location.search).get("next"));
@@ -27,10 +28,11 @@ export function useSignUp() {
   return useMutation({ mutationFn: signUp, onSuccess: useStartSession() });
 }
 
-function useEndSession(endSession: () => Promise<void>) {
+function useEndSession(endSession: () => Promise<void>, message: string) {
   return useMutation({
     mutationFn: endSession,
     onSuccess: () => {
+      leaveSignedOutMessage(message);
       // A full load clears the query cache and keeps no protected page in the router cache.
       // Clearing the cache first would refetch /me, get a 401 and race this navigation.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -40,9 +42,9 @@ function useEndSession(endSession: () => Promise<void>) {
 }
 
 export function useSignOut() {
-  return useEndSession(signOut);
+  return useEndSession(signOut, "Você saiu da conta");
 }
 
 export function useSignOutEverywhere() {
-  return useEndSession(signOutEverywhere);
+  return useEndSession(signOutEverywhere, "Você saiu de todos os dispositivos");
 }

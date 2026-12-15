@@ -24,6 +24,9 @@ export function useCurrentUser() {
     queryKey: currentUserQueryKey,
     queryFn: fetchCurrentUser,
     staleTime: 5 * 60 * 1000,
+    // The person may have signed out in another tab or device. Coming back to this one checks
+    // the session again, so a resume does not stay on the screen.
+    refetchOnWindowFocus: "always",
   });
 
   return {
