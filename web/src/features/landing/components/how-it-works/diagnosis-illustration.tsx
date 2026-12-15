@@ -8,7 +8,7 @@ import {
 } from "@/shared/components/diagnosis/requirement-badge";
 import { IllustrationFrame, popIn } from "./illustration-frame";
 
-const EXAMPLE_SCORE = 78;
+const EXAMPLE_SCORE = 60;
 
 const classifiedRequirements: { name: string; status: RequirementStatus }[] = [
   { name: "SQL", status: "met" },
@@ -21,14 +21,14 @@ export function DiagnosisIllustration() {
     <IllustrationFrame className="flex items-center gap-3 sm:gap-4">
       <div className="relative size-20 shrink-0">
         <svg viewBox="0 0 80 80" fill="none" className="size-full -rotate-90">
-          <circle cx="40" cy="40" r="32" strokeWidth={7} className="stroke-success-bg" />
+          <circle cx="40" cy="40" r="32" strokeWidth={7} className="stroke-warning-bg" />
           <motion.circle
             cx="40"
             cy="40"
             r="32"
             strokeWidth={7}
             strokeLinecap="round"
-            className="stroke-success"
+            className="stroke-warning"
             variants={{
               hidden: { pathLength: 0, opacity: 0 },
               visible: {

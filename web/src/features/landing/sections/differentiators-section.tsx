@@ -18,7 +18,7 @@ const stops = [
   {
     title: "Dúvida aparece como dúvida",
     description:
-      "Quando o currículo não deixa claro se você atende a um requisito, o resultado vem marcado como incerto e explica o motivo.",
+      "Quando o Rumo não consegue confirmar a própria análise, o resultado vem marcado como incerto e explica o motivo.",
     Visual: UncertainVisual,
   },
   {

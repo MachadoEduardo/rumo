@@ -39,8 +39,8 @@ export function UncertainVisual() {
     >
       <CircleHelp className="size-4 shrink-0" strokeWidth={1.75} />
       <span>
-        <strong className="font-semibold">Incerto:</strong> cita AWS, mas sem projeto que mostre o
-        uso.
+        <strong className="font-semibold">Incerto:</strong> o trecho citado na análise não foi
+        encontrado no currículo.
       </span>
     </p>
   );
