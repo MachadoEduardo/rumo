@@ -1,0 +1,18 @@
+Engenheiro(a) de Dados Pleno
+
+A Energia Litoral Exemplo reúne dados de 80 mil medidores de consumo. Procuramos alguém para cuidar das cargas e das tabelas usadas pelas áreas de operação e finanças.
+
+O que você precisa ter
+- 2 anos de experiência em engenharia de dados.
+- SQL avançado.
+- Python para construir pipelines de dados.
+- Orquestração de cargas com Airflow.
+- Data warehouse em nuvem, como BigQuery, Snowflake ou Redshift.
+- Modelagem dimensional.
+- Controle de versão com Git.
+- Capacidade de organizar o próprio trabalho com pouca supervisão.
+
+Seria ótimo ter
+- dbt.
+- Processamento distribuído com Spark.
+- Inglês para ler documentação técnica.

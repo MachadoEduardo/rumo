@@ -1,0 +1,89 @@
+{
+  "area": "Tecnologia",
+  "level": "Pleno",
+  "reference_date": "2026-12-01",
+  "title": "Desenvolvedor(a) Back-end Java Pleno",
+  "company": "Banco Ipê Fictício",
+  "requirements": [
+    {
+      "text": "3 anos de experiência em back-end",
+      "source_quote": "Pelo menos 3 anos de experiência em desenvolvimento back-end",
+      "type": "required",
+      "category": "experience",
+      "min_experience_months": 36,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Java com Spring Boot",
+      "source_quote": "Java com Spring Boot no dia a dia",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    },
+    {
+      "text": "Bancos relacionais e otimização de SQL",
+      "source_quote": "Bancos de dados relacionais, com escrita e otimização de consultas SQL",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Mensageria com Kafka ou RabbitMQ",
+      "source_quote": "Mensageria com Kafka ou RabbitMQ",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Arquitetura de microsserviços",
+      "source_quote": "Vivência com arquitetura de microsserviços",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Docker",
+      "source_quote": "Contêineres com Docker",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Graduação completa em computação ou áreas próximas",
+      "source_quote": "Graduação completa em Ciência da Computação, Sistemas de Informação ou áreas próximas",
+      "type": "required",
+      "category": "education",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Senso de dono e organização",
+      "source_quote": "Senso de dono e organização",
+      "type": "required",
+      "category": "behavioral",
+      "min_experience_months": null,
+      "expected_classification": "not_assessable"
+    },
+    {
+      "text": "AWS",
+      "source_quote": "Experiência com AWS",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Inglês avançado",
+      "source_quote": "Inglês avançado",
+      "type": "preferred",
+      "category": "language",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+Cientista de Dados Sênior
+
+O Crédito Aroeira Fictício oferece empréstimos a pequenos negócios. Você será a referência técnica em modelos de risco.
+
+Para esta vaga, é necessário
+- 5 anos de experiência com ciência de dados.
+- Python para modelagem.
+- SQL para trabalhar com grandes bases.
+- Modelos de machine learning em produção.
+- Planejamento e análise de experimentos, como testes A/B.
+- Registro e versionamento de modelos com MLflow ou similar.
+- Experiência liderando tecnicamente outros cientistas de dados.
+- Disponibilidade para viajar a cada três meses.
+
+É um plus
+- Mestrado ou doutorado em área quantitativa.
+- Projetos com modelos de linguagem (LLMs).
+- Inglês fluente.

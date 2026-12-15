@@ -1,0 +1,97 @@
+{
+  "area": "Dados",
+  "level": "Sênior",
+  "reference_date": "2026-12-01",
+  "title": "Cientista de Dados Sênior",
+  "company": "Crédito Aroeira Fictício",
+  "requirements": [
+    {
+      "text": "5 anos com ciência de dados",
+      "source_quote": "5 anos de experiência com ciência de dados",
+      "type": "required",
+      "category": "experience",
+      "min_experience_months": 60,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Python para modelagem",
+      "source_quote": "Python para modelagem",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "SQL com grandes bases",
+      "source_quote": "SQL para trabalhar com grandes bases",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Machine learning em produção",
+      "source_quote": "Modelos de machine learning em produção",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Experimentos e testes A/B",
+      "source_quote": "Planejamento e análise de experimentos, como testes A/B",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "MLflow ou similar",
+      "source_quote": "Registro e versionamento de modelos com MLflow ou similar",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Liderança técnica de cientistas de dados",
+      "source_quote": "Experiência liderando tecnicamente outros cientistas de dados",
+      "type": "required",
+      "category": "experience",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    },
+    {
+      "text": "Viagens a cada três meses",
+      "source_quote": "Disponibilidade para viajar a cada três meses",
+      "type": "required",
+      "category": "availability",
+      "min_experience_months": null,
+      "expected_classification": "not_assessable"
+    },
+    {
+      "text": "Mestrado ou doutorado em área quantitativa",
+      "source_quote": "Mestrado ou doutorado em área quantitativa",
+      "type": "preferred",
+      "category": "education",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Projetos com LLMs",
+      "source_quote": "Projetos com modelos de linguagem (LLMs)",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    },
+    {
+      "text": "Inglês fluente",
+      "source_quote": "Inglês fluente",
+      "type": "preferred",
+      "category": "language",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    }
+  ]
+}

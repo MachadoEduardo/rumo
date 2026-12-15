@@ -1,0 +1,86 @@
+{
+  "personal_information": {
+    "name": "Patrícia Nunes",
+    "email": "patrícia@example.com",
+    "phone": "(00) 90000-0000",
+    "location": "Curitiba, PR",
+    "links": []
+  },
+  "summary": "Profissional administrativa em transição para a área de dados.",
+  "experiences": [
+    {
+      "company": "Distribuidora Pinhão Exemplo",
+      "role": "Assistente Administrativa",
+      "start_date": "2022-08",
+      "end_date": null,
+      "description": [
+        "Controlo em Excel o estoque de 1.200 itens, com tabelas dinâmicas e PROCV.",
+        "Apresento o resumo mensal de compras para a gerência."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Vendas de uma padaria",
+      "description": [
+        "Organizei em um banco SQL dois anos de vendas fictícias e respondi a dez perguntas de negócio.",
+        "Montei no Power BI um painel com vendas por dia da semana e por produto."
+      ],
+      "technologies": [
+        "SQL",
+        "Power BI"
+      ],
+      "link": null
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidade Exemplo do Paraná",
+      "course": "Administração",
+      "level": "undergraduate",
+      "start_date": "2017-02",
+      "end_date": "2021-12"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Excel",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "SQL",
+      "category": "technical",
+      "evidence": "project"
+    },
+    {
+      "name": "Power BI",
+      "category": "technical",
+      "evidence": "project"
+    },
+    {
+      "name": "Python",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    },
+    {
+      "name": "Organização",
+      "category": "behavioral",
+      "evidence": "explicitly_listed"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Inglês",
+      "level": "basic"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Formação em Análise de Dados",
+      "issuer": "Escola Exemplo",
+      "year": 2026
+    }
+  ],
+  "extraction_warnings": []
+}

@@ -1,0 +1,92 @@
+{
+  "personal_information": {
+    "name": "Diego Sampaio",
+    "email": "diego@example.com",
+    "phone": "(00) 90000-0000",
+    "location": "Salvador, BA",
+    "links": []
+  },
+  "summary": "Analista de dados com experiência em SQL, automação de relatórios e modelagem de tabelas.",
+  "experiences": [
+    {
+      "company": "Seguros Farol Fictício",
+      "role": "Analista de Dados Pleno",
+      "start_date": "2025-06",
+      "end_date": null,
+      "description": [
+        "Construí em dbt 40 modelos que alimentam os painéis de sinistros.",
+        "Modelei as tabelas de apólices em esquema estrela no BigQuery.",
+        "Reviso em pull requests no GitHub as mudanças feitas por três analistas."
+      ]
+    },
+    {
+      "company": "Varejo Coqueiro Exemplo",
+      "role": "Analista de Dados Júnior",
+      "start_date": "2023-02",
+      "end_date": "2025-05",
+      "description": [
+        "Escrevi consultas SQL com funções de janela para medir a recompra de clientes.",
+        "Automatizei com Python a coleta diária de preços de 5 concorrentes."
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "Universidade Exemplo da Bahia",
+      "course": "Estatística",
+      "level": "undergraduate",
+      "start_date": "2018",
+      "end_date": "2022"
+    }
+  ],
+  "skills": [
+    {
+      "name": "SQL",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Python",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "dbt",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "BigQuery",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Airflow",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    },
+    {
+      "name": "Git",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    },
+    {
+      "name": "Looker Studio",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Inglês",
+      "level": "advanced"
+    },
+    {
+      "name": "Espanhol",
+      "level": "basic"
+    }
+  ],
+  "certifications": [],
+  "extraction_warnings": []
+}

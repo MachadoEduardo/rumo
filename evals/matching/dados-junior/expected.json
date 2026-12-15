@@ -1,0 +1,89 @@
+{
+  "area": "Dados",
+  "level": "Júnior",
+  "reference_date": "2026-12-01",
+  "title": "Analista de Dados Júnior",
+  "company": "Clínicas Girassol Fictícias",
+  "requirements": [
+    {
+      "text": "1 ano como analista de dados ou função parecida",
+      "source_quote": "1 ano de experiência como analista de dados ou em função parecida",
+      "type": "required",
+      "category": "experience",
+      "min_experience_months": 12,
+      "expected_classification": "missing"
+    },
+    {
+      "text": "Excel avançado",
+      "source_quote": "Excel avançado",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "SQL",
+      "source_quote": "Consultas em SQL",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Painéis em Power BI ou Tableau",
+      "source_quote": "Criação de painéis em Power BI ou Tableau",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Ensino superior completo em qualquer área",
+      "source_quote": "Ensino superior completo em qualquer área",
+      "type": "required",
+      "category": "education",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Apresentar resultados a pessoas não técnicas",
+      "source_quote": "Facilidade para apresentar resultados a pessoas que não são da área técnica",
+      "type": "required",
+      "category": "behavioral",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Presencial em Curitiba",
+      "source_quote": "Trabalho presencial em Curitiba, de segunda a sexta",
+      "type": "required",
+      "category": "availability",
+      "min_experience_months": null,
+      "expected_classification": "not_assessable"
+    },
+    {
+      "text": "Python para análise de dados",
+      "source_quote": "Python para análise de dados",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Estatística",
+      "source_quote": "Conhecimento de estatística",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    },
+    {
+      "text": "Inglês intermediário",
+      "source_quote": "Inglês intermediário",
+      "type": "preferred",
+      "category": "language",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    }
+  ]
+}

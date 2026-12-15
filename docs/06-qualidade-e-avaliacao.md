@@ -13,7 +13,7 @@ Fica em `evals/` e cobre as áreas de Tecnologia e Dados nos níveis júnior, pl
 
 Cada caso tem um **gabarito**: a extração esperada e a classificação esperada de cada requisito.
 
-**Primeiro lote (D-102):** 6 pares de currículo e vaga, 3 de Tecnologia e 3 de Dados, entre júnior, pleno e sênior, com currículos e vagas fictícios e a classificação definida por uma pessoa, sem ver a sugestão da IA. Ficam prontos antes de o Matching Agent ser escrito, para que prompts e pesos sejam ajustados contra o gabarito.
+**Primeiro lote (D-102):** 6 pares de currículo e vaga, 3 de Tecnologia e 3 de Dados, entre júnior, pleno e sênior, com currículos e vagas fictícios e a classificação inicial feita por uma pessoa, sem sugestão de IA. Uma conferência posterior, com apoio de IA, levou à mudança de 7 das 62 respostas, aprovada pela pessoa. Ficam prontos antes de o Matching Agent ser escrito, para que prompts e pesos sejam ajustados contra o gabarito.
 
 ## Métricas de IA
 

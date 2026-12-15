@@ -1,0 +1,105 @@
+{
+  "personal_information": {
+    "name": "Lucas Prado",
+    "email": "lucas@example.com",
+    "phone": "(00) 90000-0000",
+    "location": "Campinas, SP",
+    "links": [
+      "https://github.com/example-lucas"
+    ]
+  },
+  "summary": "Estudante de Análise e Desenvolvimento de Sistemas em busca da primeira vaga como desenvolvedor front-end.",
+  "experiences": [
+    {
+      "company": "Colégio Horizonte Exemplo",
+      "role": "Estagiário de Suporte de TI",
+      "start_date": "2026-02",
+      "end_date": "2026-08",
+      "description": [
+        "Atendi cerca de 20 chamados por semana de professores e alunos.",
+        "Escrevi guias ilustrados sobre o uso do sistema de notas para a equipe da secretaria."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Lista de Feira",
+      "description": [
+        "Aplicativo web para montar listas de compras e dividir os itens com a família.",
+        "Publiquei o código no GitHub, com histórico de commits e instruções de uso."
+      ],
+      "technologies": [
+        "React",
+        "TypeScript",
+        "CSS"
+      ],
+      "link": null
+    },
+    {
+      "name": "Clima da Semana",
+      "description": [
+        "Página que consulta uma API pública de previsão do tempo e se adapta ao celular."
+      ],
+      "technologies": [
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "link": null
+    }
+  ],
+  "education": [
+    {
+      "institution": "Faculdade Exemplo de Tecnologia",
+      "course": "Análise e Desenvolvimento de Sistemas",
+      "level": "undergraduate",
+      "start_date": "2025-02",
+      "end_date": null
+    }
+  ],
+  "skills": [
+    {
+      "name": "JavaScript",
+      "category": "technical",
+      "evidence": "project"
+    },
+    {
+      "name": "TypeScript",
+      "category": "technical",
+      "evidence": "project"
+    },
+    {
+      "name": "React",
+      "category": "technical",
+      "evidence": "project"
+    },
+    {
+      "name": "HTML",
+      "category": "technical",
+      "evidence": "project"
+    },
+    {
+      "name": "CSS",
+      "category": "technical",
+      "evidence": "project"
+    },
+    {
+      "name": "Git",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    },
+    {
+      "name": "Jest",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Inglês",
+      "level": "intermediate"
+    }
+  ],
+  "certifications": [],
+  "extraction_warnings": []
+}

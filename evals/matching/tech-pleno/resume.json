@@ -1,0 +1,93 @@
+{
+  "personal_information": {
+    "name": "Bianca Moura",
+    "email": "bianca@example.com",
+    "phone": "(00) 90000-0000",
+    "location": "Recife, PE",
+    "links": []
+  },
+  "summary": "Desenvolvedora back-end com foco em APIs em Python e bancos relacionais.",
+  "experiences": [
+    {
+      "company": "Transportes Maré Exemplo",
+      "role": "Desenvolvedora Back-end",
+      "start_date": "2024-03",
+      "end_date": null,
+      "description": [
+        "Desenvolvo em Django as APIs de rastreamento usadas por 400 motoristas.",
+        "Separei o cálculo de frete em um serviço próprio, com troca de mensagens por RabbitMQ.",
+        "Reduzi de 6 s para 800 ms o relatório diário de entregas ao revisar consultas no PostgreSQL."
+      ]
+    },
+    {
+      "company": "Estúdio Caju Fictício",
+      "role": "Desenvolvedora Web",
+      "start_date": "2022-05",
+      "end_date": "2024-02",
+      "description": [
+        "Criei sites institucionais com JavaScript e painéis administrativos em Django.",
+        "Preparei os ambientes de desenvolvimento da equipe com Docker."
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "Universidade Exemplo de Pernambuco",
+      "course": "Sistemas de Informação",
+      "level": "undergraduate",
+      "start_date": "2018-02",
+      "end_date": "2021-12"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Python",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    },
+    {
+      "name": "Django",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "JavaScript",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "PostgreSQL",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "RabbitMQ",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Docker",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "AWS",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    },
+    {
+      "name": "Git",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Inglês",
+      "level": "intermediate"
+    }
+  ],
+  "certifications": [],
+  "extraction_warnings": []
+}

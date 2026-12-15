@@ -1,0 +1,89 @@
+{
+  "area": "Tecnologia",
+  "level": "Júnior",
+  "reference_date": "2026-12-01",
+  "title": "Pessoa Desenvolvedora Front-end Júnior",
+  "company": "Loja Aurora Fictícia",
+  "requirements": [
+    {
+      "text": "JavaScript",
+      "source_quote": "Domínio de JavaScript",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Experiência prática com React",
+      "source_quote": "Experiência prática com React, mesmo em projetos pessoais",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "HTML e CSS para telas que funcionem no celular",
+      "source_quote": "Conhecimento de HTML e CSS para construir telas que funcionem bem no celular",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Git",
+      "source_quote": "Versionamento de código com Git",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Testes automatizados com Jest ou ferramenta parecida",
+      "source_quote": "Noções de testes automatizados com Jest ou ferramenta parecida",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Superior em andamento ou completo em tecnologia",
+      "source_quote": "Superior em andamento ou completo na área de tecnologia",
+      "type": "required",
+      "category": "education",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Boa comunicação",
+      "source_quote": "Boa comunicação para trabalhar em equipe",
+      "type": "required",
+      "category": "behavioral",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Ir ao escritório em São Paulo duas vezes por semana",
+      "source_quote": "Disponibilidade para ir ao escritório em São Paulo duas vezes por semana",
+      "type": "required",
+      "category": "availability",
+      "min_experience_months": null,
+      "expected_classification": "not_assessable"
+    },
+    {
+      "text": "TypeScript",
+      "source_quote": "TypeScript",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Next.js",
+      "source_quote": "Next.js",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    }
+  ]
+}

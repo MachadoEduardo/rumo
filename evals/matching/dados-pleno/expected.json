@@ -1,0 +1,97 @@
+{
+  "area": "Dados",
+  "level": "Pleno",
+  "reference_date": "2026-12-01",
+  "title": "Engenheiro(a) de Dados Pleno",
+  "company": "Energia Litoral Exemplo",
+  "requirements": [
+    {
+      "text": "2 anos em engenharia de dados",
+      "source_quote": "2 anos de experiência em engenharia de dados",
+      "type": "required",
+      "category": "experience",
+      "min_experience_months": 24,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "SQL avançado",
+      "source_quote": "SQL avançado",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Python para pipelines de dados",
+      "source_quote": "Python para construir pipelines de dados",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Orquestração com Airflow",
+      "source_quote": "Orquestração de cargas com Airflow",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Data warehouse em nuvem",
+      "source_quote": "Data warehouse em nuvem, como BigQuery, Snowflake ou Redshift",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Modelagem dimensional",
+      "source_quote": "Modelagem dimensional",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Git",
+      "source_quote": "Controle de versão com Git",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Organizar o próprio trabalho com pouca supervisão",
+      "source_quote": "Capacidade de organizar o próprio trabalho com pouca supervisão",
+      "type": "required",
+      "category": "behavioral",
+      "min_experience_months": null,
+      "expected_classification": "not_assessable"
+    },
+    {
+      "text": "dbt",
+      "source_quote": "dbt",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Spark",
+      "source_quote": "Processamento distribuído com Spark",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    },
+    {
+      "text": "Inglês para leitura técnica",
+      "source_quote": "Inglês para ler documentação técnica",
+      "type": "preferred",
+      "category": "language",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    }
+  ]
+}

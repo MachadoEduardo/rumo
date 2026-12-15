@@ -1,0 +1,89 @@
+{
+  "area": "Tecnologia",
+  "level": "Sênior",
+  "reference_date": "2026-12-01",
+  "title": "Engenheiro(a) de Plataforma Sênior",
+  "company": "Saúde Conectada Exemplo",
+  "requirements": [
+    {
+      "text": "6 anos de experiência com infraestrutura",
+      "source_quote": "6 anos ou mais de experiência com infraestrutura",
+      "type": "required",
+      "category": "experience",
+      "min_experience_months": 72,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "3 anos com Kubernetes em produção",
+      "source_quote": "3 anos ou mais com Kubernetes em produção",
+      "type": "required",
+      "category": "experience",
+      "min_experience_months": 36,
+      "expected_classification": "partial"
+    },
+    {
+      "text": "Terraform",
+      "source_quote": "Infraestrutura como código com Terraform",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Pipelines de CI/CD",
+      "source_quote": "Criação e manutenção de pipelines de CI/CD",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "AWS",
+      "source_quote": "Experiência sólida com AWS",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Monitoramento com Prometheus, Grafana ou equivalentes",
+      "source_quote": "Monitoramento com Prometheus, Grafana ou ferramentas equivalentes",
+      "type": "required",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Orientar profissionais menos experientes",
+      "source_quote": "Experiência orientando profissionais menos experientes",
+      "type": "required",
+      "category": "behavioral",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Plantão em fins de semana",
+      "source_quote": "Disponibilidade para plantão em fins de semana, em escala",
+      "type": "required",
+      "category": "availability",
+      "min_experience_months": null,
+      "expected_classification": "meets"
+    },
+    {
+      "text": "Certificação CKA",
+      "source_quote": "Certificação CKA",
+      "type": "preferred",
+      "category": "education",
+      "min_experience_months": null,
+      "expected_classification": "missing"
+    },
+    {
+      "text": "Go",
+      "source_quote": "Programação em Go",
+      "type": "preferred",
+      "category": "technical",
+      "min_experience_months": null,
+      "expected_classification": "partial"
+    }
+  ]
+}

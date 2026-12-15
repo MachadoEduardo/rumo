@@ -1,0 +1,23 @@
+Pessoa Desenvolvedora Front-end Júnior
+
+A Loja Aurora Fictícia vende artigos para casa pela internet e atende todo o Brasil. Você vai trabalhar com mais quatro pessoas no time que cuida da vitrine e do carrinho de compras.
+
+O que você vai fazer
+- Criar e manter telas da loja a partir dos protótipos do time de design.
+- Corrigir problemas apontados pelo atendimento.
+
+O que esperamos
+- Domínio de JavaScript.
+- Experiência prática com React, mesmo em projetos pessoais.
+- Conhecimento de HTML e CSS para construir telas que funcionem bem no celular.
+- Versionamento de código com Git.
+- Noções de testes automatizados com Jest ou ferramenta parecida.
+- Superior em andamento ou completo na área de tecnologia.
+- Boa comunicação para trabalhar em equipe.
+- Disponibilidade para ir ao escritório em São Paulo duas vezes por semana.
+
+Será um diferencial
+- TypeScript.
+- Next.js.
+
+Oferecemos vale-refeição, plano de saúde e auxílio para cursos.

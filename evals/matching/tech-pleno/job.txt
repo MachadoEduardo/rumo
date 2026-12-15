@@ -1,0 +1,19 @@
+Desenvolvedor(a) Back-end Java Pleno
+
+O Banco Ipê Fictício está ampliando o time de pagamentos. Você vai participar da construção dos serviços que processam transferências e boletos.
+
+Requisitos
+- Pelo menos 3 anos de experiência em desenvolvimento back-end.
+- Java com Spring Boot no dia a dia.
+- Bancos de dados relacionais, com escrita e otimização de consultas SQL.
+- Mensageria com Kafka ou RabbitMQ.
+- Vivência com arquitetura de microsserviços.
+- Contêineres com Docker.
+- Graduação completa em Ciência da Computação, Sistemas de Informação ou áreas próximas.
+- Senso de dono e organização.
+
+Diferenciais
+- Experiência com AWS.
+- Inglês avançado.
+
+Contratação CLT, participação nos lucros e trabalho remoto.

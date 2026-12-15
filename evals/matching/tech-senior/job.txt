@@ -1,0 +1,17 @@
+Engenheiro(a) de Plataforma Sênior
+
+A Saúde Conectada Exemplo mantém o prontuário eletrônico de mais de 200 clínicas. O time de plataforma cuida da infraestrutura usada por todos os produtos.
+
+Buscamos alguém com
+- 6 anos ou mais de experiência com infraestrutura.
+- 3 anos ou mais com Kubernetes em produção.
+- Infraestrutura como código com Terraform.
+- Criação e manutenção de pipelines de CI/CD.
+- Experiência sólida com AWS.
+- Monitoramento com Prometheus, Grafana ou ferramentas equivalentes.
+- Experiência orientando profissionais menos experientes.
+- Disponibilidade para plantão em fins de semana, em escala.
+
+Conta pontos
+- Certificação CKA.
+- Programação em Go.

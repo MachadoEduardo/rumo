@@ -1,0 +1,90 @@
+{
+  "personal_information": {
+    "name": "Helena Batista",
+    "email": "helena@example.com",
+    "phone": "(00) 90000-0000",
+    "location": "Porto Alegre, RS",
+    "links": []
+  },
+  "summary": "Cientista de dados com experiência em modelos de risco e testes com clientes.",
+  "experiences": [
+    {
+      "company": "Financeira Campo Exemplo",
+      "role": "Cientista de Dados",
+      "start_date": "2022",
+      "end_date": null,
+      "description": [
+        "Coloquei em produção, com Python e scikit-learn, o modelo que avalia 3 mil pedidos de crédito por dia.",
+        "Planejei e analisei 15 testes A/B na oferta de limite.",
+        "Acompanho a queda de qualidade dos modelos e refaço o treinamento a cada trimestre."
+      ]
+    },
+    {
+      "company": "Telefonia Minuano Fictícia",
+      "role": "Analista de Dados",
+      "start_date": "2019",
+      "end_date": "2022",
+      "description": [
+        "Extraí com SQL as bases usadas nas campanhas de retenção.",
+        "Criei em Python um modelo de previsão de cancelamento de clientes."
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "Universidade Exemplo do Sul",
+      "course": "Estatística Aplicada",
+      "level": "masters",
+      "start_date": "2017",
+      "end_date": "2019"
+    },
+    {
+      "institution": "Universidade Exemplo do Sul",
+      "course": "Matemática",
+      "level": "undergraduate",
+      "start_date": "2012",
+      "end_date": "2016"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Python",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "SQL",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "scikit-learn",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "MLflow",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    },
+    {
+      "name": "Testes A/B",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Liderança",
+      "category": "behavioral",
+      "evidence": "explicitly_listed"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Inglês",
+      "level": "fluent"
+    }
+  ],
+  "certifications": [],
+  "extraction_warnings": []
+}
