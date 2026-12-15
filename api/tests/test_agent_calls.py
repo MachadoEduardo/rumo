@@ -30,7 +30,8 @@ from app.modules.executions.models import (
     ExecutionStatus,
     StepStatus,
 )
-from app.modules.executions.service import begin_attempt, process_execution, start_execution
+from app.modules.executions.processing import begin_attempt, process_execution
+from app.modules.executions.service import start_execution
 from app.shared.clock import utc_now
 from tests.llm_fakes import FakeLlmClient, sample_request
 

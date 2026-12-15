@@ -35,8 +35,7 @@ class JobQueue(Protocol):
         ...
 
     def enqueue_at(self, job: Job, ready_at: datetime) -> None:
-        """Make the job available only from ready_at on (used for retries). A job already
-        scheduled is kept once, at the earlier of the two times."""
+        """Make the job available only from ready_at on (used for retries)."""
         ...
 
     def is_waiting(self, job: Job) -> bool:

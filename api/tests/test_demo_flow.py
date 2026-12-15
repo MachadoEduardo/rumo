@@ -12,7 +12,8 @@ from app.modules.executions.models import (
     AgentExecutionAttempt,
     AgentExecutionStep,
 )
-from app.modules.executions.service import process_execution, start_execution
+from app.modules.executions.processing import process_execution
+from app.modules.executions.service import start_execution
 from tests.llm_fakes import DEMO_ANSWER, FakeLlmClient
 
 

@@ -32,7 +32,7 @@ class RedisJobQueue:
         self._client.lpush(self._ready_key, job.to_message())
 
     def enqueue_at(self, job: Job, ready_at: datetime) -> None:
-        self._client.zadd(self._delayed_key, {job.to_message(): ready_at.timestamp()}, lt=True)
+        self._client.zadd(self._delayed_key, {job.to_message(): ready_at.timestamp()})
 
     def is_waiting(self, job: Job) -> bool:
         message = job.to_message()

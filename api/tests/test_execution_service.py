@@ -15,14 +15,16 @@ from app.modules.executions.models import (
     AttemptStatus,
     ExecutionStatus,
 )
-from app.modules.executions.service import (
-    ExecutionInProgressError,
+from app.modules.executions.processing import (
     ProcessOutcome,
-    QueueUnavailableError,
     begin_attempt,
     close_abandoned_attempt,
-    describe_execution,
     process_execution,
+)
+from app.modules.executions.service import (
+    ExecutionInProgressError,
+    QueueUnavailableError,
+    describe_execution,
     start_execution,
 )
 from app.shared.clock import utc_now
