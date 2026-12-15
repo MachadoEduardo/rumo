@@ -19,31 +19,43 @@ def check_extraction(parsed: ParsedResume, today: date) -> ParsedResume:
     already_explained = {warning.field for warning in found}
     from_parser = [w for w in parsed.extraction_warnings if w.field not in already_explained]
     personal_information = parsed.personal_information.model_copy(
-        update={"links": safe_links(parsed.personal_information.links)}
+        update={"links": [link for link in parsed.personal_information.links if is_safe(link)]}
     )
+    projects = [
+        project.model_copy(update={"link": project.link if is_safe(project.link) else None})
+        for project in parsed.projects
+    ]
     return parsed.model_copy(
         update={
             "personal_information": personal_information,
+            "projects": projects,
             "skills": skills_with_evidence(parsed),
             "extraction_warnings": [*from_parser, *found],
         }
     )
 
 
-def safe_links(links: list[str]) -> list[str]:
+def is_safe(link: str | None) -> bool:
     """Links become clickable on the screen, so `javascript:` and the like are dropped."""
-    return [link for link in links if link.lower().startswith(SAFE_LINK_PREFIXES)]
+    return link is not None and link.lower().startswith(SAFE_LINK_PREFIXES)
 
 
 def skills_with_evidence(parsed: ParsedResume) -> list[Skill]:
     experience_text = "\n".join(
         line for job in parsed.experiences for line in (job.role, *job.description)
     )
+    project_text = "\n".join(
+        line
+        for project in parsed.projects
+        for line in (project.name, *project.description, *project.technologies)
+    )
     education_text = "\n".join(education.course for education in parsed.education)
 
     def evidence_of(skill: Skill) -> SkillEvidence:
         if mentions(experience_text, skill.name):
             return "experience"
+        if mentions(project_text, skill.name):
+            return "project"
         if mentions(education_text, skill.name):
             return "education"
         return "explicitly_listed"

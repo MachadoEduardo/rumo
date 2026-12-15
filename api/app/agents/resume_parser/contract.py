@@ -28,6 +28,13 @@ class Experience(BaseModel):
     description: list[str] = Field(description="Uma entrada por atividade ou resultado")
 
 
+class Project(BaseModel):
+    name: str
+    description: list[str] = Field(description="Uma entrada por atividade ou resultado")
+    technologies: list[str]
+    link: str | None
+
+
 class Education(BaseModel):
     institution: str
     course: str
@@ -44,7 +51,7 @@ class Education(BaseModel):
     end_date: ResumeDate | None = Field(description="Nulo quando ainda está em andamento")
 
 
-SkillEvidence = Literal["explicitly_listed", "experience", "education"]
+SkillEvidence = Literal["explicitly_listed", "experience", "project", "education"]
 
 
 class Skill(BaseModel):
@@ -74,6 +81,7 @@ class ParsedResume(BaseModel):
     personal_information: PersonalInformation
     summary: str | None
     experiences: list[Experience]
+    projects: list[Project]
     education: list[Education]
     skills: list[Skill]
     languages: list[Language]

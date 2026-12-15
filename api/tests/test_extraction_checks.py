@@ -30,6 +30,15 @@ def course(start: str | None, end: str | None) -> dict[str, Any]:
     }
 
 
+def project(link: str | None = None) -> dict[str, Any]:
+    return {
+        "name": "Agenda de estudos",
+        "description": ["Publiquei o site com React."],
+        "technologies": ["Docker", "Vue"],
+        "link": link,
+    }
+
+
 def skill(name: str) -> dict[str, Any]:
     return {"name": name, "category": "technical"}
 
@@ -45,6 +54,7 @@ def parsed_resume(links: list[str] | None = None, **sections: Any) -> ParsedResu
         },
         "summary": None,
         "experiences": [],
+        "projects": [],
         "education": [],
         "skills": [],
         "languages": [],
@@ -101,14 +111,19 @@ def test_repeated_skill_is_a_warning_whatever_the_case() -> None:
         ("C++", "experience"),
         ("Java", "explicitly_listed"),
         ("C", "explicitly_listed"),
+        ("vue", "project"),
+        ("Docker", "project"),
         ("Sistemas de Informação", "education"),
-        ("Docker", "explicitly_listed"),
+        ("Kubernetes", "explicitly_listed"),
     ],
 )
 def test_skill_evidence_is_where_its_name_appears(name: str, evidence: str) -> None:
     experience = job("2022", None) | {"description": ["Criei telas em React, JavaScript e C++."]}
     parsed = parsed_resume(
-        experiences=[experience], education=[course("2018", "2021")], skills=[skill(name)]
+        experiences=[experience],
+        projects=[project()],
+        education=[course("2018", "2021")],
+        skills=[skill(name)],
     )
 
     assert check_extraction(parsed, TODAY).skills[0].evidence == evidence
@@ -120,6 +135,20 @@ def test_only_web_links_are_kept() -> None:
     checked = check_extraction(parsed_resume(links=links), TODAY)
 
     assert checked.personal_information.links == links[:2]
+
+
+@pytest.mark.parametrize(
+    ("link", "kept"),
+    [
+        ("https://example.com/agenda", "https://example.com/agenda"),
+        ("javascript:alert(1)", None),
+        (None, None),
+    ],
+)
+def test_project_link_follows_the_same_rule(link: str | None, kept: str | None) -> None:
+    checked = check_extraction(parsed_resume(projects=[project(link)]), TODAY)
+
+    assert checked.projects[0].link == kept
 
 
 def test_parser_warnings_are_kept_unless_the_code_explains_the_same_field() -> None:

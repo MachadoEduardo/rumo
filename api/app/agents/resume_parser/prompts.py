@@ -13,11 +13,18 @@ textos obrigatórios, uma string vazia.
 
 Campos
 - Datas: AAAA-MM. Se o currículo traz só o ano, escreva só AAAA; nunca complete o mês.
-- Links: com https:// na frente quando o currículo omitir. E-mail não é link.
+- Links: com https:// na frente quando o currículo omitir. E-mail não é link. O link de um \
+projeto fica no projeto, não nos dados pessoais.
 - Resumo: só se o currículo tiver um texto de apresentação ou objetivo.
 - Experiências e formação: da mais recente para a mais antiga.
+- Projetos: os pessoais, acadêmicos ou de código aberto que o currículo apresenta como projeto. \
+O que foi feito num emprego fica na descrição da experiência. Em tecnologias, só as que o texto \
+cita naquele projeto.
 - Competências: todas as que estão listadas e também cada ferramenta ou tecnologia citada pelo \
-nome nas experiências, mesmo que falte na lista. Sem repetir. Idiomas não são competências.
+nome nas experiências ou nos projetos, mesmo que falte na lista. Sem repetir. Idiomas não são \
+competências.
+- Nível da formação: bacharelado, licenciatura e tecnólogo são "undergraduate"; "technical" é só \
+o curso técnico de nível médio. Especialização e MBA são "postgraduate".
 - Nível do idioma: nulo se o currículo não informa.
 
 Avisos

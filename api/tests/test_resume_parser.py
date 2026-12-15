@@ -33,6 +33,7 @@ def parse_sample(name: str) -> ParsedResume:
             {"Power BI", "Comunicação"},
         ),
         ("word.docx", "Lívia Sampaio", [("2025-02", "2025-11")], {"React", "Figma"}),
+        ("projects.pdf", "Rafaela Monteiro", [("2020-05", "2024-08")], {"Node.js", "Excel"}),
     ],
 )
 def test_recorded_answers_match_the_sample_resumes(
@@ -49,3 +50,17 @@ def test_year_without_a_month_is_kept_as_written() -> None:
     education = parse_sample("one_column.pdf").education[0]
 
     assert (education.start_date, education.end_date) == ("2015", "2019")
+
+
+def test_projects_keep_their_own_technologies_and_link() -> None:
+    agenda, rain_dashboard = parse_sample("projects.pdf").projects
+
+    assert agenda.name == "Agenda da Feira"
+    assert agenda.link == "https://github.com/example-rafaela/agenda-da-feira"
+    assert set(agenda.technologies) == {"Node.js", "PostgreSQL", "React", "Docker", "Jest"}
+    assert (rain_dashboard.technologies, rain_dashboard.link) == (["Python"], None)
+
+
+def test_tecnologo_is_a_degree_and_a_technical_course_is_not() -> None:
+    assert parse_sample("two_columns.pdf").education[0].level == "undergraduate"
+    assert parse_sample("projects.pdf").education[0].level == "technical"
