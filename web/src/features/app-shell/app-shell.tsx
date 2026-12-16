@@ -17,10 +17,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           Pular para o conteúdo
         </a>
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-5 sm:gap-6 md:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-5 sm:gap-6 md:px-8">
           <Link
             href={DEFAULT_SIGNED_IN_PATH}
-            className="flex h-11 items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            // At 320px the three menu items need this space, and "Painel" leads to the same place.
+            className="flex h-11 items-center rounded-lg outline-none max-[359px]:hidden focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <LogoMark className="sm:hidden" />
             <Logo className="hidden sm:inline-flex" />

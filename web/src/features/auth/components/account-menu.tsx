@@ -49,7 +49,7 @@ export function AccountMenu() {
         <DropdownMenu.Trigger
           ref={menuTriggerRef}
           aria-label={`Conta de ${user.name}`}
-          className="inline-flex h-11 items-center gap-2 rounded-full py-1 pr-3 pl-1 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted"
+          className="inline-flex h-11 items-center gap-2 rounded-full p-1 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted sm:pr-3"
         >
           <span
             aria-hidden="true"
@@ -58,7 +58,10 @@ export function AccountMenu() {
             {initialsOf(user.name)}
           </span>
           <span className="hidden max-w-40 truncate font-medium sm:block">{user.name}</span>
-          <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+          <ChevronDown
+            aria-hidden="true"
+            className="hidden size-4 text-muted-foreground sm:block"
+          />
         </DropdownMenu.Trigger>
 
         <DropdownMenu.Portal>

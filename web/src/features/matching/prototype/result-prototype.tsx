@@ -24,7 +24,7 @@ import {
 import { type Sample, toResult } from "./scoring";
 
 const SAVE_MS = 300;
-const NOT_BUILT = "#tela-ainda-sem-prototipo";
+const JOBS = "/prototipos/vagas";
 const LATEST = "#mais-recente";
 
 type Scenario = { label: string; view: Sample | "loading" | "error" | "not-found" };
@@ -97,12 +97,11 @@ export function ResultPrototype() {
     }
   }
 
-  function explainMissingScreen(event: MouseEvent) {
+  function openLatest(event: MouseEvent) {
     const link = (event.target as Element).closest("a");
-    if (link?.hash !== NOT_BUILT && link?.hash !== LATEST) return;
+    if (link?.hash !== LATEST) return;
     event.preventDefault();
-    if (link.hash === LATEST) open(newAnalysisScenario);
-    else toast("Esta tela ainda não tem protótipo.");
+    open(newAnalysisScenario);
   }
 
   function options(group: Scenario[]) {
@@ -123,7 +122,7 @@ export function ResultPrototype() {
   }
 
   return (
-    <div onClickCapture={explainMissingScreen}>
+    <div onClickCapture={openLatest}>
       <details className="group mx-auto mb-8 max-w-5xl rounded-2xl bg-muted">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
           <span>Protótipo: {scenario.label}</span>
@@ -170,7 +169,7 @@ export function ResultPrototype() {
         <GuidedEmptyState
           title="Não encontramos essa análise"
           description="Ela pode ter sido excluída, ou o endereço está incompleto."
-          action={{ label: "Ver vagas", href: NOT_BUILT }}
+          action={{ label: "Ver vagas", href: JOBS }}
           dumoState="uncertain"
         />
       ) : (
@@ -184,7 +183,7 @@ export function ResultPrototype() {
             toast("No produto, o acompanhamento da análise aparece antes deste resultado.");
           }}
           hrefs={{
-            jobs: NOT_BUILT,
+            jobs: JOBS,
             resume: "/prototipos/curriculos/revisao",
             newMatch: "/prototipos/analises/nova",
             latest: LATEST,

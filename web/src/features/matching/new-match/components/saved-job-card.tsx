@@ -1,5 +1,4 @@
-import { ChevronDown } from "lucide-react";
-
+import { JobText } from "../../components/job-text";
 import type { SavedJob } from "../new-match";
 
 export function SavedJobCard({ job }: { job: SavedJob }) {
@@ -13,19 +12,9 @@ export function SavedJobCard({ job }: { job: SavedJob }) {
           {job.title ?? "Vaga sem cargo informado"}
         </p>
         {job.company && <p className="text-sm leading-5 text-muted-foreground">{job.company}</p>}
-        <details className="group mt-2 border-t border-border">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg font-medium text-brand-700 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
-            Ver o texto da vaga
-            <ChevronDown
-              aria-hidden="true"
-              className="size-5 transition-transform duration-200 group-open:rotate-180"
-              strokeWidth={1.75}
-            />
-          </summary>
-          <p className="pb-4 leading-6 [overflow-wrap:anywhere] whitespace-pre-line">
-            {job.description}
-          </p>
-        </details>
+        <div className="mt-2 border-t border-border">
+          <JobText text={job.description} />
+        </div>
       </div>
     </section>
   );

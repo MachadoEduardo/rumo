@@ -16,6 +16,7 @@ import { ResumeObstacle } from "../new-match/components/resume-obstacle";
 import type { ResumeObstacle as Obstacle, ResumeOption } from "../new-match/new-match";
 import { NewMatchPage } from "../new-match/new-match-page";
 import { MatchProgressPage } from "../progress/match-progress-page";
+import { Choices } from "./choices";
 import { endings, type Moment, moments, simulateMatch } from "./match-simulation";
 import {
   descriptionWith,
@@ -28,6 +29,7 @@ import {
 
 const CREATE_MS = 900;
 const NOT_BUILT = "#tela-ainda-sem-prototipo";
+const JOBS = "/prototipos/vagas";
 const FIX_TEXT = "#corrigir-o-texto";
 
 type ResumeCase = {
@@ -94,38 +96,13 @@ type View =
   | { name: "review"; description: string | null }
   | { name: "progress"; timelineIndex: number | null };
 
-type Choice<Option> = { title: string; options: Option[]; current: Option | null };
-
-function Choices<Option extends { label: string }>({
-  title,
-  options,
-  current,
-  onChoose,
-}: Choice<Option> & { onChoose: (option: Option) => void }) {
-  return (
-    <>
-      <h2 className="mt-4 font-sans text-sm leading-5 font-semibold">{title}</h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map((option) => (
-          <Button
-            key={option.label}
-            variant={option === current ? "default" : "outline"}
-            aria-pressed={option === current}
-            onClick={() => onChoose(option)}
-          >
-            {option.label}
-          </Button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-export function NewMatchPrototype() {
+export function NewMatchPrototype({ fromJob }: { fromJob: boolean }) {
   const router = useRouter();
   const [view, setView] = useState<View>({ name: "form", description: "", isContinuing: false });
   const [round, setRound] = useState(0);
-  const [resumeCase, setResumeCase] = useState(resumeCases[0]);
+  const [resumeCase, setResumeCase] = useState(
+    resumeCases.find((option) => Boolean(option.fromJob) === fromJob) ?? resumeCases[0],
+  );
   const [textCase, setTextCase] = useState<(typeof textCases)[number] | null>(textCases[0]);
   const [answer, setAnswer] = useState(answers[0]);
   const [ending, setEnding] = useState(endings[0]);
@@ -185,8 +162,8 @@ export function NewMatchPrototype() {
       ? [newResume, ...resumeCase.resumes]
       : resumeCase.resumes;
   const back = resumeCase.fromJob
-    ? { href: NOT_BUILT, label: "Voltar para a vaga" }
-    : { href: "/painel", label: "Painel" };
+    ? { href: JOBS, label: "Voltar para a vaga" }
+    : { href: "/prototipos/painel", label: "Painel" };
   const isFirstStepDone = moment.steps[0] === "succeeded";
 
   function screen() {
@@ -200,7 +177,7 @@ export function NewMatchPrototype() {
           onReconnect={() => setConnection("live")}
           onRetry={start}
           onSeeResult={() => router.push("/prototipos/analises/resultado")}
-          hrefs={{ jobs: NOT_BUILT, fixText: FIX_TEXT }}
+          hrefs={{ jobs: JOBS, fixText: FIX_TEXT }}
         />
       );
     }

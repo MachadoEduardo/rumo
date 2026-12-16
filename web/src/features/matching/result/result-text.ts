@@ -122,3 +122,13 @@ const day = new Intl.DateTimeFormat("pt-BR", {
 export function formatDay(date: string): string {
   return day.format(new Date(date));
 }
+
+const moment = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
+
+export function formatMoment(date: string): string {
+  return moment.format(new Date(date));
+}
