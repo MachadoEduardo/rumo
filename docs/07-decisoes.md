@@ -125,7 +125,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-112 | A análise é um retrato: editar o currículo não a altera, e a tela avisa e oferece "Analisar de novo". Excluir um currículo ou uma vaga apaga as análises ligadas, e a confirmação diz quantas são |
 | D-113 | "Analisar de novo" reaproveita os requisitos da vaga, com as correções da pessoa, e as respostas às lacunas que sobrarem, e mostra a nota anterior e a nova. Texto curto demais é barrado no envio; texto que não é vaga para a análise com o motivo; sem requisito avaliável, o resultado sai sem nota |
 | D-114 | Sem comparação lado a lado no MVP 1: a página da vaga lista as análises com o currículo e a nota |
-| D-115 | Painel com "Nova análise", pendências e as cinco últimas análises com nota, sem gráficos. Menu: Painel, Currículos, Vagas |
+| D-115 | Painel com "Nova análise", pendências e as cinco últimas análises com nota, sem gráficos. Menu: Painel, Currículos, Vagas e, a partir do módulo 8, Currículo ATS (D-147) |
 | D-116 | O MVP 2 começa pela otimização por vaga; o diagnóstico geral (Career Analyst) vem depois |
 | D-117 | A otimização reordena, reescreve e destaca o que existe, sem acrescentar fatos. Um item "Tenho, mas não está no currículo" só entra depois de a pessoa dizer onde usou e o que fez |
 | D-118 | Cada mudança da otimização é aprovada separadamente, com antes, depois e motivo, e há "Aceitar todas". O resultado vira uma nova versão; a original fica intacta |
@@ -135,7 +135,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-122 | O acompanhamento da análise mostra cargo, empresa e número de requisitos quando a etapa da vaga termina |
 | D-123 | A revisão do currículo abre com um resumo do que foi encontrado ("3 experiências, 1 projeto e 10 competências"), com os avisos contados em um quadro logo abaixo, e os campos dos formulários trazem exemplos concretos |
 | D-125 | O arquivo original fica sempre disponível para baixar. Na otimização (MVP 2), quem enviou DOCX pode manter a aparência; quem enviou PDF recebe o formato ATS, porque trocar texto dentro de um PDF não é confiável. A tela explica a diferença |
-| D-126 | O currículo ATS sai em DOCX e em PDF, gerado na hora a partir dos dados confirmados. A opção fica na página do currículo, com prévia, e no resultado da análise |
+| D-126 | O currículo ATS sai em DOCX e em PDF, gerado na hora a partir dos dados confirmados. A prévia e o download ficam na tela do Currículo ATS (D-147) |
 | D-127 | O Rumo avisa sobre formatação que atrapalha a triagem só quando o código detecta com segurança, começando pelo DOCX (tabelas, colunas e caixas de texto). Sem "nota ATS" |
 | D-128 | No formato ATS, Projetos vem depois de Experiência (ou no lugar dela, se não houver) e Certificações depois de Formação. Seção vazia não aparece |
 | D-129 | Publicação depois do MVP 1, com cadastro por convite e uma conta de exemplo que usa respostas gravadas |
@@ -156,6 +156,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-144 | O 409 `execution_in_progress` traz a execução ativa, e a mensagem ganha o link "Acompanhar", que leva à leitura ou análise em andamento |
 | D-145 | Sem currículo confirmado, a Nova análise segue a ordem: esperando conferência, leitura em andamento, só leituras que falharam ("Ver currículos"), nenhum enviado |
 | D-146 | Formatar o currículo em ATS e analisar a aderência a uma vaga são duas funcionalidades separadas. A versão ATS parte de um currículo confirmado e não exige vaga. No fim dela pode haver um botão que leva à Nova análise com aquele currículo escolhido |
+| D-147 | O formato ATS tem item próprio no menu, "Currículo ATS", onde a pessoa escolhe um currículo confirmado ou envia outro para formatar. A edição dos dados é a revisão do módulo 5. A lista de Currículos, a página de cada currículo e o resultado da análise levam a esse item |
 
 ## Pendentes
 

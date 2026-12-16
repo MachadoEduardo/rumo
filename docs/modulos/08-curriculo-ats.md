@@ -1,6 +1,6 @@
 # 08 — Currículo ATS
 
-Status: a especificar. Este documento guarda o que já foi decidido (D-119, D-125 a D-128).
+Status: a especificar. Este documento guarda o que já foi decidido (D-119, D-125 a D-128, D-146, D-147).
 
 ## Objetivo
 
@@ -22,10 +22,17 @@ Fora do escopo: reescrever textos e aproximar o currículo das palavras-chave da
 ## Entrega
 
 - DOCX e PDF, gerados na hora a partir dos dados confirmados mais recentes.
-- Opção na página do currículo, com prévia, e no resultado da análise.
+- Tela própria, "Currículo ATS" (`/ats`), com item no menu (D-147). A lista de Currículos, a página de cada currículo e o resultado da análise levam até ela com o currículo já escolhido.
 - Aviso de formatação só para o que o código detecta com segurança, começando pelo DOCX: tabelas, colunas e caixas de texto. Sem "nota ATS".
 
 A interface fala em facilitar a leitura pelos sistemas de triagem, sem prometer aprovação.
+
+## Entrada e jornada (D-146, D-147)
+
+1. A tela lista os currículos confirmados. Um enviado ali segue o caminho normal do módulo 5 (leitura e revisão) e volta a esta tela quando for confirmado, porque só dados confirmados entram no arquivo (regra 7).
+2. Editar os dados é a revisão do módulo 5, aberta a partir desta tela. Ao salvar, a pessoa volta à versão ATS com a prévia atualizada.
+3. A pessoa gera a versão ATS, vê a prévia e baixa em DOCX ou PDF.
+4. No fim, "Analisar uma vaga" abre a Nova análise com esse currículo escolhido, como a barra depois de confirmar o currículo ([módulo 6](06-vagas-e-matching.md#depois-de-confirmar-o-currículo)). É um atalho: nenhuma vaga é pedida para gerar o arquivo.
 
 ## Questões em aberto
 

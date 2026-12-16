@@ -69,15 +69,30 @@ A tela de resultado mostra:
 - o aviso "O currículo mudou depois desta análise", com "Analisar de novo" (D-112); a nova análise mostra a mudança, como "Antes 58, agora 71" (D-113);
 - os requisitos que o currículo não permite avaliar, à parte e fora da nota (D-101).
 
+### Currículo ATS
+
+```mermaid
+flowchart LR
+    A[Currículo ATS] --> B[Escolher um currículo<br/>confirmado ou enviar outro]
+    B --> C[Conferir os dados<br/>na revisão do módulo 5]
+    C --> D[Gerar a versão ATS]
+    D --> E[Prévia]
+    E --> F[Baixar DOCX ou PDF]
+    F -.opcional.-> G[Analisar uma vaga]
+```
+
+Não exige vaga (D-146). A lista de Currículos, a página de cada currículo e o resultado da análise têm um botão que leva a esta jornada com o currículo já escolhido. Ao fim, o botão "Analisar uma vaga" abre a Nova análise com o mesmo currículo.
+
 ## Telas do MVP 1
 
 | Tela | Objetivo |
 |---|---|
 | Login e cadastro | Acesso |
 | Revisão da extração | Confirmar e corrigir os dados extraídos |
-| Painel | Botão "Nova análise", pendências (currículo por revisar, análise em andamento) e as cinco últimas análises com nota, sem gráficos. Menu: Painel, Currículos, Vagas (D-115) |
+| Painel | Botão "Nova análise", pendências (currículo por revisar, análise em andamento) e as cinco últimas análises com nota, sem gráficos. Menu: Painel, Currículos, Vagas e Currículo ATS (D-115, D-147) |
 | Currículos | Lista de currículos |
 | Nova análise | Escolher o currículo e colar o texto da vaga (D-103) |
+| Currículo ATS | Escolher ou enviar um currículo, conferir os dados, ver a prévia e baixar o arquivo (D-146, D-147) |
 | Vagas | Lista das vagas; a página de cada uma lista as análises com o currículo e a nota, sem comparação lado a lado (D-114) |
 | Resultado da compatibilidade | Score, evidências, lacunas e respostas |
 
