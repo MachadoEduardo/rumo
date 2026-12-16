@@ -9,6 +9,7 @@ import { ResumeList } from "@/features/resumes/components/resume-list";
 import { useResumes } from "@/features/resumes/hooks/use-resumes";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { LoadError } from "@/shared/components/load-error";
+import { isSessionExpired } from "@/shared/lib/api-client";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -55,7 +56,9 @@ export function DashboardPage() {
   const { user } = account;
   const resumes = resumesQuery.data;
 
-  if ((account.isError && !user) || (resumesQuery.isError && !resumes)) {
+  const error = (!user && account.error) || (!resumes && resumesQuery.error);
+
+  if (error && !isSessionExpired(error)) {
     return (
       <LoadError
         title="Não foi possível carregar seu painel"

@@ -144,6 +144,10 @@ Configuração: `APP_ENV` (`development`, `test`, `production`) e `REDIS_DB` (pa
 | `GET /executions/{id}` | 200 `ExecutionPublic` | 404 `execution_not_found` |
 | `GET /executions/{id}/events` | `text/event-stream` com eventos `snapshot` | 404 antes de abrir o stream |
 
+Toda rota que cria uma execução usa os mesmos textos, que servem para leitura e análise:
+- 409 `execution_in_progress`: "Já há uma leitura ou análise em andamento. Espere ela terminar e tente de novo." Além de `code` e `message`, o `detail` traz `active_execution: { flow_type, subject_id }`, em que `subject_id` é o currículo (`resume.import`) ou a análise (`match.analyze`) que está rodando. É o que permite à tela levar a pessoa até lá. Cada fluxo informa o seu `subject_id`, porque este módulo não conhece currículos nem análises.
+- 503 `queue_unavailable`: "Não deu para começar agora. Tente de novo em instantes."
+
 `POST /executions/demo` recebe `{ "outcome": "success" | "fail_once" | "fail" }` para demonstrar sucesso, uma falha seguida de nova tentativa bem-sucedida e falha definitiva.
 
 `ExecutionPublic`: `{ id, flow_type, status, attempt_number, max_attempts, next_attempt_at, error_code, created_at, steps: [{ key, status, started_at, finished_at }] }`. `attempt_number`, `error_code` e `steps` vêm da tentativa mais recente.
@@ -163,7 +167,7 @@ Organização (o acompanhamento subiu para `shared/` com o segundo uso, D-045): 
 - **Estado do Dumo:** `processing` enquanto roda, `uncertain` esperando nova tentativa, `success` ao concluir e `error` na falha.
 - **Textos das etapas** vêm de um mapa no frontend (`reading_resume` vira "Lendo o currículo"). Cada etapa concluída mostra quanto tempo levou.
 - **Nova tentativa agendada:** um aviso diz "Uma etapa falhou. Tentando de novo em 5 s (tentativa 2 de 3)", com contagem regressiva.
-- **Falha final:** mensagem pelo `error_code` e a ação "Tentar de novo".
+- **Falha final:** mensagem pelo `error_code` e a ação "Tentar de novo". O fluxo pode trocar essa ação por outra (`failureAction`), que é um link (`href`) ou uma função assíncrona (`onClick`). Com função, o botão fica ocupado e sem novo clique enquanto ela não termina, e, se ela falhar, a mensagem do erro aparece abaixo do botão, que volta a funcionar.
 - **Conexão:** se o SSE cair, aparece "Reconectando..." discreto enquanto o `EventSource` tenta de novo; ao voltar, o estado completo chega no primeiro evento.
 - **Acessibilidade:** as mudanças de etapa são anunciadas numa região `aria-live="polite"`, e a lista usa `<ol>` com o estado de cada etapa em texto, não só em ícone.
 - **Carregando:** skeleton da lista enquanto o primeiro snapshot não chega.

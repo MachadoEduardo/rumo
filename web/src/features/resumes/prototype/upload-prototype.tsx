@@ -43,7 +43,7 @@ const answers: { label: string; error: () => Error | null }[] = [
       new ApiError(
         409,
         "execution_in_progress",
-        "Você já tem uma análise em andamento. Espere ela terminar para começar outra.",
+        "Já há uma leitura ou análise em andamento. Espere ela terminar e tente de novo.",
       ),
   },
   {

@@ -265,7 +265,7 @@ export function ExecutionProgress({
       <FlightRoute execution={execution} copy={copy} />
 
       {execution.status === "failed" && failureAction && (
-        <Button asChild className="mt-4 w-full sm:w-auto">
+        <Button asChild ref={finalActionRef} className="mt-4 w-full scroll-mb-6 sm:w-auto">
           <Link href={failureAction.href}>{failureAction.label}</Link>
         </Button>
       )}

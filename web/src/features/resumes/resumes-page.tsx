@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { LoadError } from "@/shared/components/load-error";
+import { isSessionExpired } from "@/shared/lib/api-client";
 import { Button } from "@/shared/ui/button";
 
 import type { ResumeSummary } from "./api";
@@ -21,7 +22,7 @@ export function ResumesPage() {
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const resumes = query.data;
 
-  if (query.isError && !resumes) {
+  if (query.isError && !resumes && !isSessionExpired(query.error)) {
     return (
       <LoadError
         title="Não foi possível carregar seus currículos"

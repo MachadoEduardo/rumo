@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { LoadError } from "@/shared/components/load-error";
-import { ApiError } from "@/shared/lib/api-client";
+import { ApiError, isSessionExpired } from "@/shared/lib/api-client";
 
 import { ResumeImport } from "./components/resume-import";
 import { ReviewPreview } from "./components/review-preview";
 import { useConfirmResume, useResume } from "./hooks/use-resumes";
 import type { ResumeContent } from "./resume-content";
+import { keepReview, type KeptReview, keptReviewOf } from "./review/kept-reviews";
 import { ReviewPage } from "./review/review-page";
+import { forgetSentResume, wasJustSent } from "./sent-resume";
 
 export function ResumePageSkeleton() {
   return (
@@ -32,9 +34,11 @@ function isMissing(error: unknown): boolean {
 export function ResumePage({ resumeId }: { resumeId: string }) {
   const query = useResume(resumeId);
   const confirming = useConfirmResume(resumeId);
-  const [hasFollowedImport, setHasFollowedImport] = useState(false);
+  const [hasFollowedImport, setHasFollowedImport] = useState(() => wasJustSent(resumeId));
   const [wantsReview, setWantsReview] = useState(false);
   const resume = query.data;
+  useEffect(forgetSentResume, []);
+  const keepUnsaved = useCallback((review: KeptReview) => keepReview(resumeId, review), [resumeId]);
 
   // Whoever watched the import stays on it until asking for the review.
   // A copy kept from an earlier visit may be out of date, so it does not count.
@@ -52,7 +56,7 @@ export function ResumePage({ resumeId }: { resumeId: string }) {
       />
     );
   }
-  if (query.isPending) return <ResumePageSkeleton />;
+  if (query.isPending || (!resume && isSessionExpired(query.error))) return <ResumePageSkeleton />;
   if (!resume) {
     return (
       <LoadError
@@ -91,6 +95,8 @@ export function ResumePage({ resumeId }: { resumeId: string }) {
       isConfirmed={resume.status === "confirmed"}
       save={save}
       backHref="/curriculos"
+      keptReview={keptReviewOf(resumeId)}
+      onUnsavedChange={keepUnsaved}
       focusTitle={wantsReview}
     />
   );

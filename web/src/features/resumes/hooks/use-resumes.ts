@@ -15,6 +15,7 @@ import {
   uploadResume,
 } from "../api";
 import type { ResumeContent } from "../resume-content";
+import { forgetReview } from "../review/kept-reviews";
 
 const IMPORTING_REFRESH_MS = 3000;
 
@@ -57,9 +58,15 @@ export function useImportResumeAgain(resumeId: string) {
 }
 
 export function useConfirmResume(resumeId: string) {
+  const keepResume = useKeepResume();
+
   return useMutation({
     mutationFn: (content: ResumeContent) => confirmResumeContent(resumeId, content),
-    onSuccess: useKeepResume(),
+    // Here and not in the page, because the person may leave before the answer arrives.
+    onSuccess: (resume) => {
+      forgetReview(resumeId);
+      keepResume(resume);
+    },
   });
 }
 
@@ -73,6 +80,7 @@ export function useDeleteResume() {
         if (!isApiError(error, "resume_not_found")) throw error;
       }),
     onSuccess: (_, resumeId) => {
+      forgetReview(resumeId);
       queryClient.removeQueries({ queryKey: resumeQueryKey(resumeId) });
       return queryClient.invalidateQueries({ queryKey: resumesQueryKey });
     },

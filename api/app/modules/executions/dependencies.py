@@ -56,11 +56,11 @@ def start_errors_as_http() -> Iterator[None]:
         raise api_error(
             status.HTTP_409_CONFLICT,
             "execution_in_progress",
-            "Você já tem uma análise em andamento. Espere ela terminar para começar outra.",
+            "Já há uma leitura ou análise em andamento. Espere ela terminar e tente de novo.",
         ) from error
     except QueueUnavailableError as error:
         raise api_error(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "queue_unavailable",
-            "Não deu para começar a análise agora. Tente de novo em instantes.",
+            "Não deu para começar agora. Tente de novo em instantes.",
         ) from error

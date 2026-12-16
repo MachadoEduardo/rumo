@@ -66,6 +66,11 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   return (await response.json()) as T;
 }
 
+/** The app is already on its way to the sign-in page, so this is not an error to show. */
+export function isSessionExpired(error: unknown): boolean {
+  return isApiError(error, "not_authenticated");
+}
+
 export function isApiError(error: unknown, code?: string): error is ApiError {
   return error instanceof ApiError && (code === undefined || error.code === code);
 }

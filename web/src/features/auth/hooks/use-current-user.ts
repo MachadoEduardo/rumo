@@ -20,7 +20,7 @@ function useIsHydrated(): boolean {
  */
 export function useCurrentUser() {
   const isHydrated = useIsHydrated();
-  const { data, isPending, isError, refetch, isRefetching } = useQuery({
+  const { data, isPending, error, refetch, isRefetching } = useQuery({
     queryKey: currentUserQueryKey,
     queryFn: fetchCurrentUser,
     staleTime: 5 * 60 * 1000,
@@ -32,7 +32,7 @@ export function useCurrentUser() {
   return {
     user: isHydrated ? data : undefined,
     isPending: !isHydrated || isPending,
-    isError: isHydrated && isError,
+    error: isHydrated ? error : null,
     refetch,
     isRefetching,
   };

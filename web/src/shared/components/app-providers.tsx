@@ -4,7 +4,7 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@ta
 import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 
-import { isApiError } from "@/shared/lib/api-client";
+import { isApiError, isSessionExpired } from "@/shared/lib/api-client";
 import { signInPathFor } from "@/shared/lib/safe-next-path";
 import { Toaster } from "@/shared/ui/sonner";
 
@@ -20,7 +20,7 @@ async function endExpiredSession() {
 }
 
 function handleError(error: unknown) {
-  if (isApiError(error, "not_authenticated")) {
+  if (isSessionExpired(error)) {
     void endExpiredSession();
   }
 }

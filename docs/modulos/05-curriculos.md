@@ -114,11 +114,12 @@ Pede confirmação, apaga a linha e a execução da importação, e depois o arq
 | Não é PDF nem DOCX | 415 | `unsupported_file_type` | Envie o currículo em PDF ou DOCX. |
 | PDF com mais de 5 páginas | 422 | `too_many_pages` | O PDF tem mais de 5 páginas. Envie uma versão mais curta. |
 | Arquivo corrompido ou com senha | 422 | `unreadable_file` | Não deu para abrir o arquivo. Confira se ele abre no seu computador e se não tem senha. |
-| Execução ativa, ao enviar ou importar de novo | 409 | `execution_in_progress` | (texto atual do módulo 3) |
+| Execução ativa, ao enviar ou importar de novo | 409 | `execution_in_progress` | Já há uma leitura ou análise em andamento. Espere ela terminar e tente de novo. |
 | Excluir durante a leitura | 409 | `execution_in_progress` | Este currículo está sendo lido. Espere a leitura terminar para excluir. |
 | Revisar antes de a leitura terminar | 409 | `resume_not_imported` | Este currículo ainda não foi lido. Espere a leitura terminar para revisar. |
 | Importar de novo um currículo já lido | 409 | `resume_already_imported` | Este currículo já foi lido. |
 | Currículo inexistente ou de outra pessoa | 404 | `resume_not_found` | Não encontramos esse currículo. |
+| Fila fora, ao enviar ou importar de novo | 503 | `queue_unavailable` | Não deu para começar agora. Tente de novo em instantes. |
 | Storage fora | 503 | `storage_unavailable` | Não deu para guardar o arquivo agora. Tente de novo em instantes. |
 | PDF sem texto (na execução) | etapa falha | `resume_no_text` | Não encontramos texto no arquivo. Se ele for uma imagem escaneada, envie o PDF exportado do editor de texto. |
 | Currículo apagado (na execução) | etapa falha | `resume_not_found` | O currículo foi excluído antes de a leitura terminar. |
@@ -139,7 +140,7 @@ Pede confirmação, apaga a linha e a execução da importação, e depois o arq
 - Arquivo acima de 10 MB: o proxy do Next corta o corpo e responde 500 sem mensagem (a API sozinha responde 413). A tela confere o tamanho antes de enviar.
 - PDF com senha só de edição e criptografia AES é recusado como `unreadable_file`: o `pypdf` precisaria da biblioteca `cryptography`.
 - Duas abas editando a mesma revisão: vale a última gravação.
-- Voltar pelo botão do navegador com alterações na revisão descarta as alterações sem perguntar. Links do app e fechar a aba perguntam.
+- As edições não salvas da revisão ficam só na memória da aba. Recarregar ou fechar a aba as perde; a pergunta de confirmação só aparece com a revisão aberta.
 - Excluir e importar de novo no mesmo instante: o worker falha com `resume_not_found` e nada se perde.
 
 ## Dados
@@ -297,9 +298,9 @@ Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo está em `/proto
 - **Avisos:** um quadro "3 pontos para conferir" lista os avisos, cada um com link para o item. A mensagem aparece também junto do item, com `TriangleAlert`, em `text-warning`. O aviso some ao editar ou remover o item, ou em "Manter assim". Dá para confirmar com avisos pendentes (D-134).
 - **Seções** em cartões, na ordem do contrato. Cada item mostra os campos principais e as ações "Editar" e "Remover"; dados pessoais e resumo só têm "Editar". As listas têm "Adicionar".
 - **Editar e adicionar** abrem um formulário (painel inferior no celular, diálogo no desktop), com exemplos concretos nos campos (D-123). Datas aceitam `3/2022`, `03/2022` ou `2022`. Sem data de fim, é preciso marcar "Trabalho aqui atualmente" ou "Ainda estou cursando". Com algo digitado, clicar fora não fecha. Ao fechar, o foco volta ao botão de origem.
-- **Remover** tira o item na hora e mostra um toast com "Desfazer" por 8 segundos, que devolve o item e o aviso ao mesmo lugar.
+- **Remover** tira o item na hora e mostra um toast com "Desfazer" por 8 segundos, que devolve o item e o aviso ao mesmo lugar. O toast some ao sair da revisão.
 - **Competências** em dois grupos: "Com exemplo no currículo" e "Só na lista de competências" (D-134). Um campo adiciona várias, separadas por vírgula, e recusa repetidas. O grupo só é recalculado depois de salvar, com a resposta da API.
-- **Rodapé fixo** com o estado ("Nada é salvo até você confirmar.", "Há alterações que ainda não foram salvas.", "Dados confirmados.") e o botão "Confirmar dados". Depois: toast "Dados confirmados" e o botão vira "Salvar alterações", desabilitado até haver mudança. Na falha, um toast mostra o erro e as edições continuam na tela. Fechar a aba ou clicar em um link do app com alterações pede confirmação.
+- **Rodapé fixo** com o estado ("Nada é salvo até você confirmar.", "Há alterações que ainda não foram salvas.", "Dados confirmados.") e o botão "Confirmar dados". Depois: toast "Dados confirmados" e o botão vira "Salvar alterações", desabilitado até haver mudança. Na falha, um toast mostra o erro e as edições continuam na tela. Sair para outra tela do app, por link ou pelo botão Voltar, guarda as edições em memória, por currículo, e elas voltam ao reabrir. O rascunho some ao salvar, ao excluir o currículo e ao sair da conta, e nunca vai para o `localStorage`, porque são dados pessoais. Fechar ou recarregar a aba com alterações pede confirmação.
 - **Estados:** skeleton ao carregar; importação em andamento mostra o acompanhamento acima; falha mostra a mensagem e "Tentar de novo".
 
 ### Lista (`/curriculos`) e painel

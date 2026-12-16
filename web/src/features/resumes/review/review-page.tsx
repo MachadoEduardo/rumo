@@ -12,6 +12,7 @@ import type { ResumeContent } from "../resume-content";
 import { EditItemDialog } from "./components/edit-item-dialog";
 import { ItemSection } from "./components/item-section";
 import { SkillsSection } from "./components/skills-section";
+import type { KeptReview } from "./kept-reviews";
 import {
   createDraft,
   dismissWarning,
@@ -45,34 +46,39 @@ type ReviewPageProps = {
   /** Resolves with the content as it was saved. */
   save: (content: ResumeContent) => Promise<ResumeContent>;
   backHref: string;
+  /** Edits left unsaved in an earlier visit. */
+  keptReview?: KeptReview;
+  /** Receives every unsaved edit, so leaving the page does not lose it. */
+  onUnsavedChange?: (review: KeptReview) => void;
   /** For who gets here from the import, where the button that had the focus is gone. */
   focusTitle?: boolean;
 };
-
-function opensElsewhere(event: MouseEvent): boolean {
-  return event.ctrlKey || event.metaKey || event.shiftKey;
-}
 
 function useLeaveWarning(hasChanges: boolean) {
   useEffect(() => {
     if (!hasChanges) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    // Links inside the app change the page without a "beforeunload".
-    const confirmLink = (event: MouseEvent) => {
-      const link = (event.target as Element).closest?.("a");
-      if (!link || link.pathname === window.location.pathname || opensElsewhere(event)) return;
-      if (!window.confirm("Há alterações que ainda não foram salvas. Sair mesmo assim?")) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    };
     window.addEventListener("beforeunload", warn);
-    document.addEventListener("click", confirmLink, { capture: true });
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      document.removeEventListener("click", confirmLink, { capture: true });
-    };
+    return () => window.removeEventListener("beforeunload", warn);
   }, [hasChanges]);
+}
+
+/** An undo only works while its page is open, so it leaves the screen together with it. */
+function useUndoToasts() {
+  const toastIds = useRef(new Set<string | number>());
+
+  useEffect(() => {
+    const ids = toastIds.current;
+    return () => {
+      ids.forEach((id) => toast.dismiss(id));
+      ids.clear();
+    };
+  }, []);
+
+  return (message: string, undo: () => void) => {
+    const id = toast(message, { duration: 8000, action: { label: "Desfazer", onClick: undo } });
+    toastIds.current.add(id);
+  };
 }
 
 export function ReviewPage({
@@ -81,13 +87,15 @@ export function ReviewPage({
   isConfirmed,
   save,
   backHref,
+  keptReview,
+  onUnsavedChange,
   focusTitle = false,
 }: ReviewPageProps) {
-  const [draft, setDraft] = useState(() => createDraft(content));
-  const [savedDraft, setSavedDraft] = useState(draft);
+  const [draft, setDraft] = useState(() => keptReview?.draft ?? createDraft(content));
+  const [savedDraft, setSavedDraft] = useState(keptReview?.savedDraft ?? draft);
   const [wasConfirmed, setWasConfirmed] = useState(isConfirmed);
   const [openDialog, setOpenDialog] = useState<ReactNode>(null);
-  const addedItems = useRef(0);
+  const addedItems = useRef(keptReview?.addedItems ?? 0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const saving = useMutation({ mutationFn: save });
 
@@ -95,6 +103,11 @@ export function ReviewPage({
   const hasChanges = sections !== savedDraft.sections;
   const canSave = !wasConfirmed || hasChanges;
   useLeaveWarning(hasChanges);
+  const offerUndo = useUndoToasts();
+
+  useEffect(() => {
+    if (hasChanges) onUnsavedChange?.({ draft, savedDraft, addedItems: addedItems.current });
+  }, [hasChanges, draft, savedDraft, onUnsavedChange]);
 
   useEffect(() => {
     if (!focusTitle) return;
@@ -136,13 +149,7 @@ export function ReviewPage({
     setDraft((current) => removeItem(current, section, id));
     // The button that had the focus is gone.
     document.getElementById(`${section}-title`)?.focus({ preventScroll: true });
-    toast(message, {
-      duration: 8000,
-      action: {
-        label: "Desfazer",
-        onClick: () => setDraft((current) => restoreItem(current, before, section, id)),
-      },
-    });
+    offerUndo(message, () => setDraft((current) => restoreItem(current, before, section, id)));
   }
 
   function addSkills(names: string[]) {

@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 
 import { useUploadResume } from "./hooks/use-resumes";
+import { rememberSentResume } from "./sent-resume";
 import { UploadPage } from "./upload-page";
 
 export function NewResumePage() {
@@ -14,6 +15,7 @@ export function NewResumePage() {
     const resume = await uploading.mutateAsync(file);
     // Whoever left during the upload finds the resume in the list.
     if (window.location.pathname !== pathname) return;
+    rememberSentResume(resume.id);
     // Going back from the resume should not land on an upload that is already done.
     router.replace(`/curriculos/${resume.id}`);
   }
