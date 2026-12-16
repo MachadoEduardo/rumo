@@ -21,16 +21,16 @@ Fora do escopo: link de vaga, comparação lado a lado (D-114), perfil profissio
 | Classificação (D-101, D-106) | `meets`, `partial`, `missing`, `not_assessable`. Competência só listada é `partial` |
 | Tempo de experiência (D-107, D-135) | O LLM aponta as experiências e o código soma. Projetos não somam tempo |
 | Nota (D-108, D-109) | Obrigatório 1, diferencial 0,5. Faixas em 75 e 50. Aviso de obrigatório ausente |
-| Validator e incerto (D-110, D-138) | Checagens só em código. Incerto é o que foi reprovado duas vezes |
+| Validator e incerto (D-110, D-138, D-139) | Checagens só em código. Incerto é o que foi reprovado duas vezes, e a tela diz o que não foi confirmado |
 | Correção da vaga (D-136) | Vale para todas as análises dela |
 | Currículo novo no meio da análise (D-137) | O texto da vaga fica guardado no navegador |
-| Lacunas (D-099, D-111) | Três respostas, sem efeito na nota |
-| Histórico (D-112, D-113) | A análise é um retrato do currículo. "Analisar de novo" reaproveita requisitos e respostas |
+| Lacunas (D-099, D-111, D-140) | Três respostas, sem efeito na nota |
+| Histórico (D-112, D-113, D-141) | A análise é um retrato do currículo. "Analisar de novo" reaproveita requisitos e respostas. Uma análise antiga leva à mais recente |
 | Acompanhamento (D-122) | Cargo, empresa e número de requisitos ao fim da primeira etapa |
 
 ## Ordem de implementação
 
-O passo 1 começa com o protótipo da tela de Resultado aprovado. No passo 6, cada tela só é construída com o protótipo dela aprovado ([fluxo](README.md#fluxo-de-trabalho-por-módulo)).
+O protótipo da tela de Resultado, que liberava o passo 1, foi aprovado em 2026-12-16. No passo 6, cada tela só é construída com o protótipo dela aprovado ([fluxo](README.md#fluxo-de-trabalho-por-módulo)).
 
 1. Tabelas e migration.
 2. Nota, soma de períodos e regras de classificação, em funções puras com testes.
@@ -86,15 +86,16 @@ O fluxo `match.analyze` tem três etapas:
 
 1. Chama o agente e checa a resposta. Sem problemas, devolve o resultado.
 2. Com problemas, chama o agente **mais uma vez**, com a lista de problemas no prompt (D-022).
-3. Se ainda houver problemas, devolve o resultado com eles. Os itens afetados ficam marcados como incertos.
+3. Se ainda houver problemas, devolve o resultado com eles. Os itens afetados guardam o motivo da incerteza ([checagens](#checagens-do-validator)).
 
 Resposta fora do schema não passa por aqui: continua sendo `llm_invalid_response`, com as tentativas da execução (D-074).
 
 ### Resultado
 
 1. A pessoa responde às lacunas (`partial` e `missing`). Cada resposta é gravada na hora e pode ser trocada ou desfeita.
-2. Ela pode trocar um requisito entre obrigatório e diferencial, removê-lo ou restaurá-lo. A nota é recalculada sem LLM.
+2. Ela pode trocar um requisito entre obrigatório e diferencial, removê-lo ou restaurá-lo. A tela busca a análise de novo, com a nota recalculada sem LLM.
 3. Se o currículo foi confirmado de novo depois da análise, aparece "O currículo mudou depois desta análise", com "Analisar de novo".
+4. Se já existe uma análise concluída mais nova, do mesmo currículo com a mesma vaga, aparece "Há uma análise mais nova", com "Ver a mais recente" no lugar de "Analisar de novo".
 
 ### Analisar de novo
 
@@ -115,26 +116,27 @@ Excluir um currículo ou uma vaga apaga as análises ligadas e as execuções de
 4. Cada requisito traz o trecho da vaga de onde saiu. Requisitos unidos por "e" são separados; alternativas ("Python ou Java") ficam em um só.
 5. Salário, benefícios e tarefas do dia a dia não são requisitos.
 6. Texto que não é vaga encerra a execução com `not_a_job_posting`; vaga sem nenhum requisito, com `job_without_requirements`. Os dois são permanentes.
-7. As correções do tipo e as remoções pertencem à vaga e valem para todas as análises dela.
+7. As correções do tipo e as remoções pertencem à vaga e valem para todas as análises dela. Requisito com o mesmo texto de outro, se continuar repetido na segunda resposta, é descartado, e fica só o primeiro.
 
 **Classificação**
-8. `meets` e `partial` exigem ao menos uma evidência; `missing` e `not_assessable` não têm nenhuma.
+8. Na resposta do agente, `meets` e `partial` exigem ao menos uma evidência; `missing` e `not_assessable` não têm nenhuma. Em requisito com tempo mínimo, quem decide é a regra 11, e esta não se aplica.
 9. `not_assessable` só vale para `behavioral` e `availability`.
-10. Requisito `technical` cuja única evidência está na lista de competências vira `partial`, se a competência estiver marcada como `explicitly_listed` (D-095, D-106).
-11. Requisito com tempo mínimo é classificado pelo código: `meets` com o tempo pedido, `partial` a partir da metade e `missing` abaixo disso. Só experiências contam, porque projetos não têm datas no contrato.
+10. Requisito `technical` cuja única evidência está na lista de competências vira `partial`, se a competência estiver marcada como `explicitly_listed` (D-095, D-106). Quando isso muda a classificação, o código também escreve o motivo: "Aparece só na lista de competências, sem experiência ou projeto que mostre o uso."
+11. Requisito com tempo mínimo é classificado pelo código: `meets` com o tempo pedido, `partial` a partir da metade e `missing` abaixo disso. Só experiências contam, porque projetos não têm datas no contrato. O motivo escrito pelo modelo é descartado, e a tela mostra a conta. As evidências das experiências contadas ficam, mesmo quando o resultado é `missing`.
 12. Soma de períodos: meses sobrepostos contam uma vez; o mês final é incluído; fim nulo vale até a data da análise; ano sem mês conta como julho; experiência sem início não conta.
 13. Nome, e-mail, telefone e links não são enviados ao Matching Agent, que não precisa deles.
 
 **Nota**
-14. `nota = 100 × soma(peso × valor) / soma(peso)`, arredondada para inteiro. Requisitos removidos e `not_assessable` ficam fora.
+14. `nota = 100 × soma(peso × valor) / soma(peso)`, arredondada para inteiro, com meio ponto sempre para cima (74,5 vira 75). A faixa sai da nota arredondada. A conta é feita só na API, com `Decimal`. Requisitos removidos e `not_assessable` ficam fora.
 15. Sem requisito avaliável, não há nota.
 16. Pontos que um requisito ainda vale: `100 × peso × (1 − valor) / soma(peso)`.
 17. O aviso ao lado da nota conta os obrigatórios `missing`, não os parciais.
-18. Item incerto entra na nota com a classificação que tem, e o resultado informa quantos são.
+18. Item incerto entra na nota com a classificação que tem. O resultado informa quantos são, somando a incerteza do requisito e a da classificação. Cada requisito conta uma vez, e os removidos não contam.
+19. Evidência com caminho ou trecho que o código não encontrou não é gravada nem exibida. Experiência contada que não existe é ignorada na soma.
 
 **Acesso**
-19. Toda consulta é filtrada pelo usuário autenticado; vaga ou análise de outra pessoa responde 404.
-20. Os textos da vaga e do currículo entram nos prompts como dados, separados das instruções.
+20. Toda consulta é filtrada pelo usuário autenticado; vaga ou análise de outra pessoa responde 404.
+21. Os textos da vaga e do currículo entram nos prompts como dados, separados das instruções.
 
 ### Checagens do Validator
 
@@ -142,6 +144,14 @@ Excluir um currículo ou uma vaga apaga as análises ligadas e as execuções de
 |---|---|
 | Job Analyst | o trecho citado não está no texto da vaga; há requisito repetido |
 | Matching Agent | falta ou sobra requisito; o caminho da evidência não existe; o trecho não está naquele item; as regras 8 e 9 são quebradas; uma experiência contada não existe |
+
+O que continua reprovado na segunda resposta vira um código em `uncertain_reason`. Se houver mais de um, vale o primeiro desta ordem:
+
+| Onde | Código | Quando | Texto na tela |
+|---|---|---|---|
+| Requisito | `job_quote_not_found` | O trecho não está na vaga | Não achamos na vaga o trecho que pede isto. |
+| Item | `resume_evidence_not_found` | O caminho ou o trecho não existe, falta evidência ou uma experiência contada não existe | Não achamos no currículo o trecho que comprova isto. |
+| Item | `inconsistent_classification` | Há evidência em `missing` ou `not_assessable`, ou a regra 9 foi quebrada | A classificação e a evidência desta análise não combinam. |
 
 A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou sobrar requisito também na segunda resposta, a etapa falha com `llm_invalid_response`, porque não há resultado completo para mostrar.
 
@@ -202,7 +212,7 @@ A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou 
 | `type` | `varchar(10)` | `required` ou `preferred` (`CHECK`) |
 | `category` | `varchar(15)` | Uma das seis (`CHECK`) |
 | `min_experience_months` | `integer` | Nulo quando a vaga não pede tempo; maior que zero |
-| `is_uncertain` | `boolean` | Reprovado duas vezes pelo Validator |
+| `uncertain_reason` | `varchar(40)` | Nulo ou `job_quote_not_found` (`CHECK`) |
 | `removed_at` | `timestamptz` | Preenchido quando a pessoa remove |
 
 `job_matches`
@@ -225,13 +235,13 @@ A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou 
 | `match_id` | UUID | FK `job_matches.id`, `on delete cascade` |
 | `requirement_id` | UUID | FK `job_requirements.id`, `on delete cascade`; único com `match_id` |
 | `classification` | `varchar(15)` | Uma das quatro (`CHECK`) |
-| `reason` | `text` | Uma frase em português |
-| `evidence` | `jsonb` | Lista de `{path, quote}` |
+| `reason` | `text` | Uma frase em português; nulo em requisito com tempo mínimo (regra 11) |
+| `evidence` | `jsonb` | Lista de `{path, quote}`, só com trechos encontrados |
 | `experience_months` | `integer` | Tempo somado pelo código; nulo sem tempo mínimo |
-| `is_uncertain` | `boolean` | Reprovado duas vezes pelo Validator |
+| `uncertain_reason` | `varchar(40)` | Nulo, `resume_evidence_not_found` ou `inconsistent_classification` (`CHECK`) |
 | `gap_answer` | `varchar(20)` | `has_not_listed`, `does_not_have` ou `is_in_resume`; nulo sem resposta |
 
-O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`. Nota, faixa, pontos e nota anterior são calculados na leitura. O estado da análise (`analyzing`, `failed`, `done`) sai da execução.
+O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`. Nota, faixa, pontos, nota anterior e origem da evidência são calculados na leitura. O estado da análise (`analyzing`, `failed`, `done`) sai da execução.
 
 ## API
 
@@ -239,7 +249,7 @@ O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`
 |---|---|---|
 | `POST /matches` | `resume_id` e `job_description`, ou `resume_id` e `job_id` | 201 com a análise |
 | `GET /matches` | `job_id` e `limit`, opcionais | Lista, da mais nova à mais antiga: vaga, currículo, estado e nota |
-| `GET /matches/{id}` | | Vaga, currículo, execução, nota, faixa, itens, nota anterior e aviso de currículo alterado |
+| `GET /matches/{id}` | | Vaga, currículo, execução, nota, faixa, `score_parts`, itens, nota anterior, aviso de currículo alterado e `newer_match_id` |
 | `POST /matches/{id}/retries` | | 201; só quando a última execução falhou. A nova substitui a que falhou |
 | `PUT /matches/{id}/items/{item_id}/answer` | `answer`, que pode ser nulo | 200 com a análise; 422 se o item não é lacuna |
 | `GET /jobs` | | Lista com a última nota e o número de análises |
@@ -248,13 +258,18 @@ O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`
 | `PATCH /jobs/{id}/requirements/{requirement_id}` | `type`, `removed` | 200 |
 | `DELETE /jobs/{id}` | | 204; 409 durante uma análise |
 
+Em `GET /matches/{id}`:
+- `score_parts` traz, para `required` e `preferred`, o peso, a soma obtida e a soma possível, sem arredondar. É a base de "Como a nota é calculada".
+- Cada evidência traz `source`, o nome do item no retrato do currículo: "Assistente Administrativa, Distribuidora Pinhão Exemplo" em uma experiência, o nome do projeto, o curso e a instituição, ou o nome da seção.
+- `newer_match_id` é a análise concluída mais recente do mesmo currículo com a mesma vaga; nulo se a aberta for a mais recente.
+
 `GET /resumes` passa a trazer `match_count`, para a confirmação de exclusão.
 
 O achado da D-122 não muda o contrato da execução: quando a etapa `analyzing_job` termina, a tela busca `GET /matches/{id}`, que já traz cargo, empresa e número de requisitos.
 
 Organização no backend:
 - `app/modules/jobs/`: `router.py`, `service.py`, `models.py`, `schemas.py`.
-- `app/modules/matching/`: os mesmos quatro, `analysis_flow.py` (o fluxo), `scoring.py` (nota, faixa e pontos), `experience_time.py` (soma de períodos) e `result_rules.py` (regras 10 e 11).
+- `app/modules/matching/`: os mesmos quatro, `analysis_flow.py` (o fluxo), `scoring.py` (nota, faixa e pontos), `experience_time.py` (soma de períodos) e `result_rules.py` (regras 10, 11 e 19).
 - `app/agents/orchestrator.py`: `run_checked`.
 - `app/agents/job_analyst/` e `app/agents/matching/`: `agent.py`, `prompts.py`, `contract.py` e `checks.py`.
 
@@ -318,16 +333,35 @@ Usa o `ExecutionProgress`. Quando a primeira etapa termina, mostra, por exemplo,
 
 ### Resultado (`/analises/<id>`)
 
+Protótipo aprovado em 2026-12-16, em `/prototipos/analises/resultado` (só em desenvolvimento).
+
+A nota fica sempre visível: coluna fixa ao lado dos requisitos no desktop, faixa abaixo do menu no celular.
+
 De cima para baixo:
-1. Cargo, empresa e currículo usado. Aviso de currículo alterado, quando houver.
-2. Nota com o anel, a faixa ("Boa aderência", "Aderência média", "Aderência baixa") e "Falta 1 requisito obrigatório". Em uma nova análise, "Antes 58, agora 71". Sem nota: "Esta vaga não tem requisitos que o currículo permita avaliar".
-3. Lacunas, obrigatórias primeiro. Cada cartão traz classificação, evidência, motivo, pontos que ainda vale e as três respostas.
-4. Requisitos atendidos, com a evidência.
-5. "Não dá para avaliar pelo currículo", à parte e fora da nota.
+1. Cargo, empresa e currículo usado. Aviso de análise mais nova ou, se não houver, de currículo alterado.
+2. Nota com o anel, a faixa ("Boa aderência", "Aderência média", "Aderência baixa"), "Falta 1 requisito obrigatório" e quantos itens são incertos. Em uma nova análise, "Antes 58, agora 71". "Como a nota é calculada", recolhido, traz os pesos e as somas por tipo.
+3. Lacunas, obrigatórias primeiro e, em cada tipo, da que mais vale pontos para a que menos vale. Cada cartão traz classificação, evidência, motivo, pontos que ainda vale e as três respostas. Em requisito com tempo, o motivo é só a conta: "A vaga pede 2 anos e o currículo soma 1 ano e 7 meses."
+4. Próximo passo, conforme as respostas (tabela abaixo).
+5. Requisitos atendidos, com a evidência.
+6. "Não dá para avaliar pelo currículo", à parte e fora da nota.
+7. Removidos, em uma lista recolhida com "Restaurar".
 
-No menu de cada requisito: "Tornar diferencial" ou "Tornar obrigatório" e "Remover da análise". Remover mostra um toast com "Desfazer", e os removidos ficam em uma lista recolhida com "Restaurar". Depois das respostas, um resumo: "Você tem 3 itens que faltam no currículo", com o atalho para editar o currículo.
+**Sem nota.** "Esta vaga não tem requisitos que o currículo permita avaliar." Se a pessoa removeu tudo: "Você removeu todos os requisitos. Restaure pelo menos um para ver a nota."
 
-Item incerto traz o aviso "Não conseguimos confirmar esta classificação" junto do cartão.
+**Respostas.** Depois de respondida, a lacuna mostra só a resposta, o efeito dela e "Trocar resposta", que também permite apagá-la. Em "Está no currículo", o efeito é "A análise pode ter errado. A nota não muda, mas você pode deixar esse trecho mais claro e analisar de novo", com o atalho para editar o currículo.
+
+**Correção.** O menu de cada requisito mostra o trecho da vaga, "Tornar diferencial" ou "Tornar obrigatório", "Remover da análise" e o aviso de que a correção vale para todas as análises da vaga. Cada correção gera um toast com a mudança, como "A nota foi de 63 para 68", e "Desfazer".
+
+**Próximo passo:**
+
+| Situação | O que aparece |
+|---|---|
+| Há itens "Tenho, mas não está no currículo" | "Você tem 3 itens que faltam no currículo", com a lista e "Editar currículo" |
+| Falta responder | Quantos requisitos estão sem resposta |
+| Tudo respondido, sem nada para incluir | "Nada para incluir no currículo", com "Analisar outra vaga" |
+| Nenhuma lacuna | "Seu currículo atende a todos os requisitos avaliados", com "Analisar outra vaga" |
+
+**Incerto.** O cartão traz o texto do motivo, pela tabela das checagens. Se o requisito e a classificação forem incertos, aparecem os dois textos.
 
 ### Vagas (`/vagas` e `/vagas/<id>`) e painel
 
@@ -338,12 +372,13 @@ Item incerto traz o aviso "Não conseguimos confirmar esta classificação" junt
 ## Testes
 
 Backend (LLM simulado ou gravado, sem rede):
-- nota: pesos, arredondamento, removidos, `not_assessable`, sem nota, limites das faixas (49, 50, 74 e 75) e pontos;
+- nota: pesos, meio ponto para cima (74,5 vira 75), somas por tipo, removidos, `not_assessable`, sem nota, limites das faixas (49, 50, 74 e 75) e pontos;
 - períodos: sobreposição, emprego atual, ano sem mês, sem início, limites da metade e do total;
-- checagens: um teste por motivo de reprovação;
+- checagens: um teste por motivo de reprovação e por código de incerteza; trecho não encontrado não é gravado; requisito repetido é descartado;
+- regras 10 e 11: o motivo acompanha a classificação; tempo abaixo da metade mantém as evidências;
 - orquestrador: aprova de primeira, corrige na segunda, devolve como incerto, nunca faz a terceira chamada;
 - fluxo: grava requisitos e itens; nova tentativa não repete o Job Analyst nem duplica itens; não é vaga; sem requisitos;
-- nova análise: herda duas das respostas, não herda a contestação, traz a nota anterior;
+- nova análise: herda duas das respostas, não herda a contestação, traz a nota anterior; a análise antiga aponta a mais recente;
 - rotas: criação com execução ativa e com a fila fora sem sobrar linha; currículo não confirmado; correção da vaga muda a nota; exclusões apagam análises, execuções e chamadas;
 - isolamento: 404 em todas as rotas para outra pessoa;
 - os dados da regra 13 não aparecem no prompt do Matching Agent.

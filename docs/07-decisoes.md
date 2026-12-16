@@ -148,6 +148,10 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-136 | A correção de um requisito pertence à vaga e muda a nota de todas as análises dela, para as notas continuarem comparáveis. A nota é calculada na leitura, não gravada |
 | D-137 | Enviar um currículo novo no meio da "Nova análise" guarda o texto da vaga no navegador e oferece "Continuar a análise" depois da revisão |
 | D-138 | O Quality Validator do MVP 1 só tem checagens em código. A checagem com LLM entra se os 6 pares de avaliação mostrarem erros que o código não pega |
+| D-139 | Item incerto diz o que não foi confirmado: o trecho da vaga, o trecho do currículo ou a coerência entre classificação e evidência. Trecho que o código não encontrou no currículo não aparece como evidência |
+| D-140 | Ao responder "Está no currículo", a pessoa lê que a análise pode ter errado e recebe um atalho para editar o currículo. A nota não muda |
+| D-141 | Uma análise antiga, quando existe outra mais nova do mesmo currículo com a mesma vaga, oferece "Ver a mais recente" no lugar de "Analisar de novo" |
+| D-142 | A nota é arredondada só na API, com meio ponto para cima, e a faixa sai da nota arredondada |
 
 ## Pendentes
 
