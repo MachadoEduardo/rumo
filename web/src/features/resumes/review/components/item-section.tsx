@@ -1,4 +1,5 @@
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { Fragment } from "react";
 
 import { Button } from "@/shared/ui/button";
 
@@ -8,13 +9,25 @@ import { SectionCard } from "./section-card";
 import { WarningNotes } from "./warning-notes";
 
 function ItemDetails({ text }: { text: ItemText }) {
+  // Each part stays on one line, so a phone number is not split between two.
+  const parts = text.subtitle?.split(" · ") ?? [];
   return (
     <>
       {text.title && (
         <h3 className="leading-6 font-semibold [overflow-wrap:anywhere]">{text.title}</h3>
       )}
       {text.subtitle && (
-        <p className="leading-6 [overflow-wrap:anywhere] text-muted-foreground">{text.subtitle}</p>
+        <p className="leading-6 [overflow-wrap:anywhere] text-muted-foreground">
+          {parts.map((part, index) => (
+            <Fragment key={part}>
+              {index > 0 && " "}
+              <span className="inline-block max-w-full">
+                {part}
+                {index < parts.length - 1 && " ·"}
+              </span>
+            </Fragment>
+          ))}
+        </p>
       )}
       {text.period && <p className="text-sm leading-6 text-muted-foreground">{text.period}</p>}
       {text.lines && text.lines.length > 0 && (

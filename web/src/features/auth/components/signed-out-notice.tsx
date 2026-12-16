@@ -3,13 +3,13 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 
-import { takeSignedOutMessage } from "../signed-out-message";
+import { takeSignedOutMessage } from "@/shared/lib/signed-out-message";
 
-export function SignedOutNotice() {
+export function SignedOutNotice({ tone = "success" }: { tone?: "success" | "info" }) {
   useEffect(() => {
     const message = takeSignedOutMessage();
-    if (message) toast.success(message);
-  }, []);
+    if (message) (tone === "success" ? toast.success : toast)(message);
+  }, [tone]);
 
   return null;
 }

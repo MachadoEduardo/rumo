@@ -53,7 +53,11 @@ function ImportNotStarted({ onRetry, isRetrying }: { onRetry: () => void; isRetr
       <p className="mt-1 leading-6 text-muted-foreground">
         O arquivo está guardado. Tente de novo para o Rumo ler seus dados.
       </p>
-      <Button onClick={onRetry} disabled={isRetrying} className="mt-4 w-full sm:w-auto">
+      <Button
+        onClick={isRetrying ? undefined : onRetry}
+        aria-disabled={isRetrying}
+        className="mt-4 w-full sm:w-auto"
+      >
         <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
         Tentar de novo
       </Button>

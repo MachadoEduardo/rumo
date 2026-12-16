@@ -132,7 +132,7 @@ function FlightRoute({ execution, copy }: { execution: Execution; copy: Executio
                 step.status === "failed" ? "text-danger" : "text-muted-foreground",
               )}
             >
-              {stepStatusText(step)}
+              {stepStatusText(step, execution.status)}
             </p>
           </div>
           <div className="w-14 shrink-0 self-center sm:w-16">
@@ -273,8 +273,8 @@ export function ExecutionProgress({
       {execution.status === "failed" && onRetry && !failureAction && (
         <Button
           ref={finalActionRef}
-          onClick={onRetry}
-          disabled={isRetrying}
+          onClick={isRetrying ? undefined : onRetry}
+          aria-disabled={isRetrying}
           className="mt-4 w-full scroll-mb-6 sm:w-auto"
         >
           <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />

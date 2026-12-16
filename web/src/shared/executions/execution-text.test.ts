@@ -55,6 +55,7 @@ describe("stepStatusText", () => {
     expect(stepStatusText({ ...base, status: "pending" })).toBe("Aguardando");
     expect(stepStatusText({ ...base, status: "running" })).toBe("Em andamento");
     expect(stepStatusText({ ...base, status: "failed" })).toBe("Falhou");
+    expect(stepStatusText({ ...base, status: "pending" }, "failed")).toBe("Não começou");
   });
 });
 

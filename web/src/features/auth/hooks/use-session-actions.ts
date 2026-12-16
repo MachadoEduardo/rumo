@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { safeNextPath } from "@/shared/lib/safe-next-path";
 
 import { currentUserQueryKey, signIn, signOut, signOutEverywhere, signUp, type User } from "../api";
-import { leaveSignedOutMessage } from "../signed-out-message";
+import { leaveSignedOutMessage } from "@/shared/lib/signed-out-message";
 
 function nextPathFromUrl(): string {
   return safeNextPath(new URLSearchParams(window.location.search).get("next"));

@@ -309,7 +309,7 @@ Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no 
 ### Lista (`/curriculos`) e painel
 
 - Cada currículo: título, data de envio, tipo do arquivo e o estado em texto e ícone.
-- Estados: "Lendo o arquivo", "A leitura não terminou", "Falta conferir os dados" e "Dados confirmados". A lista se atualiza a cada 3 segundos enquanto houver leitura em andamento.
+- Estados: "Leitura em andamento", "A leitura não terminou", "Falta conferir os dados" e "Dados confirmados". A lista se atualiza a cada 3 segundos enquanto houver leitura em andamento.
 - Ação principal "Enviar currículo". Excluir fica no menu do item, em vermelho, com confirmação. Durante a leitura, o menu diz para esperar.
 - Painel: com currículos, mostra os três mais recentes, sem o menu de excluir, e "Ver todos".
 - Menu do topo: Painel e Currículos. Vagas (D-115) entra no módulo 6.

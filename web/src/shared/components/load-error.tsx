@@ -18,7 +18,11 @@ export function LoadError({ title, onRetry, isRetrying }: LoadErrorProps) {
           A conexão com o servidor falhou. Seus dados continuam salvos.
         </p>
       </div>
-      <Button onClick={onRetry} disabled={isRetrying} className="w-full sm:w-auto">
+      <Button
+        onClick={isRetrying ? undefined : onRetry}
+        aria-disabled={isRetrying}
+        className="w-full sm:w-auto"
+      >
         <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
         Tentar de novo
       </Button>

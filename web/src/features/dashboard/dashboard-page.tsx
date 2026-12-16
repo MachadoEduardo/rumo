@@ -36,7 +36,7 @@ function RecentResumes({ resumes }: { resumes: ResumeSummary[] }) {
         <h2 id="resumes-title" className="text-xl leading-7 font-bold">
           Currículos
         </h2>
-        <Button asChild variant="ghost">
+        <Button asChild variant="ghost" className="-mr-3 px-3">
           <Link href="/curriculos">
             Ver todos
             <ArrowRight aria-hidden="true" />

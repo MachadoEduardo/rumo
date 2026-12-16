@@ -153,8 +153,8 @@ export function UploadPage({ upload, backHref }: UploadPageProps) {
           <Button
             ref={submitRef}
             size="lg"
-            onClick={() => sending.mutate(file)}
-            disabled={isSending}
+            onClick={isSending ? undefined : () => sending.mutate(file)}
+            aria-disabled={isSending}
             className="w-full max-w-md"
           >
             {isSending ? (

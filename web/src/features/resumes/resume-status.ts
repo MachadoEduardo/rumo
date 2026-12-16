@@ -1,7 +1,7 @@
 import type { ResumeStatus, ResumeSummary } from "./api";
 
 export const resumeStatusLabels: Record<ResumeStatus, string> = {
-  importing: "Lendo o arquivo",
+  importing: "Leitura em andamento",
   import_failed: "A leitura não terminou",
   ready_for_review: "Falta conferir os dados",
   confirmed: "Dados confirmados",

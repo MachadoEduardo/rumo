@@ -274,8 +274,8 @@ export function ReviewPage({
         </p>
         <Button
           size="lg"
-          onClick={confirm}
-          disabled={!canSave || saving.isPending}
+          onClick={canSave && !saving.isPending ? confirm : undefined}
+          aria-disabled={!canSave || saving.isPending}
           className="w-full sm:w-auto"
         >
           {saving.isPending && (

@@ -1,4 +1,4 @@
-import type { ExecutionStep, StepStatus } from "./api";
+import type { ExecutionStatus, ExecutionStep, StepStatus } from "./api";
 import type { ExecutionCopy } from "./execution-copy";
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -42,7 +42,7 @@ export function stepDuration(step: ExecutionStep): number | null {
   return Date.parse(step.finished_at) - Date.parse(step.started_at);
 }
 
-export function stepStatusText(step: ExecutionStep): string {
+export function stepStatusText(step: ExecutionStep, executionStatus?: ExecutionStatus): string {
   const texts: Record<StepStatus, string> = {
     pending: "Aguardando",
     running: "Em andamento",
@@ -53,5 +53,6 @@ export function stepStatusText(step: ExecutionStep): string {
   if (step.status === "succeeded" && duration !== null) {
     return `Concluída em ${formatDuration(duration)}`;
   }
+  if (step.status === "pending" && executionStatus === "failed") return "Não começou";
   return texts[step.status];
 }
