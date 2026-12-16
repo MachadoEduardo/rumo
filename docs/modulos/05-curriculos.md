@@ -35,6 +35,9 @@ Fora do escopo: onboarding (fase de carreira, D-100), envio do arquivo direto ao
 6. Demais rotas: lista, detalhe, revisão, nova importação e exclusão (feito).
 7. Telas: envio, acompanhamento, revisão, lista, painel e menu, ligadas à API (feito).
 8. Fechamento: navegador, auditorias, documentação e remoção da página de demonstração. Os fluxos `demo.*` passam para os testes.
+   - Remover tudo que não faz parte do fluxo principal: rotas e pastas de protótipo, páginas de demonstração, telas sem lugar no fluxo (`upload-page.tsx` e o que restar do módulo 3 só para demonstração). Dados de exemplo usados só em testes vão para arquivos de teste (`resume-page.test.ts` importa `prototype/review-samples.ts`). Ao fim, varrer importações que só existiam por causa dos protótipos.
+   - Leitura real no Gemini de dois PDFs fictícios de duas colunas: o enviado pelo desenvolvedor e outro exportado pelo Word. Conferir se o Parser separa nome e cargo, que o `pypdf` junta.
+   - Ajustes de Design: foco que cai no `body` quando o botão é desabilitado (envio, nova tentativa, confirmação); "Não começou" no lugar de "Aguardando" em etapas que não vão rodar após falha; skeleton do currículo com o título da revisão e sem o link "Meus currículos"; "Leitura em andamento" na lista para quem está na fila; telefone sem quebra em 375 px; aviso "Sua sessão terminou. Entre de novo para continuar." no login quando a sessão vence; "Ver todos" alinhado aos cartões do painel.
 
 ## Conceitos novos
 
