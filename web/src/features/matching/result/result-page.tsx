@@ -1,0 +1,261 @@
+"use client";
+
+import { RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+
+import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
+import { Button } from "@/shared/ui/button";
+
+import { BackLink } from "../components/back-link";
+import type { GapAnswer, MatchItem, MatchResult, RequirementCorrection } from "../match-result";
+import { GapCard } from "./components/gap-card";
+import { NextStep } from "./components/next-step";
+import { RemovedRequirements } from "./components/removed-requirements";
+import { requirementMenuId } from "./components/requirement-menu";
+import { RequirementRows } from "./components/requirement-rows";
+import { ScoreBar } from "./components/score-bar";
+import { ScoreCard } from "./components/score-card";
+import { formatDay, groupItems, scoreChangeText } from "./result-text";
+
+const HIGHLIGHT_MS = 1600;
+
+type ResultPageProps = {
+  result: MatchResult;
+  /** Both resolve with the result as it was saved, with the new score. */
+  onAnswer: (item: MatchItem, answer: GapAnswer | null) => Promise<MatchResult>;
+  onCorrect: (item: MatchItem, correction: RequirementCorrection) => Promise<MatchResult>;
+  onAnalyzeAgain: () => void;
+  hrefs: { jobs: string; resume: string; newMatch: string };
+};
+
+function correctionText(item: MatchItem, correction: RequirementCorrection): string {
+  if ("type" in correction) {
+    const type = correction.type === "required" ? "obrigatório" : "diferencial";
+    return `“${item.text}” agora é ${type}.`;
+  }
+  return correction.is_removed
+    ? `“${item.text}” saiu da análise.`
+    : `“${item.text}” voltou para a análise.`;
+}
+
+export function ResultPage({
+  result,
+  onAnswer,
+  onCorrect,
+  onAnalyzeAgain,
+  hrefs,
+}: ResultPageProps) {
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [movedItem, setMovedItem] = useState<{ id: string } | null>(null);
+  const scoreCardRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const toastIds = useRef<(string | number)[]>([]);
+
+  const { job, items } = result;
+  const { gaps, met, notAssessable, removed } = groupItems(items);
+  const hasAssessable = gaps.length + met.length > 0;
+
+  // "Desfazer" only works while this page is open.
+  useEffect(() => {
+    const ids = toastIds.current;
+    return () => ids.forEach((id) => toast.dismiss(id));
+  }, []);
+
+  // The card changes place, so the page follows it.
+  useEffect(() => {
+    if (!movedItem) return;
+    const menu = document.getElementById(requirementMenuId(movedItem.id));
+    menu?.focus({ preventScroll: true });
+    menu?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const timer = setTimeout(() => setMovedItem(null), HIGHLIGHT_MS);
+    return () => clearTimeout(timer);
+  }, [movedItem]);
+
+  async function answer(item: MatchItem, value: GapAnswer | null) {
+    try {
+      await onAnswer(item, value);
+      return true;
+    } catch (error) {
+      toast.error((error as Error).message);
+      return false;
+    }
+  }
+
+  async function correct(item: MatchItem, correction: RequirementCorrection, isUndo = false) {
+    if (savingId) return;
+    setSavingId(item.id);
+    try {
+      const updated = await onCorrect(item, correction);
+      const isRemoval = "is_removed" in correction && correction.is_removed;
+      if (isRemoval) contentRef.current?.focus({ preventScroll: true });
+      else setMovedItem({ id: item.id });
+
+      const undo: RequirementCorrection =
+        "type" in correction ? { type: item.type } : { is_removed: !correction.is_removed };
+      toastIds.current.push(
+        toast(correctionText(item, correction), {
+          description: scoreChangeText(result, updated),
+          duration: 8000,
+          action: isUndo
+            ? undefined
+            : { label: "Desfazer", onClick: () => undoRef.current(item, undo) },
+        }),
+      );
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  // The toast outlives the render that created it and needs the current score.
+  const undoRef = useRef((item: MatchItem, undo: RequirementCorrection) => {
+    void correct(item, undo, true);
+  });
+  useEffect(() => {
+    undoRef.current = (item, undo) => void correct(item, undo, true);
+  });
+
+  const rowProps = {
+    savingId,
+    highlightedId: movedItem?.id ?? null,
+    onCorrect: (item: MatchItem, correction: RequirementCorrection) =>
+      void correct(item, correction),
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <ScoreBar result={result} cardRef={scoreCardRef} />
+
+      <BackLink href={hrefs.jobs} label="Vagas" />
+
+      <h1 className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
+        {job.title ?? "Vaga sem cargo informado"}
+      </h1>
+      {job.company && <p className="mt-1 text-lg leading-7">{job.company}</p>}
+      <p className="mt-1 text-sm leading-5 [overflow-wrap:anywhere] text-muted-foreground">
+        Currículo {result.resume_title}, analisado em {formatDay(result.created_at)}
+      </p>
+
+      {result.has_resume_changed && (
+        <section
+          aria-labelledby="changed-title"
+          className="mt-6 flex flex-col gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+        >
+          <div>
+            <h2 id="changed-title" className="text-lg leading-6 font-bold">
+              O currículo mudou depois desta análise
+            </h2>
+            <p className="mt-1 leading-6 text-pretty">
+              A nota ainda é da versão anterior. Suas correções na vaga e suas respostas continuam
+              na nova análise.
+            </p>
+          </div>
+          <Button onClick={onAnalyzeAgain} className="w-full sm:w-auto">
+            <RefreshCw aria-hidden="true" />
+            Analisar de novo
+          </Button>
+        </section>
+      )}
+
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="lg:sticky lg:top-24">
+          <ScoreCard result={result} ref={scoreCardRef} />
+        </div>
+
+        <div
+          ref={contentRef}
+          tabIndex={-1}
+          role="group"
+          aria-label="Requisitos da vaga"
+          className="min-w-0 space-y-10 outline-none"
+        >
+          {gaps.length > 0 && (
+            <>
+              <section aria-labelledby="gaps-title">
+                <h2 id="gaps-title" className="text-2xl leading-8 font-bold">
+                  O que falta no currículo
+                </h2>
+                <p className="mt-1 leading-6 text-pretty text-muted-foreground">
+                  Diga qual é o seu caso em cada um. A resposta não muda a nota. Se a vaga não pede
+                  isso, corrija pelo menu do cartão.
+                </p>
+                <ul className="mt-4 grid gap-4">
+                  {gaps.map((item) => (
+                    <GapCard
+                      key={item.id}
+                      item={item}
+                      isSaving={item.id === savingId}
+                      isHighlighted={item.id === movedItem?.id}
+                      onAnswer={(value) => answer(item, value)}
+                      onCorrect={(correction) => void correct(item, correction)}
+                    />
+                  ))}
+                </ul>
+              </section>
+              <NextStep
+                gaps={gaps}
+                hasResumeChanged={result.has_resume_changed}
+                resumeHref={hrefs.resume}
+                newMatchHref={hrefs.newMatch}
+              />
+            </>
+          )}
+
+          {gaps.length === 0 && hasAssessable && (
+            <section
+              aria-labelledby="all-met-title"
+              className="flex flex-col gap-4 rounded-2xl bg-brand-50 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-6"
+            >
+              <AnimatedDumo state="success" className="w-28 shrink-0" />
+              <div>
+                <h2 id="all-met-title" className="text-xl leading-7 font-bold">
+                  Seu currículo atende a todos os requisitos avaliados
+                </h2>
+                <p className="mt-1 leading-6 text-pretty">
+                  {notAssessable.length > 0
+                    ? "Antes de se candidatar, confira os itens que o currículo não permite avaliar."
+                    : "Não há nada para incluir no currículo para esta vaga."}
+                </p>
+                <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
+                  <Link href={hrefs.newMatch}>Analisar outra vaga</Link>
+                </Button>
+              </div>
+            </section>
+          )}
+
+          {met.length > 0 && (
+            <section aria-labelledby="met-title">
+              <h2 id="met-title" className="mb-4 text-2xl leading-8 font-bold">
+                O que o currículo atende
+              </h2>
+              <RequirementRows items={met} {...rowProps} />
+            </section>
+          )}
+
+          {notAssessable.length > 0 && (
+            <section aria-labelledby="not-assessable-title">
+              <h2 id="not-assessable-title" className="text-2xl leading-8 font-bold">
+                Não dá para avaliar pelo currículo
+              </h2>
+              <p className="mt-1 mb-4 leading-6 text-pretty text-muted-foreground">
+                Estes itens ficam fora da nota. Confira se eles servem para você.
+              </p>
+              <RequirementRows items={notAssessable} {...rowProps} />
+            </section>
+          )}
+
+          {removed.length > 0 && (
+            <RemovedRequirements
+              items={removed}
+              savingId={savingId}
+              onRestore={(item) => void correct(item, { is_removed: false })}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
