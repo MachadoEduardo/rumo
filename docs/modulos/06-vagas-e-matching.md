@@ -26,7 +26,8 @@ Fora do escopo: link de vaga, comparação lado a lado (D-114), perfil profissio
 | Currículo novo no meio da análise (D-137) | O texto da vaga fica guardado no navegador |
 | Lacunas (D-099, D-111, D-140) | Três respostas, sem efeito na nota |
 | Histórico (D-112, D-113, D-141) | A análise é um retrato do currículo. "Analisar de novo" reaproveita requisitos e respostas. Uma análise antiga leva à mais recente |
-| Acompanhamento (D-122) | Cargo, empresa e número de requisitos ao fim da primeira etapa |
+| Acompanhamento (D-122, D-143, D-144) | Cargo, empresa e número de requisitos ao fim da primeira etapa. "Corrigir o texto" apaga a vaga e guarda o texto antes. Execução ativa leva a "Acompanhar" |
+| Sem currículo confirmado (D-145) | Quatro situações, em ordem de prioridade |
 
 ## Ordem de implementação
 
@@ -162,7 +163,7 @@ A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou 
 | Texto com menos de 200 caracteres | 422 | `job_text_too_short` | O texto está curto demais. Cole a descrição completa da vaga. |
 | Texto com mais de 15.000 caracteres | 422 | `job_text_too_long` | O texto passa de 15 mil caracteres. Cole só a descrição da vaga. |
 | Currículo não confirmado | 409 | `resume_not_confirmed` | Confirme os dados deste currículo antes de analisar uma vaga. |
-| Execução ativa | 409 | `execution_in_progress` | (texto atual do módulo 3) |
+| Execução ativa | 409 | `execution_in_progress` | (texto do módulo 3). A tela mostra o link "Acompanhar", que leva à leitura ou análise em andamento a partir de `active_execution` (D-144) |
 | Tentar de novo uma análise que não falhou | 409 | `match_not_failed` | Esta análise não falhou. |
 | Excluir durante a análise | 409 | `execution_in_progress` | Há uma análise em andamento. Espere terminar para excluir. |
 | Vaga inexistente ou de outra pessoa | 404 | `job_not_found` | Não encontramos essa vaga. |
@@ -249,7 +250,7 @@ O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`
 |---|---|---|
 | `POST /matches` | `resume_id` e `job_description`, ou `resume_id` e `job_id` | 201 com a análise |
 | `GET /matches` | `job_id` e `limit`, opcionais | Lista, da mais nova à mais antiga: vaga, currículo, estado e nota |
-| `GET /matches/{id}` | | Vaga, currículo, execução, nota, faixa, `score_parts`, itens, nota anterior, aviso de currículo alterado e `newer_match_id` |
+| `GET /matches/{id}` | | Vaga (com o texto colado), currículo, execução, nota, faixa, `score_parts`, itens, nota anterior, aviso de currículo alterado e `newer_match_id` |
 | `POST /matches/{id}/retries` | | 201; só quando a última execução falhou. A nova substitui a que falhou |
 | `PUT /matches/{id}/items/{item_id}/answer` | `answer`, que pode ser nulo | 200 com a análise; 422 se o item não é lacuna |
 | `GET /jobs` | | Lista com a última nota e o número de análises |
@@ -321,15 +322,42 @@ Siga `05-ux-ui.md`, a skill `laws-uiux` e a identidade de `01-fundacao.md`.
 
 ### Nova análise (`/analises/nova`)
 
-- Seleção do currículo, só com os confirmados. Com um único, ele já vem escolhido.
-- Campo grande para o texto da vaga, com contador a partir de 14 mil caracteres, e o botão "Analisar vaga".
+Protótipo aprovado em 2026-12-16.
+
+- **Currículo.** Só os confirmados, do mais recente ao mais antigo, cada um com o título e "Confirmado em <data>". Três ficam à vista; os outros aparecem em "Mostrar mais N". O mais recente já vem escolhido. Com currículos ainda sem conferência, o aviso "Falta conferir os dados de N currículos." traz o link "Ver currículos".
+- **Texto da vaga.** Campo grande e o botão "Analisar vaga". O contador aparece a partir de 14 mil caracteres e ignora espaços nas pontas, como a regra 2. Texto longo demais mostra o aviso na hora, ao lado do contador. Texto curto demais só avisa ao clicar em "Analisar vaga", nunca enquanto a pessoa digita, e o foco vai para o campo.
 - Vindo da página de uma vaga, o texto já está salvo e só o currículo é pedido.
-- Sem currículo confirmado: estado guiado com "Enviar currículo" ou "Revisar dados", conforme o caso.
-- "Enviar outro currículo" guarda o texto colado. Depois de confirmar os dados, a pessoa volta com "Continuar a análise", com o texto e o currículo novo preenchidos.
+- **Sem currículo confirmado:** estado guiado, conforme o caso ([situações](#sem-currículo-confirmado)).
+- **Enviar outro currículo** guarda o texto colado (D-137). Depois de confirmar os dados, a pessoa volta com o texto e o currículo novo preenchidos, e a tela diz "O currículo novo já está escolhido e o texto da vaga continua aqui."
+
+#### Depois de confirmar o currículo
+
+Na revisão do currículo (módulo 5), a barra do rodapé passa a mostrar "Dados confirmados." e o botão "Analisar uma vaga", que abre a Nova análise com esse currículo escolhido. Se há texto de vaga guardado (D-137), o botão diz "Continuar a análise". O módulo 5 aponta para esta seção quando for enxugado.
+
+#### Sem currículo confirmado
+
+Quatro situações, na ordem de prioridade, com a ação que leva ao próximo passo (D-145):
+
+| Situação | Título | Texto | Ação |
+|---|---|---|---|
+| Há currículo lido esperando conferência | Falta conferir seu currículo | Confirme os dados que o Rumo leu. Depois disso, dá para analisar vagas com eles. | Revisar dados |
+| Há leitura em andamento | Seu currículo ainda está sendo lido | Quando a leitura terminar, confira os dados para analisar uma vaga. | Acompanhar a leitura |
+| Só há leituras que falharam | A leitura do seu currículo não terminou | Tente ler o arquivo de novo ou envie outro currículo. | Ver currículos |
+| Nenhum currículo enviado | Envie um currículo primeiro | A análise compara a vaga com um currículo que você já conferiu. | Enviar currículo |
 
 ### Acompanhamento (`/analises/<id>`)
 
-Usa o `ExecutionProgress`. Quando a primeira etapa termina, mostra, por exemplo, "Analista de Dados na Empresa Exemplo, 9 requisitos". Ao fim, o botão "Ver resultado". Em `not_a_job_posting` e `job_without_requirements`, a ação é "Corrigir o texto": apaga a vaga e volta ao formulário com o texto preenchido.
+Usa o `ExecutionProgress`. Protótipo aprovado em 2026-12-16.
+
+- **Título.** Antes da primeira etapa terminar, "Análise da vaga", com o aviso "O cargo e a empresa aparecem aqui na primeira etapa." Depois, o cargo vira o título (ou "Vaga sem cargo informado", se a vaga não traz um), com a empresa logo abaixo e, em texto menor, "Currículo <título>".
+- **Primeira etapa.** Ao terminar, a descrição dela diz "9 requisitos encontrados." (ou "1 requisito encontrado."). A tela busca `GET /matches/{id}` nesse momento.
+- Ao fim, o botão "Ver resultado".
+- **Corrigir o texto.** Em `not_a_job_posting` e `job_without_requirements` a nova tentativa falharia do mesmo jeito, então a ação é "Corrigir o texto", que apaga a vaga e volta ao formulário com o texto preenchido:
+  1. O texto da vaga (que `GET /matches/{id}` já traz) e o currículo da análise são guardados no navegador, no mesmo rascunho da D-137, antes de qualquer chamada.
+  2. `DELETE /jobs/{id}` apaga a vaga, a análise e a execução. Enquanto espera, o botão mostra que está trabalhando e não aceita outro clique.
+  3. Com 204, a tela abre `/analises/nova` com o rascunho aplicado e o rascunho é apagado do navegador.
+  4. Se a exclusão falhar (D-143), a pessoa continua na tela de acompanhamento e abaixo do botão aparece "Não deu para apagar a vaga. Tente de novo.", com o botão funcionando. O rascunho é apagado, porque a vaga continua existindo com o texto: nenhum dos dois caminhos perde o que foi colado.
+- Para isso o `ExecutionProgress` precisa aceitar, em `failureAction`, uma ação além de um link ([módulo 3](03-execucoes-e-fila.md#progresso-da-execução)).
 
 ### Resultado (`/analises/<id>`)
 

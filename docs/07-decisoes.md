@@ -152,6 +152,10 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-140 | Ao responder "Está no currículo", a pessoa lê que a análise pode ter errado e recebe um atalho para editar o currículo. A nota não muda |
 | D-141 | Uma análise antiga, quando existe outra mais nova do mesmo currículo com a mesma vaga, oferece "Ver a mais recente" no lugar de "Analisar de novo" |
 | D-142 | A nota é arredondada só na API, com meio ponto para cima, e a faixa sai da nota arredondada |
+| D-143 | "Corrigir o texto" guarda o texto no navegador, apaga a vaga e abre o formulário preenchido. Se a exclusão falhar, a tela mostra "Não deu para apagar a vaga. Tente de novo." e o botão volta a funcionar |
+| D-144 | O 409 `execution_in_progress` traz a execução ativa, e a mensagem ganha o link "Acompanhar", que leva à leitura ou análise em andamento |
+| D-145 | Sem currículo confirmado, a Nova análise segue a ordem: esperando conferência, leitura em andamento, só leituras que falharam ("Ver currículos"), nenhum enviado |
+| D-146 | Formatar o currículo em ATS e analisar a aderência a uma vaga são duas funcionalidades separadas. A versão ATS parte de um currículo confirmado e não exige vaga. No fim dela pode haver um botão que leva à Nova análise com aquele currículo escolhido |
 
 ## Pendentes
 
