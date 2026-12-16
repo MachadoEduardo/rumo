@@ -53,19 +53,19 @@ const resumeCases: ResumeCase[] = [
     label: "Nenhum enviado",
     resumes: [],
     obstacle: "none-sent",
-    obstacleHref: "/prototipos/curriculos/novo",
+    obstacleHref: "/curriculos/novo",
   },
   {
     label: "Falta conferir",
     resumes: [],
     obstacle: "to-review",
-    obstacleHref: "/prototipos/curriculos/revisao",
+    obstacleHref: "/curriculos",
   },
   {
     label: "Leitura em andamento",
     resumes: [],
     obstacle: "importing",
-    obstacleHref: "/prototipos/curriculos/novo",
+    obstacleHref: "/curriculos/novo",
   },
 ];
 

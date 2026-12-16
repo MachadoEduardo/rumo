@@ -4,7 +4,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { type ResumeDetail, resumeQueryKey } from "./api";
-import { resumeWithoutWarnings } from "./prototype/review-samples";
+import { resumeWithoutWarnings } from "./resume-samples.test-data";
 import { ResumePage } from "./resume-page";
 import { forgetReview, keepReview } from "./review/kept-reviews";
 import { createDraft, removeItem } from "./review/review-draft";

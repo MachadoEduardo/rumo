@@ -263,7 +263,7 @@ Siga `05-ux-ui.md`, a skill `laws-uiux` e a identidade de `01-fundacao.md`.
 
 ### Envio (`/curriculos/novo`)
 
-Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo está em `/prototipos/curriculos/novo` (só em desenvolvimento, com respostas simuladas).
+Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no fechamento do módulo.
 
 - Link "Meus currículos", título "Envie seu currículo" e uma frase sobre o que acontece com o arquivo.
 - Área de soltar o arquivo, com o Dumo e o botão "Escolher arquivo". Em telas de toque, o texto sobre arrastar dá lugar a "Escolha o arquivo do currículo". Abaixo: "PDF ou DOCX, até 5 MB. No PDF, até 5 páginas."
@@ -295,7 +295,7 @@ Sem porcentagem, sem estimativa de tempo (não há medição) e sem cancelar. T�
 
 ### Revisão (`/curriculos/<id>`)
 
-Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo está em `/prototipos/curriculos/revisao` (só em desenvolvimento, com dados fictícios). A tela é a `ReviewPage`, em `web/src/features/resumes/review/`, que recebe o conteúdo e a função de salvar.
+Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no fechamento do módulo. A tela é a `ReviewPage`, em `web/src/features/resumes/review/`, que recebe o conteúdo e a função de salvar.
 
 - **Topo:** link "Meus currículos", título "Confira seus dados", o nome do currículo e a frase "Encontramos 3 experiências, 1 projeto, 1 formação e 10 competências." (D-123). Com quase nada extraído: "Encontramos poucos dados neste arquivo. Adicione abaixo o que faltar."
 - **Avisos:** um quadro "3 pontos para conferir" lista os avisos, cada um com link para o item. A mensagem aparece também junto do item, com `TriangleAlert`, em `text-warning`. O aviso some ao editar ou remover o item, ou em "Manter assim". Dá para confirmar com avisos pendentes (D-134).
@@ -315,7 +315,7 @@ Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo está em `/proto
 - Menu do topo: Painel e Currículos. Vagas (D-115) entra no módulo 6.
 - Vazio: estado guiado com o Dumo e "Enviar currículo", que já existe no painel e passa a funcionar.
 
-O acompanhamento de execução (`ExecutionProgress` e o hook do SSE) fica em `web/src/shared/executions/` (D-045). Já existem os textos da importação e o `ResumeImportProgress` (acompanhamento com a prévia da revisão), em `web/src/features/resumes/`, com os sete estados simulados em `/painel/demonstracao/curriculo`, só em desenvolvimento. A `ResumePage` escolhe entre acompanhamento e revisão em `/curriculos/<id>`.
+O acompanhamento de execução (`ExecutionProgress` e o hook do SSE) fica em `web/src/shared/executions/` (D-045). Já existem os textos da importação e o `ResumeImportProgress` (acompanhamento com a prévia da revisão), em `web/src/features/resumes/`. A `ResumePage` escolhe entre acompanhamento e revisão em `/curriculos/<id>`.
 
 **Páginas visitadas ficam guardadas.** Com `cacheComponents`, o Next esconde a página em vez de desmontá-la, e ela volta como estava: o envio preso em "Enviando..." e `id` repetidos entre dois currículos. O `FreshVisit`, em volta das páginas de currículos, remove o conteúdo enquanto a página está escondida.
 

@@ -159,7 +159,7 @@ Organização no backend:
 
 ## Interface
 
-Organização (o acompanhamento subiu para `shared/` com o segundo uso, D-045): `web/src/shared/executions/` com `api.ts`, `execution-copy.ts` (os textos que cada fluxo informa: título, etapas, erros próprios e aviso de saída), `execution-text.ts` (rótulos, mensagens de erro, durações), `execution-view.ts` (estado do Dumo, etapa atual, contagem, anúncio para leitor de tela), `hooks/use-execution-stream.ts` (abre o `EventSource`, grava cada snapshot no cache do TanStack Query, fecha no estado final e reabre sozinho até 5 vezes quando o navegador desiste), `components/execution-progress.tsx` e `components/execution-tracker.tsx` (hook + estados de carregando e erro; é o que os próximos módulos reaproveitam, com `key={executionId}`). A página de demonstração continua em `web/src/features/executions/`.
+Organização (o acompanhamento subiu para `shared/` com o segundo uso, D-045): `web/src/shared/executions/` com `api.ts`, `execution-copy.ts` (os textos que cada fluxo informa: título, etapas, erros próprios e aviso de saída), `execution-text.ts` (rótulos, mensagens de erro, durações), `execution-view.ts` (estado do Dumo, etapa atual, contagem, anúncio para leitor de tela), `hooks/use-execution-stream.ts` (abre o `EventSource`, grava cada snapshot no cache do TanStack Query, fecha no estado final e reabre sozinho até 5 vezes quando o navegador desiste), `components/execution-progress.tsx` e `components/execution-tracker.tsx` (hook + estados de carregando e erro; é o que os próximos módulos reaproveitam, com `key={executionId}`).
 
 ### Progresso da execução
 

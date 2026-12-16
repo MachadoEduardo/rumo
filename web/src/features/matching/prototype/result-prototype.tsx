@@ -184,7 +184,7 @@ export function ResultPrototype() {
           }}
           hrefs={{
             jobs: JOBS,
-            resume: "/prototipos/curriculos/revisao",
+            resume: "/curriculos",
             newMatch: "/prototipos/analises/nova",
             latest: LATEST,
           }}

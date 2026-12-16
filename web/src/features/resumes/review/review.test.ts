@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { almostEmptyResume, resumeWithWarnings } from "../prototype/review-samples";
+import { almostEmptyResume, resumeWithWarnings } from "../resume-samples.test-data";
 import { formatDate, formatPeriod, isBefore, parseTypedDate } from "./resume-dates";
 import {
   createDraft,

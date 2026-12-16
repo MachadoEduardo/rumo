@@ -1,4 +1,4 @@
-import type { ResumeContent } from "../resume-content";
+import type { ResumeContent } from "./resume-content";
 
 export const resumeWithWarnings: ResumeContent = {
   personal_information: {

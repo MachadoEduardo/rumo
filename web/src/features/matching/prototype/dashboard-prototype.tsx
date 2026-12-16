@@ -9,7 +9,7 @@ import { Choices } from "./choices";
 import { jobBeingAnalyzed, jobBeingRead, latestMatches, manyJobs } from "./job-samples";
 import { PrototypeControls } from "./prototype-controls";
 
-const REVIEW = "/prototipos/curriculos/revisao";
+const REVIEW = "/curriculos";
 const NEW_MATCH = "/prototipos/analises/nova";
 
 type Sample = Pick<
@@ -77,7 +77,7 @@ export function DashboardPrototype() {
           jobs: "/prototipos/vagas",
           match: (id) => (isDone(id) ? "/prototipos/analises/resultado" : NEW_MATCH),
           resume: () => REVIEW,
-          obstacle: view.obstacle === "to-review" ? REVIEW : "/prototipos/curriculos/novo",
+          obstacle: view.obstacle === "to-review" ? REVIEW : "/curriculos/novo",
         }}
       />
     );
