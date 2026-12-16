@@ -18,7 +18,7 @@ const values = { meets: 1, partial: 0.5, missing: 0 };
 type Scored = { type: RequirementType; classification: Classification };
 
 function partOf(items: Scored[], type: RequirementType): ScorePart {
-  const part = { earned: 0, total: 0 };
+  const part = { weight: weights[type], earned: 0, total: 0 };
   for (const item of items) {
     if (item.type !== type || item.classification === "not_assessable") continue;
     part.earned += weights[type] * values[item.classification];

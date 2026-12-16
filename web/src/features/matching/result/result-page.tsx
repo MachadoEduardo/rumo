@@ -14,6 +14,7 @@ import { GapCard } from "./components/gap-card";
 import { NextStep } from "./components/next-step";
 import { RemovedRequirements } from "./components/removed-requirements";
 import { requirementMenuId } from "./components/requirement-menu";
+import { ResultNotice } from "./components/result-notice";
 import { RequirementRows } from "./components/requirement-rows";
 import { ScoreBar } from "./components/score-bar";
 import { ScoreCard } from "./components/score-card";
@@ -27,7 +28,7 @@ type ResultPageProps = {
   onAnswer: (item: MatchItem, answer: GapAnswer | null) => Promise<MatchResult>;
   onCorrect: (item: MatchItem, correction: RequirementCorrection) => Promise<MatchResult>;
   onAnalyzeAgain: () => void;
-  hrefs: { jobs: string; resume: string; newMatch: string };
+  hrefs: { jobs: string; resume: string; newMatch: string; latest: string };
 };
 
 function correctionText(item: MatchItem, correction: RequirementCorrection): string {
@@ -139,25 +140,27 @@ export function ResultPage({
         Currículo {result.resume_title}, analisado em {formatDay(result.created_at)}
       </p>
 
-      {result.has_resume_changed && (
-        <section
-          aria-labelledby="changed-title"
-          className="mt-6 flex flex-col gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+      {result.newer_match_id ? (
+        <ResultNotice
+          title="Há uma análise mais nova"
+          description="Esta é uma análise anterior do mesmo currículo com a mesma vaga."
         >
-          <div>
-            <h2 id="changed-title" className="text-lg leading-6 font-bold">
-              O currículo mudou depois desta análise
-            </h2>
-            <p className="mt-1 leading-6 text-pretty">
-              A nota ainda é da versão anterior. Suas correções na vaga e suas respostas continuam
-              na nova análise.
-            </p>
-          </div>
-          <Button onClick={onAnalyzeAgain} className="w-full sm:w-auto">
-            <RefreshCw aria-hidden="true" />
-            Analisar de novo
+          <Button asChild className="w-full sm:w-auto">
+            <Link href={hrefs.latest}>Ver a mais recente</Link>
           </Button>
-        </section>
+        </ResultNotice>
+      ) : (
+        result.has_resume_changed && (
+          <ResultNotice
+            title="O currículo mudou depois desta análise"
+            description="A nota ainda é da versão anterior. Suas correções na vaga continuam na nova análise, e as respostas também, menos “Está no currículo”."
+          >
+            <Button onClick={onAnalyzeAgain} className="w-full sm:w-auto">
+              <RefreshCw aria-hidden="true" />
+              Analisar de novo
+            </Button>
+          </ResultNotice>
+        )
       )}
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -187,6 +190,7 @@ export function ResultPage({
                     <GapCard
                       key={item.id}
                       item={item}
+                      resumeHref={hrefs.resume}
                       isSaving={item.id === savingId}
                       isHighlighted={item.id === movedItem?.id}
                       onAnswer={(value) => answer(item, value)}

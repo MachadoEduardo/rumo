@@ -11,7 +11,7 @@ import {
   groupItems,
   missingRequiredText,
   scoreBand,
-  uncertainText,
+  uncertainTexts,
 } from "../result-text";
 
 function countsText(items: MatchItem[]): string {
@@ -27,7 +27,7 @@ function countsText(items: MatchItem[]): string {
     .join(", ");
 }
 
-function PartRow({ label, part }: { label: string; part: ScorePart }) {
+function PartRow({ label, part }: { label: string; part: Omit<ScorePart, "weight"> }) {
   return (
     <div className="flex justify-between gap-4 py-1.5">
       <dt>{label}</dt>
@@ -56,8 +56,9 @@ function ScoreExplanation({ result, score }: { result: MatchResult; score: numbe
         />
       </summary>
       <p className="mt-1 text-sm leading-5 text-pretty text-muted-foreground">
-        Cada obrigatório pesa 1 e cada diferencial pesa 0,5. O atendido soma o peso inteiro, o
-        parcial soma metade e o ausente não soma.
+        Cada obrigatório pesa {formatValue(required.weight)} e cada diferencial pesa{" "}
+        {formatValue(preferred.weight)}. O atendido soma o peso inteiro, o parcial soma metade e o
+        ausente não soma.
       </p>
       <dl className="mt-3 divide-y divide-border text-sm leading-5">
         {required.total > 0 && <PartRow label="Obrigatórios" part={required} />}
@@ -75,7 +76,7 @@ type ScoreCardProps = { result: MatchResult; ref?: Ref<HTMLElement> };
 export function ScoreCard({ result, ref }: ScoreCardProps) {
   const { score, previous_score, items } = result;
   const active = items.filter(({ is_removed }) => !is_removed);
-  const uncertainCount = active.filter((item) => uncertainText(item)).length;
+  const uncertainCount = active.filter((item) => uncertainTexts(item).length > 0).length;
   const missingRequired = missingRequiredText(items);
 
   return (

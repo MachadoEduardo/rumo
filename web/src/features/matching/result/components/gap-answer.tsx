@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -11,11 +12,12 @@ import { gapAnswers } from "../result-text";
 
 type GapAnswerProps = {
   item: MatchItem;
+  resumeHref: string;
   /** Resolves with false when the answer was not saved and the previous one is back. */
   onAnswer: (answer: Answer | null) => Promise<boolean>;
 };
 
-export function GapAnswer({ item, onAnswer }: GapAnswerProps) {
+export function GapAnswer({ item, resumeHref, onAnswer }: GapAnswerProps) {
   const [isChoosing, setIsChoosing] = useState(false);
   const [failures, setFailures] = useState(0);
   const groupRef = useRef<HTMLDivElement>(null);
@@ -92,6 +94,14 @@ export function GapAnswer({ item, onAnswer }: GapAnswerProps) {
               <p className="text-sm leading-5 text-pretty text-muted-foreground">
                 {current.effect}
               </p>
+              {current.value === "is_in_resume" && (
+                <Link
+                  href={resumeHref}
+                  className="inline-flex min-h-11 items-center rounded-md font-medium text-brand-700 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+                >
+                  Editar currículo
+                </Link>
+              )}
             </div>
           </div>
           <Button variant="ghost" onClick={() => show(true)} className="-mx-1 px-4 text-brand-700">

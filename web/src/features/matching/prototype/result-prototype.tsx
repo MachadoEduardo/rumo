@@ -16,6 +16,7 @@ import {
   allMet,
   changedResume,
   newAnalysis,
+  olderAnalysis,
   removedItems,
   uncertainItems,
   withoutScore,
@@ -24,6 +25,7 @@ import { type Sample, toResult } from "./scoring";
 
 const SAVE_MS = 300;
 const NOT_BUILT = "#tela-ainda-sem-prototipo";
+const LATEST = "#mais-recente";
 
 type Scenario = { label: string; view: Sample | "loading" | "error" | "not-found" };
 
@@ -41,6 +43,7 @@ const newAnalysisScenario: Scenario = { label: "Nova análise", view: newAnalysi
 
 const situationScenarios: Scenario[] = [
   { label: "Currículo alterado", view: changedResume },
+  { label: "Há uma mais nova", view: olderAnalysis },
   newAnalysisScenario,
   { label: "Itens incertos", view: uncertainItems },
   { label: "Requisitos removidos", view: removedItems },
@@ -96,9 +99,10 @@ export function ResultPrototype() {
 
   function explainMissingScreen(event: MouseEvent) {
     const link = (event.target as Element).closest("a");
-    if (link?.hash !== NOT_BUILT) return;
+    if (link?.hash !== NOT_BUILT && link?.hash !== LATEST) return;
     event.preventDefault();
-    toast("Esta tela ainda não tem protótipo.");
+    if (link.hash === LATEST) open(newAnalysisScenario);
+    else toast("Esta tela ainda não tem protótipo.");
   }
 
   function options(group: Scenario[]) {
@@ -182,7 +186,8 @@ export function ResultPrototype() {
           hrefs={{
             jobs: NOT_BUILT,
             resume: "/prototipos/curriculos/revisao",
-            newMatch: NOT_BUILT,
+            newMatch: "/prototipos/analises/nova",
+            latest: LATEST,
           }}
         />
       )}

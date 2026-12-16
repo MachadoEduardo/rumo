@@ -29,6 +29,12 @@ export const changedResume = change(
   { has_resume_changed: true },
 );
 
+export const olderAnalysis: Sample = {
+  ...changedResume,
+  id: "older-analysis",
+  newer_match_id: "new-analysis",
+};
+
 export const newAnalysis = change(
   dadosJunior,
   "new-analysis",
@@ -61,9 +67,13 @@ export const newAnalysis = change(
 );
 
 export const uncertainItems = change(evaluationCases["dados-senior"], "uncertain", {
-  "Python para modelagem": { is_uncertain: true, evidence: [] },
-  "SQL com grandes bases": { is_uncertain: true },
-  "Projetos com LLMs": { is_requirement_uncertain: true },
+  "Python para modelagem": { uncertain_reason: "resume_evidence_not_found", evidence: [] },
+  "SQL com grandes bases": {
+    uncertain_reason: "resume_evidence_not_found",
+    requirement_uncertain_reason: "job_quote_not_found",
+    evidence: [],
+  },
+  "Projetos com LLMs": { uncertain_reason: "inconsistent_classification" },
 });
 
 export const removedItems = change(evaluationCases["tech-pleno"], "removed", {

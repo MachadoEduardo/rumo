@@ -4,6 +4,10 @@ export type Classification = "meets" | "partial" | "missing" | "not_assessable";
 
 export type GapAnswer = "has_not_listed" | "does_not_have" | "is_in_resume";
 
+export type RequirementUncertainty = "job_quote_not_found";
+
+export type ItemUncertainty = "resume_evidence_not_found" | "inconsistent_classification";
+
 export type Evidence = {
   /** Where the quote is in the resume, in words the person recognizes. */
   source: string;
@@ -16,19 +20,20 @@ export type MatchItem = {
   source_quote: string;
   type: RequirementType;
   min_experience_months: number | null;
-  is_requirement_uncertain: boolean;
+  requirement_uncertain_reason: RequirementUncertainty | null;
   is_removed: boolean;
   classification: Classification;
-  reason: string;
+  /** Null with a minimum time, where the sum explains the classification. */
+  reason: string | null;
   evidence: Evidence[];
   experience_months: number | null;
-  is_uncertain: boolean;
+  uncertain_reason: ItemUncertainty | null;
   gap_answer: GapAnswer | null;
   /** What the requirement is still worth in the score. */
   points: number;
 };
 
-export type ScorePart = { earned: number; total: number };
+export type ScorePart = { weight: number; earned: number; total: number };
 
 export type MatchResult = {
   id: string;
@@ -39,6 +44,8 @@ export type MatchResult = {
   previous_score: number | null;
   score_parts: Record<RequirementType, ScorePart>;
   has_resume_changed: boolean;
+  /** The latest finished analysis of the same resume and job, when it is not this one. */
+  newer_match_id: string | null;
   items: MatchItem[];
 };
 

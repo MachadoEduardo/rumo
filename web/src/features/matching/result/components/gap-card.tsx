@@ -9,13 +9,21 @@ import { RequirementMenu } from "./requirement-menu";
 
 type GapCardProps = {
   item: MatchItem;
+  resumeHref: string;
   isSaving: boolean;
   isHighlighted: boolean;
   onAnswer: (answer: Answer | null) => Promise<boolean>;
   onCorrect: (correction: RequirementCorrection) => void;
 };
 
-export function GapCard({ item, isSaving, isHighlighted, onAnswer, onCorrect }: GapCardProps) {
+export function GapCard({
+  item,
+  resumeHref,
+  isSaving,
+  isHighlighted,
+  onAnswer,
+  onCorrect,
+}: GapCardProps) {
   return (
     <li
       className={cn(
@@ -35,7 +43,7 @@ export function GapCard({ item, isSaving, isHighlighted, onAnswer, onCorrect }: 
         <RequirementMenu item={item} isSaving={isSaving} onCorrect={onCorrect} />
       </div>
       <RequirementExplanation item={item} />
-      <GapAnswer item={item} onAnswer={onAnswer} />
+      <GapAnswer item={item} resumeHref={resumeHref} onAnswer={onAnswer} />
     </li>
   );
 }

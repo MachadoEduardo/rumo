@@ -1,4 +1,10 @@
-import type { GapAnswer, MatchItem, MatchResult } from "../match-result";
+import type {
+  GapAnswer,
+  ItemUncertainty,
+  MatchItem,
+  MatchResult,
+  RequirementUncertainty,
+} from "../match-result";
 
 export function countOf(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -25,7 +31,8 @@ export const gapAnswers: { value: GapAnswer; label: string; effect: string }[] =
   {
     value: "is_in_resume",
     label: "Está no currículo",
-    effect: "A nota não muda. Deixe esse trecho mais claro antes da próxima análise.",
+    effect:
+      "A análise pode ter errado. A nota não muda, mas você pode deixar esse trecho mais claro e analisar de novo.",
   },
 ];
 
@@ -74,7 +81,7 @@ export function formatMonths(months: number): string {
     .join(" e ");
 }
 
-/** With a minimum time the code decides, so the sum comes before what the model wrote. */
+/** With a minimum time the code decides, so the sum is the explanation. */
 export function timeText(item: MatchItem): string | null {
   if (item.min_experience_months === null || item.experience_months === null) return null;
   const asked = `A vaga pede ${formatMonths(item.min_experience_months)}`;
@@ -82,10 +89,16 @@ export function timeText(item: MatchItem): string | null {
   return `${asked} e o currículo soma ${formatMonths(item.experience_months)}.`;
 }
 
-export function uncertainText(item: MatchItem): string | null {
-  if (item.is_uncertain) return "Não conseguimos confirmar esta classificação.";
-  if (item.is_requirement_uncertain) return "Não conseguimos confirmar que a vaga pede isto.";
-  return null;
+const uncertaintyTexts: Record<RequirementUncertainty | ItemUncertainty, string> = {
+  job_quote_not_found: "Não achamos na vaga o trecho que pede isto.",
+  resume_evidence_not_found: "Não achamos no currículo o trecho que comprova isto.",
+  inconsistent_classification: "A classificação e a evidência desta análise não combinam.",
+};
+
+export function uncertainTexts(item: MatchItem): string[] {
+  return [item.requirement_uncertain_reason, item.uncertain_reason].flatMap((reason) =>
+    reason ? [uncertaintyTexts[reason]] : [],
+  );
 }
 
 export function scoreChangeText(before: MatchResult, after: MatchResult): string {
