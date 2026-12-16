@@ -4,7 +4,7 @@ Status: concluído.
 
 ## Objetivo
 
-Rodar trabalhos longos (as análises dos agentes) fora da requisição HTTP e mostrar o progresso real para a pessoa. Todo fluxo de agentes usa esta base: fila sobre o Redis, worker, registro no banco, SSE e tela de progresso. Um fluxo de demonstração, só em desenvolvimento, simula sucesso e falhas.
+Rodar trabalhos longos (as análises dos agentes) fora da requisição HTTP e mostrar o progresso real para a pessoa. Todo fluxo de agentes usa esta base: fila sobre o Redis, worker, registro no banco, SSE e tela de progresso. Os testes usam fluxos simulados (sucesso, falha na primeira tentativa e falha definitiva) que ficam em `api/tests/`.
 
 Fora do escopo: cancelar uma execução em andamento, histórico de execuções na interface, prioridade entre jobs e mais de um tipo de fila.
 
@@ -13,7 +13,7 @@ Fora do escopo: cancelar uma execução em andamento, histórico de execuções 
 | Decisão | Escolha |
 |---|---|
 | Acompanhamento do progresso (D-066) | SSE. O worker avisa por Redis pub/sub que algo mudou; a API relê o banco e envia o estado completo da execução. O banco continua sendo a fonte da verdade |
-| Prova do módulo (D-067) | Fluxo de demonstração com etapas simuladas e tela de progresso real, só em desenvolvimento |
+| Prova do módulo (D-067) | Fluxos simulados nos testes, com etapas e chamada ao modelo gravada; a tela de progresso real foi provada com a importação de currículos (módulo 5) |
 | Execuções simultâneas (D-068) | Uma execução ativa por usuário, garantida por índice único parcial no banco |
 | Falhas de infraestrutura (D-069) | Até 3 tentativas, com espera de 5 s e depois 30 s. Separado da correção de agentes (D-022) |
 
@@ -35,7 +35,7 @@ sequenceDiagram
     participant DB as Postgres
     participant Q as Redis
     participant K as Worker
-    W->>A: POST /executions/demo
+    W->>A: POST da rota do módulo (ex.: /resumes)
     A->>DB: cria execução (pending) e etapas (pending)
     A->>Q: LPUSH job {execution_id}
     A-->>W: 202 com a execução
@@ -52,7 +52,7 @@ sequenceDiagram
     A-->>W: snapshot final e fecha
 ```
 
-1. **Criar.** O módulo de domínio (aqui, o fluxo de demonstração) chama `start_execution(user, flow)`. O service cria a execução como `pending`, faz o commit e enfileira o job. Se o Redis estiver fora, a execução é apagada e a API responde 503 `queue_unavailable`.
+1. **Criar.** O módulo de domínio (a importação de currículos, por exemplo) chama `start_execution(user, flow)`. O service cria a execução como `pending`, faz o commit e enfileira o job. Se o Redis estiver fora, a execução é apagada e a API responde 503 `queue_unavailable`.
 2. **Processar.** O worker reserva o job, cria a tentativa com todas as etapas do plano como `pending`, marca a execução como `running` e roda o fluxo. Cada etapa passa por `running` e termina em `succeeded` ou `failed`. A cada mudança, o worker publica um aviso no canal da execução.
 3. **Retentar.** Se o fluxo levantar um erro que não seja permanente e ainda houver tentativas, a tentativa termina como `failed`, a execução vira `retry_scheduled` e o job entra no conjunto de atrasados (5 s depois da 1ª falha, 30 s depois da 2ª). Na 3ª falha, ou num erro permanente, vira `failed`.
 4. **Recuperar.** A cada 15 s o worker procura listas "em processamento" de workers sem heartbeat e devolve os jobs para a fila. O job recuperado conta como nova tentativa.
@@ -69,7 +69,6 @@ sequenceDiagram
 6. O job carrega só o `execution_id`. O worker sempre relê o banco; se a execução já estiver em estado final, confirma o job e não faz nada (processar duas vezes não causa efeito duplicado).
 7. A pessoa só vê as próprias execuções. A de outra pessoa responde 404, inclusive no SSE.
 8. Para a pessoa, o erro aparece por `error_code` com texto definido no frontend. O detalhe técnico (`error_detail`, com a exceção) fica só no banco e no log, nunca na resposta.
-9. O fluxo de demonstração e sua rota só existem com `APP_ENV=development`. Em outro ambiente, a rota não é registrada (404).
 
 ## Dados
 
@@ -139,7 +138,6 @@ Configuração: `APP_ENV` (`development`, `test`, `production`) e `REDIS_DB` (pa
 
 | Método e rota | Sucesso | Erros |
 |---|---|---|
-| `POST /executions/demo` (só desenvolvimento) | 202, `ExecutionPublic` | 409 `execution_in_progress`, 503 `queue_unavailable` |
 | `GET /executions/active` | 200 `ExecutionPublic`, ou 204 se não houver | 401 |
 | `GET /executions/{id}` | 200 `ExecutionPublic` | 404 `execution_not_found` |
 | `GET /executions/{id}/events` | `text/event-stream` com eventos `snapshot` | 404 antes de abrir o stream |
@@ -148,13 +146,12 @@ Toda rota que cria uma execução usa os mesmos textos, que servem para leitura 
 - 409 `execution_in_progress`: "Já há uma leitura ou análise em andamento. Espere ela terminar e tente de novo." Além de `code` e `message`, o `detail` traz `active_execution: { flow_type, subject_id }`, em que `subject_id` é o currículo (`resume.import`) ou a análise (`match.analyze`) que está rodando. É o que permite à tela levar a pessoa até lá. Cada fluxo informa o seu `subject_id`, porque este módulo não conhece currículos nem análises.
 - 503 `queue_unavailable`: "Não deu para começar agora. Tente de novo em instantes."
 
-`POST /executions/demo` recebe `{ "outcome": "success" | "fail_once" | "fail" }` para demonstrar sucesso, uma falha seguida de nova tentativa bem-sucedida e falha definitiva.
 
 `ExecutionPublic`: `{ id, flow_type, status, attempt_number, max_attempts, next_attempt_at, error_code, created_at, steps: [{ key, status, started_at, finished_at }] }`. `attempt_number`, `error_code` e `steps` vêm da tentativa mais recente.
 
 Organização no backend:
 - `app/integrations/queue/`: `job_queue.py` (interface `JobQueue` e o tipo `Job`) e `redis_job_queue.py` (implementação). É a fronteira externa trocável.
-- `app/modules/executions/`: `models.py`, `schemas.py`, `service.py` (ler e iniciar, usado pela API), `processing.py` (tentativas e recuperação, usado pelo worker), `flows.py` (`Flow`, `ExecutionContext` com `with context.step("reading_resume"):` e os tipos de erro), `registry.py` (catálogo `flow_type` -> fluxo), `demo_flow.py`, `notifier.py` (pub/sub), `job_handler.py` (trata um job: processa, agenda a nova tentativa, confirma), `events.py` (gerador do SSE), `dependencies.py` (fila, posse da execução, rota só de desenvolvimento) e `router.py`.
+- `app/modules/executions/`: `models.py`, `schemas.py`, `service.py` (ler e iniciar, usado pela API), `processing.py` (tentativas e recuperação, usado pelo worker), `flows.py` (`Flow`, `ExecutionContext` com `with context.step("reading_resume"):` e os tipos de erro), `registry.py` (catálogo `flow_type` -> fluxo), `notifier.py` (pub/sub), `job_handler.py` (trata um job: processa, agenda a nova tentativa, confirma), `events.py` (gerador do SSE), `dependencies.py` (fila e posse da execução) e `router.py`.
 - `app/worker.py`: o laço do worker, o heartbeat numa thread e o encerramento com Ctrl+C esperando o job atual terminar.
 
 ## Interface

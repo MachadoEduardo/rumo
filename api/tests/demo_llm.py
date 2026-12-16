@@ -1,4 +1,4 @@
-"""The demonstration's call to the model: requirements of a fictional job posting."""
+"""The demo flow's call to the model: requirements of a fictional job posting."""
 
 from typing import Literal
 

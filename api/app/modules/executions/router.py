@@ -1,49 +1,21 @@
 from collections.abc import AsyncIterator
-from typing import Literal
 
 from fastapi import APIRouter, Depends, Response, status
 from fastapi.sse import EventSourceResponse, ServerSentEvent
-from pydantic import BaseModel
 
 from app.core.database import DatabaseSession, SessionOpenerDependency
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.executions.dependencies import (
-    JobQueueDependency,
     OwnedExecution,
-    require_development,
-    start_errors_as_http,
 )
 from app.modules.executions.events import execution_events, forbid_proxy_transform
-from app.modules.executions.models import AgentExecution
 from app.modules.executions.schemas import ExecutionPublic
 from app.modules.executions.service import (
     describe_execution,
     find_active_execution,
-    start_execution,
 )
 
 router = APIRouter(prefix="/executions", tags=["executions"])
-
-
-class DemoExecutionRequest(BaseModel):
-    outcome: Literal["success", "fail_once", "fail"] = "success"
-
-
-@router.post(
-    "/demo",
-    status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_development)],
-)
-def start_demo_execution(
-    data: DemoExecutionRequest,
-    current_user: CurrentUser,
-    db: DatabaseSession,
-    queue: JobQueueDependency,
-) -> ExecutionPublic:
-    execution = AgentExecution(user_id=current_user.id, flow_type=f"demo.{data.outcome}")
-    with start_errors_as_http():
-        start_execution(db, queue, execution)
-    return describe_execution(db, execution)
 
 
 @router.get(

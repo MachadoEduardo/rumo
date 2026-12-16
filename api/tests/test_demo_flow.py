@@ -5,7 +5,6 @@ from app.core.config import get_settings
 from app.core.security import hash_password
 from app.integrations.llm.recordings import RecordedLlmClient
 from app.modules.auth.models import User
-from app.modules.executions.demo_llm import extract_demo_requirements
 from app.modules.executions.models import (
     AgentCall,
     AgentExecution,
@@ -13,6 +12,7 @@ from app.modules.executions.models import (
     AgentExecutionStep,
 )
 from app.modules.executions.processing import process_execution
+from tests.demo_llm import extract_demo_requirements
 from tests.execution_helpers import start_flow
 from tests.llm_fakes import DEMO_ANSWER, FakeLlmClient
 

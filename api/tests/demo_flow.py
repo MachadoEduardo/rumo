@@ -1,12 +1,12 @@
-"""Demonstration flow used to prove the queue, the worker, the progress screen and the LLM
-provider before the real agents exist. Only reachable through the API in development."""
+"""Flows that exercise the queue, the worker and the LLM call without a real agent: one that
+succeeds, one that fails on the first attempt and one that always fails."""
 
 import logging
 from collections.abc import Callable
 
 from app.core.config import get_settings
-from app.modules.executions.demo_llm import extract_demo_requirements
 from app.modules.executions.flows import ExecutionContext, Flow, RetryableExecutionError
+from tests.demo_llm import extract_demo_requirements
 
 logger = logging.getLogger(__name__)
 

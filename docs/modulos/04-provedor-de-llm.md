@@ -55,7 +55,7 @@ sequenceDiagram
 2. **Chamar dentro de uma etapa.** Dentro de `with context.step(...)`, o fluxo pega `context.llm`, um cliente que registra cada chamada ligada à etapa atual. O agente recebe esse cliente como `LlmClient` e não sabe que existe banco.
 3. **Gerar com contrato.** `generate_structured(client, model, system_prompt, user_prompt, OutputModel)` monta o pedido com o schema, chama o cliente e valida a resposta. Resposta inválida levanta `LlmInvalidResponseError`.
 4. **Falhar.** Um erro do provedor é registrado em `agent_calls` como `failed` e sobe sem conversão. O módulo de execuções classifica os erros do LLM num só lugar (`is_permanent` e `error_code_of` em `flows.py`, com a lista `PERMANENT_LLM_ERRORS` de `llm_calls.py`), e o módulo 3 cuida das tentativas. Resposta fora do contrato é diferente: a chamada fica `succeeded`, com o texto que o modelo devolveu, e a etapa falha com `llm_invalid_response`.
-5. **Gravar uma resposta nova.** Com `LLM_MODE=record` e a chave no `.env`, roda-se a demonstração uma vez. O arquivo aparece em `api/llm_recordings/` e é versionado. De volta ao `replay`, a mesma demonstração roda sem rede.
+5. **Gravar uma resposta nova.** Com `LLM_MODE=record` e a chave no `.env`, roda-se uma leitura de currículo uma vez. O arquivo aparece em `api/llm_recordings/` e é versionado. De volta ao `replay`, a mesma leitura roda sem rede.
 
 ## Regras de negócio
 

@@ -16,8 +16,10 @@ from app.core.redis import create_redis_client
 from app.integrations.queue.redis_job_queue import RedisJobQueue
 from app.integrations.storage.build import get_file_storage
 from app.main import app
+from app.modules.executions import registry
 from app.modules.executions.dependencies import get_job_queue
 from app.modules.resumes import import_flow
+from tests.demo_flow import DEMO_FLOWS
 from tests.storage_fakes import InMemoryFileStorage
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -104,3 +106,9 @@ def signed_in(api: TestClient, redis_client: Redis, storage: InMemoryFileStorage
     account = {"name": "Ana", "email": "ana@example.com", "password": "senha-segura"}
     assert api.post("/auth/register", json=account).status_code == 201
     return api
+
+
+@pytest.fixture(autouse=True)
+def demo_flows_registered(monkeypatch: pytest.MonkeyPatch) -> None:
+    for flow in DEMO_FLOWS:
+        monkeypatch.setitem(registry.FLOWS, flow.flow_type, flow)
