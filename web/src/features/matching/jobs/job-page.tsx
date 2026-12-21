@@ -4,10 +4,10 @@ import { Pencil, ScanSearch, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
+import { BackLink } from "@/shared/components/back-link";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { BackLink } from "../components/back-link";
 import { JobText } from "../components/job-text";
 import { OutcomeList, OutcomeListSkeleton } from "../components/outcome-list";
 import { type JobDetail, type JobNames, jobTitle, outcomeText } from "../match-summary";

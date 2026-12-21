@@ -5,9 +5,10 @@ import { CircleCheck, Loader2, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { BackLink } from "@/shared/components/back-link";
+import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
 import { Button } from "@/shared/ui/button";
 
-import { BackLink } from "../components/back-link";
 import type { ResumeContent } from "../resume-content";
 import { EditItemDialog } from "./components/edit-item-dialog";
 import { ItemSection } from "./components/item-section";
@@ -61,24 +62,6 @@ function useLeaveWarning(hasChanges: boolean) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [hasChanges]);
-}
-
-/** An undo only works while its page is open, so it leaves the screen together with it. */
-function useUndoToasts() {
-  const toastIds = useRef(new Set<string | number>());
-
-  useEffect(() => {
-    const ids = toastIds.current;
-    return () => {
-      ids.forEach((id) => toast.dismiss(id));
-      ids.clear();
-    };
-  }, []);
-
-  return (message: string, undo: () => void) => {
-    const id = toast(message, { duration: 8000, action: { label: "Desfazer", onClick: undo } });
-    toastIds.current.add(id);
-  };
 }
 
 export function ReviewPage({
@@ -149,7 +132,9 @@ export function ReviewPage({
     setDraft((current) => removeItem(current, section, id));
     // The button that had the focus is gone.
     document.getElementById(`${section}-title`)?.focus({ preventScroll: true });
-    offerUndo(message, () => setDraft((current) => restoreItem(current, before, section, id)));
+    offerUndo(message, {
+      undo: () => setDraft((current) => restoreItem(current, before, section, id)),
+    });
   }
 
   function addSkills(names: string[]) {
@@ -204,7 +189,7 @@ export function ReviewPage({
 
   return (
     <div className="mx-auto max-w-3xl">
-      <BackLink href={backHref} />
+      <BackLink href={backHref} label="Meus currículos" />
 
       <h1
         ref={titleRef}

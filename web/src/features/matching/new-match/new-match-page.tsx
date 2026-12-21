@@ -4,9 +4,9 @@ import { useMutation } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, Loader2 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import { BackLink } from "@/shared/components/back-link";
 import { Button } from "@/shared/ui/button";
 
-import { BackLink } from "../components/back-link";
 import { JobDescriptionField } from "./components/job-description-field";
 import { ResumePicker } from "./components/resume-picker";
 import { SavedJobCard } from "./components/saved-job-card";

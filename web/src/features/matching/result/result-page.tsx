@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
+import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
 import { Button } from "@/shared/ui/button";
 
-import { BackLink } from "../components/back-link";
 import type { GapAnswer, MatchItem, MatchResult, RequirementCorrection } from "../match-result";
 import { GapCard } from "./components/gap-card";
 import { NextStep } from "./components/next-step";
@@ -52,17 +53,11 @@ export function ResultPage({
   const [movedItem, setMovedItem] = useState<{ id: string } | null>(null);
   const scoreCardRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const toastIds = useRef<(string | number)[]>([]);
+  const offerUndo = useUndoToasts();
 
   const { job, items } = result;
   const { gaps, met, notAssessable, removed } = groupItems(items);
   const hasAssessable = gaps.length + met.length > 0;
-
-  // "Desfazer" only works while this page is open.
-  useEffect(() => {
-    const ids = toastIds.current;
-    return () => ids.forEach((id) => toast.dismiss(id));
-  }, []);
 
   // The card changes place, so the page follows it.
   useEffect(() => {
@@ -95,15 +90,10 @@ export function ResultPage({
 
       const undo: RequirementCorrection =
         "type" in correction ? { type: item.type } : { is_removed: !correction.is_removed };
-      toastIds.current.push(
-        toast(correctionText(item, correction), {
-          description: scoreChangeText(result, updated),
-          duration: 8000,
-          action: isUndo
-            ? undefined
-            : { label: "Desfazer", onClick: () => undoRef.current(item, undo) },
-        }),
-      );
+      offerUndo(correctionText(item, correction), {
+        description: scoreChangeText(result, updated),
+        undo: isUndo ? undefined : () => undoRef.current(item, undo),
+      });
     } catch (error) {
       toast.error((error as Error).message);
     } finally {

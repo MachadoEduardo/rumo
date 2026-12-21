@@ -1,10 +1,10 @@
 "use client";
 
+import { BackLink } from "@/shared/components/back-link";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { ExecutionProgress } from "@/shared/executions/components/execution-progress";
 import type { StreamConnection } from "@/shared/executions/hooks/use-execution-stream";
 
-import { BackLink } from "../components/back-link";
 import { type FoundJob, matchCopy, needsAnotherText } from "./match-copy";
 
 type MatchProgressPageProps = {

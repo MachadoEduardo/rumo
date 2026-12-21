@@ -4,11 +4,11 @@ import { useMutation } from "@tanstack/react-query";
 import { CircleAlert, Loader2, RotateCw, Upload } from "lucide-react";
 import { type DragEvent, useEffect, useRef, useState } from "react";
 
+import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import { BackLink } from "./components/back-link";
 import { ChosenFile } from "./components/chosen-file";
 import { ACCEPTED_FILES, fileProblem, formatFileSize, needsAnotherFile } from "./upload-file";
 
@@ -77,7 +77,7 @@ export function UploadPage({ upload, backHref }: UploadPageProps) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href={backHref} />
+      <BackLink href={backHref} label="Meus currículos" />
 
       <h1 className="mt-2 text-3xl leading-10 font-extrabold">Envie seu currículo</h1>
       <p className="mt-2 text-lg leading-7 text-pretty text-muted-foreground">

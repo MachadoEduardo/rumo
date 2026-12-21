@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { BackLink } from "@/shared/components/back-link";
 import type { Execution } from "@/shared/executions/api";
 import type { StreamConnection } from "@/shared/executions/hooks/use-execution-stream";
 import { ApiError, NetworkError } from "@/shared/lib/api-client";
 import { Button } from "@/shared/ui/button";
 
-import { BackLink } from "../components/back-link";
 import { ConfirmedResumeBar } from "../new-match/components/confirmed-resume-bar";
 import { ResumeObstacle } from "../new-match/components/resume-obstacle";
 import type { ResumeObstacle as Obstacle, ResumeOption } from "../new-match/new-match";

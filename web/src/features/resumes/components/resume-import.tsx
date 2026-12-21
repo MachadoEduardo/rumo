@@ -5,13 +5,13 @@ import { RotateCw } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
+import { BackLink } from "@/shared/components/back-link";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { useExecutionStream } from "@/shared/executions/hooks/use-execution-stream";
 import { Button } from "@/shared/ui/button";
 
 import { type ResumeDetail, resumesQueryKey } from "../api";
 import { useImportResumeAgain } from "../hooks/use-resumes";
-import { BackLink } from "./back-link";
 import { ResumeImportProgress } from "./resume-import-progress";
 
 type FollowedImportProps = {
@@ -77,7 +77,7 @@ export function ResumeImport({ resume, onReview }: { resume: ResumeDetail; onRev
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href="/curriculos" />
+      <BackLink href="/curriculos" label="Meus currículos" />
       <h1
         ref={titleRef}
         tabIndex={-1}
