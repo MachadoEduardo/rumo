@@ -333,7 +333,7 @@ Protótipo aprovado em 2026-12-16.
 
 #### Depois de confirmar o currículo
 
-Na revisão do currículo (módulo 5), a barra do rodapé passa a mostrar "Dados confirmados." e o botão "Analisar uma vaga", que abre a Nova análise com esse currículo escolhido. Se há texto de vaga guardado (D-137), o botão diz "Continuar a análise". O módulo 5 aponta para esta seção quando for enxugado.
+Na revisão do currículo (módulo 5), a barra do rodapé passa a mostrar "Dados confirmados." e o botão "Analisar uma vaga", que abre a Nova análise com esse currículo escolhido. Se há texto de vaga guardado (D-137), o botão diz "Continuar a análise".
 
 #### Sem currículo confirmado
 

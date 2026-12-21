@@ -87,7 +87,7 @@ Não exige vaga (D-146). A lista de Currículos, a página de cada currículo e 
 
 Tela nova ou mudança grande de estrutura começa no Figma, no arquivo "Rumo" (D-154). Ajuste de texto, estado de erro e correção vão direto ao código. As telas já aprovadas do módulo 6 não voltam para o Figma.
 
-- Antes da primeira proposta, cores, textos e botões do Rumo viram peças reutilizáveis no Figma (ainda não feito).
+- A página "Peças" do arquivo guarda as cores, os cantos, os estilos de texto, os botões e os ícones reutilizáveis nas propostas.
 - Na página "Propostas" ficam duas opções, que diferem na organização ou no caminho da pessoa, não só na cor. Cada uma traz uma frase sobre o que ganha e o que perde.
 - As opções são desenhadas primeiro para celular, com conteúdo difícil (textos longos, dados faltando) e só dados fictícios.
 - A escolhida e o motivo ficam registrados em uma linha; a outra vai para a área de descartadas.

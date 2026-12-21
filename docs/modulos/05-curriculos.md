@@ -1,6 +1,6 @@
 # 05 — Currículos
 
-Status: em implementação. Especificação aprovada em 2026-12-15 e simplificada no mesmo dia (D-087 a D-091).
+Status: concluído.
 
 ## Objetivo
 
@@ -24,20 +24,6 @@ Fora do escopo: onboarding (fase de carreira, D-100), envio do arquivo direto ao
 | Evidência da competência (D-095) | Calculada em código, por busca do nome no texto |
 | Projetos (D-096) | Seção própria no contrato: nome, descrição, tecnologias e link |
 | Corridas e falhas (D-087) | Tratadas quando acontecem no uso real, ou quando causam perda de dados ou bloqueio |
-
-## Ordem de implementação
-
-1. Fila: execução `pending` sem job volta para a fila (feito).
-2. Storage: interface `FileStorage` e implementação no SeaweedFS (feito).
-3. Tabela `resumes` (feito).
-4. Envio: leitura e checagem do arquivo, currículos fictícios de exemplo, `POST /resumes` e a etapa `reading_document`, que extrai o texto (feito).
-5. Resume Parser, as outras duas etapas de `resume.import` com `projects` (D-096) e as gravações reais dos quatro currículos de exemplo (feito).
-6. Demais rotas: lista, detalhe, revisão, nova importação e exclusão (feito).
-7. Telas: envio, acompanhamento, revisão, lista, painel e menu, ligadas à API (feito).
-8. Fechamento: navegador, auditorias, documentação e remoção do que não é do fluxo principal. Os fluxos `demo.*` passaram para os testes.
-   - Remover tudo que não faz parte do fluxo principal: rotas e pastas de protótipo, páginas de demonstração, telas sem lugar no fluxo (`upload-page.tsx` e o que restar do módulo 3 só para demonstração). Dados de exemplo usados só em testes vão para arquivos de teste (`resume-page.test.ts` importa `prototype/review-samples.ts`). Ao fim, varrer importações que só existiam por causa dos protótipos.
-   - Leitura real no Gemini de dois PDFs fictícios de duas colunas: o enviado pelo desenvolvedor e outro exportado pelo Word. Conferir se o Parser separa nome e cargo, que o `pypdf` junta.
-   - Ajustes de Design: foco que cai no `body` quando o botão é desabilitado (envio, nova tentativa, confirmação); "Não começou" no lugar de "Aguardando" em etapas que não vão rodar após falha; skeleton do currículo com o título da revisão e sem o link "Meus currículos"; "Leitura em andamento" na lista para quem está na fila; telefone sem quebra em 375 px; aviso "Sua sessão terminou. Entre de novo para continuar." no login quando a sessão vence; "Ver todos" alinhado aos cartões do painel.
 
 ## Conceitos novos
 
@@ -146,6 +132,8 @@ Pede confirmação, apaga a linha e a execução da importação, e depois o arq
 - As edições não salvas da revisão ficam só na memória da aba. Recarregar ou fechar a aba as perde; a pergunta de confirmação só aparece com a revisão aberta.
 - Remover um item e desfazer deixa o rodapé em "Há alterações que ainda não foram salvas.", embora o conteúdo esteja igual ao salvo.
 - Excluir e importar de novo no mesmo instante: o worker falha com `resume_not_found` e nada se perde.
+- Um PDF de duas colunas feito no Canva não foi testado.
+- O plano gratuito do Gemini às vezes responde 503. A nova tentativa automática costuma resolver; após três falhas, a pessoa usa "Tentar de novo".
 
 ## Dados
 
@@ -264,8 +252,6 @@ Siga `05-ux-ui.md`, a skill `laws-uiux` e a identidade de `01-fundacao.md`.
 
 ### Envio (`/curriculos/novo`)
 
-Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no fechamento do módulo.
-
 - Link "Meus currículos", título "Envie seu currículo" e uma frase sobre o que acontece com o arquivo.
 - Área de soltar o arquivo, com o Dumo e o botão "Escolher arquivo". Em telas de toque, o texto sobre arrastar dá lugar a "Escolha o arquivo do currículo". Abaixo: "PDF ou DOCX, até 5 MB. No PDF, até 5 páginas."
 - Depois de escolher: nome, tipo, tamanho, "Trocar" e "Enviar currículo", que recebe o foco. Durante o envio, os botões ignoram o clique.
@@ -296,7 +282,7 @@ Sem porcentagem, sem estimativa de tempo (não há medição) e sem cancelar. T�
 
 ### Revisão (`/curriculos/<id>`)
 
-Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no fechamento do módulo. A tela é a `ReviewPage`, em `web/src/features/resumes/review/`, que recebe o conteúdo e a função de salvar.
+A tela é a `ReviewPage`, em `web/src/features/resumes/review/`, que recebe o conteúdo e a função de salvar.
 
 - **Topo:** link "Meus currículos", título "Confira seus dados", o nome do currículo e a frase "Encontramos 3 experiências, 1 projeto, 1 formação e 10 competências." (D-123). Com quase nada extraído: "Encontramos poucos dados neste arquivo. Adicione abaixo o que faltar."
 - **Avisos:** um quadro "3 pontos para conferir" lista os avisos, cada um com link para o item. A mensagem aparece também junto do item, com `TriangleAlert`, em `text-warning`. O aviso some ao editar ou remover o item, ou em "Manter assim". Dá para confirmar com avisos pendentes (D-134).
@@ -305,6 +291,7 @@ Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no 
 - **Remover** tira o item na hora e mostra um toast com "Desfazer" por 8 segundos, que devolve o item e o aviso ao mesmo lugar. O toast some ao sair da revisão.
 - **Competências** em dois grupos: "Com exemplo no currículo" e "Só na lista de competências" (D-134). Um campo adiciona várias, separadas por vírgula, e recusa repetidas. O grupo só é recalculado depois de salvar, com a resposta da API.
 - **Rodapé fixo** com o estado ("Nada é salvo até você confirmar.", "Há alterações que ainda não foram salvas.", "Dados confirmados.") e o botão "Confirmar dados". Depois: toast "Dados confirmados" e o botão vira "Salvar alterações", desabilitado até haver mudança. Na falha, um toast mostra o erro e as edições continuam na tela. Sair para outra tela do app, por link ou pelo botão Voltar, guarda as edições em memória, por currículo, e elas voltam ao reabrir. O rascunho some ao salvar, ao excluir o currículo e ao sair da conta, e nunca vai para o `localStorage`, porque são dados pessoais. Fechar ou recarregar a aba com alterações pede confirmação.
+- **Depois de confirmar:** o próximo passo, que entra no módulo 6, está em [Depois de confirmar o currículo](06-vagas-e-matching.md#depois-de-confirmar-o-currículo).
 - **Estados:** skeleton ao carregar; importação em andamento mostra o acompanhamento acima; falha mostra a mensagem e "Tentar de novo".
 
 ### Lista (`/curriculos`) e painel
@@ -319,37 +306,6 @@ Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no 
 O acompanhamento de execução (`ExecutionProgress` e o hook do SSE) fica em `web/src/shared/executions/` (D-045). Já existem os textos da importação e o `ResumeImportProgress` (acompanhamento com a prévia da revisão), em `web/src/features/resumes/`. A `ResumePage` escolhe entre acompanhamento e revisão em `/curriculos/<id>`.
 
 **Páginas visitadas ficam guardadas.** Com `cacheComponents`, o Next esconde a página em vez de desmontá-la, e ela volta como estava: o envio preso em "Enviando..." e `id` repetidos entre dois currículos. O `FreshVisit`, em volta das páginas de currículos, remove o conteúdo enquanto a página está escondida.
-
-## Testes
-
-Backend (sem rede; storage em memória):
-- arquivo: PDF e DOCX válidos; extensão trocada; acima de 5 MB; PDF com 6 páginas; PDF com senha; arquivo corrompido; DOCX grande demais descompactado; PDF sem texto;
-- `POST /resumes`: cria currículo e execução e enfileira; com execução ativa (409), storage fora (503) ou fila fora (503), não sobra linha nem arquivo;
-- `resume.import` com resposta gravada: grava texto e extração, gera os avisos e descarta links que não são `http`;
-- revisão: confirma, altera de novo, recusa conteúdo fora do contrato e recusa antes de a importação terminar;
-- exclusão: apaga linha e arquivo; recusa durante a importação;
-- isolamento: currículo de outra pessoa responde 404 em todas as rotas.
-
-Frontend (Vitest): tipo e tamanho do arquivo, schema Zod da revisão, textos de erros e estados, títulos e descrições do acompanhamento.
-
-Arquivos de exemplo: currículos fictícios em `api/tests/fixtures/resumes/` (PDF de 1 coluna, PDF de 2 colunas, PDF de júnior com projetos, DOCX e PDF escaneado sem texto), que também são os primeiros casos de avaliação. Os PDFs saem de HTML convertido pelo Chromium do container do Playwright (ferramenta, não dependência do projeto).
-
-## Critérios de aceite
-
-- Testes do backend e do frontend passando; Ruff, tipos e lint limpos.
-- Uma importação real em `record` com um currículo fictício, gravada e com tokens em `agent_calls`.
-- No navegador, em `replay`: envio de PDF e DOCX; sair durante a importação e voltar pela lista, com o andamento atual; conclusão com "Revisar dados"; erros de tamanho, tipo e páginas; revisão com edição, remoção com desfazer e confirmação; falha com "Tentar de novo"; exclusão. Em 375 px e no desktop, com contraste e alvos medidos.
-- `pip-audit` e `pnpm audit` sem vulnerabilidades.
-
-## Riscos
-
-1. **Currículo em 2 colunas.** O `pypdf` pode misturar as colunas. O exemplo gerado pelo Chromium saiu em ordem (2026-12-15), mas um PDF do Word ou do Canva pode gravar o texto de outro jeito; falta testar um. Se a extração ficar ruim, a leitura direta do arquivo (D-089) pode ser antecipada.
-2. **Schema maior no Gemini.** Aceito inteiro, com o padrão das datas (2026-12-15).
-3. **Sobrecarga do Gemini.** O plano gratuito respondeu 503 várias vezes em 2026-12-15. A nova tentativa automática resolveu na prova, mas três falhas seguidas encerram a importação, e a pessoa usa "Tentar de novo".
-
-## Questões em aberto
-
-Nenhuma.
 
 ## Como funciona
 
@@ -369,3 +325,5 @@ O que o código não deixa óbvio:
 - Os botões ocupados usam `aria-disabled` e ignoram o clique. Com `disabled`, o navegador tiraria o foco deles. Quando o botão sai da tela (nova tentativa), o foco vai para o título.
 - Em `replay`, só têm resposta gravada os arquivos de `api/tests/fixtures/resumes/`. Outro arquivo falha com "Não há resposta gravada para esse pedido".
 - O Parser separou nome e cargo nos dois PDFs de duas colunas testados com o Gemini real (um deles exportado pelo Word), mesmo quando o `pypdf` juntou os dois na mesma linha. Ele pode manter o nome em caixa alta, como está no arquivo.
+
+Os currículos fictícios de `api/tests/fixtures/resumes/` também são os primeiros casos de avaliação. Os PDFs saem de HTML convertido pelo Chromium do container do Playwright, que não é dependência do projeto.

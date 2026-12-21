@@ -10,7 +10,7 @@ Cada módulo do roadmap ([01](../01-escopo-e-roadmap.md#ordem-de-construção-do
 4. **Implementar.** Codificar seguindo a especificação, com explicação de cada conceito novo. Cada situação tratada em "Concorrência, transações e idempotência" ganha um teste. Uma tela só é construída com o protótipo dela aprovado.
 5. **Comparar com o protótipo.** Conferir a tela pronta contra o desenho aprovado e corrigir as diferenças.
 6. **Testar à mão.** O responsável pelo projeto usa a tela no navegador, como usuário, antes de o módulo ser concluído.
-7. **Enxugar.** Completar "Como funciona" com o que o código não deixa claro e os limites conhecidos, e apagar o que só servia à construção: critérios de aceite, lista de testes, questões em aberto, protótipos e relatos de verificação.
+7. **Enxugar.** Completar "Como funciona" com o que o código não deixa claro e os limites conhecidos, e apagar o que só servia à construção: critérios de aceite, lista de testes, questões em aberto, protótipos e relatos de verificação. O módulo concluído ganha uma tag do git (D-157).
 
 Módulo sem tela pula as etapas 3, 5 e 6. No módulo 6, o backend pode começar quando o protótipo da tela de Resultado for aprovado.
 
@@ -71,7 +71,7 @@ Preenchido após a implementação: onde está cada parte, decisões pouco óbvi
 | 2 | Autenticação | [02-autenticacao.md](02-autenticacao.md) (concluído) |
 | 3 | Execuções e fila | [03-execucoes-e-fila.md](03-execucoes-e-fila.md) (concluído) |
 | 4 | Provedor de LLM | [04-provedor-de-llm.md](04-provedor-de-llm.md) (concluído) |
-| 5 | Currículos | [05-curriculos.md](05-curriculos.md) (em implementação) |
+| 5 | Currículos | [05-curriculos.md](05-curriculos.md) (concluído) |
 | 6 | Vagas e matching | [06-vagas-e-matching.md](06-vagas-e-matching.md) (especificação aprovada) |
 | 7 | Avaliação | a criar |
 | 8 | Currículo ATS | [08-curriculo-ats.md](08-curriculo-ats.md) (a especificar) |
