@@ -1,7 +1,5 @@
-import { cn } from "@/shared/lib/utils";
-
-import { requirementStatusStyles } from "@/shared/components/diagnosis/requirement-badge";
-import { exampleResume, type NumberedAnnotation, type ResumeText } from "./demo-data";
+import { exampleResume, type NumberedAnnotation } from "./demo-data";
+import { HighlightedText } from "./highlighted-text";
 
 type ResumeMockupProps = {
   annotations: NumberedAnnotation[];
@@ -16,30 +14,6 @@ function ResumeSectionTitle({ children }: { children: string }) {
 }
 
 export function ResumeMockup({ annotations }: ResumeMockupProps) {
-  function renderText(text: ResumeText) {
-    return text.map((part, index) => {
-      if (typeof part === "string") return part;
-
-      const annotation = annotations.find((item) => item.termKey === part.key);
-      if (!annotation?.marker) return part.text;
-
-      const style = requirementStatusStyles[annotation.status];
-      return (
-        <mark key={index} className={cn("rounded px-1 font-medium", style.background, style.text)}>
-          {part.text}
-          <span
-            className={cn(
-              "ml-1 inline-flex size-4 items-center justify-center rounded-full align-[1px] text-[10px] leading-none font-bold text-white",
-              style.solid,
-            )}
-          >
-            {annotation.marker}
-          </span>
-        </mark>
-      );
-    });
-  }
-
   const { name, headline, summary, experience, skills } = exampleResume;
 
   return (
@@ -51,7 +25,9 @@ export function ResumeMockup({ annotations }: ResumeMockupProps) {
       <p className="font-medium text-brand-700">{headline}</p>
 
       <ResumeSectionTitle>Resumo</ResumeSectionTitle>
-      <p className="mt-1.5 text-sm leading-7">{renderText(summary)}</p>
+      <p className="mt-1.5 text-sm leading-7">
+        <HighlightedText text={summary} annotations={annotations} />
+      </p>
 
       <ResumeSectionTitle>Experiência</ResumeSectionTitle>
       <p className="mt-1.5 text-sm font-semibold">
@@ -60,7 +36,9 @@ export function ResumeMockup({ annotations }: ResumeMockupProps) {
       </p>
       <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-7">
         {experience.bullets.map((bullet, index) => (
-          <li key={index}>{renderText(bullet)}</li>
+          <li key={index}>
+            <HighlightedText text={bullet} annotations={annotations} />
+          </li>
         ))}
       </ul>
 

@@ -1,6 +1,6 @@
 # 06 — Vagas e matching
 
-Status: especificação aprovada em 2026-12-15. A implementação começa depois do módulo 5.
+Status: concluído.
 
 ## Objetivo
 
@@ -121,24 +121,25 @@ Excluir um currículo ou uma vaga apaga as análises ligadas e as execuções de
 7. As correções do tipo e as remoções pertencem à vaga e valem para todas as análises dela. Requisito com o mesmo texto de outro, se continuar repetido na segunda resposta, é descartado, e fica só o primeiro.
 
 **Classificação**
-8. Na resposta do agente, `meets` e `partial` exigem ao menos uma evidência; `missing` e `not_assessable` não têm nenhuma. Em requisito com tempo mínimo, quem decide é a regra 11, e esta não se aplica.
+8. Na resposta do agente, `meets` e `partial` exigem ao menos uma evidência; `missing` e `not_assessable` não têm nenhuma. Em requisito com tempo mínimo, quem decide é a regra 12, e esta não se aplica.
 9. `not_assessable` só vale para `behavioral` e `availability`.
-10. Requisito `technical`, ou `experience` sem tempo mínimo, cuja única evidência está na lista de competências vira `partial`, se a competência estiver marcada como `explicitly_listed` (D-095, D-106, D-159). Quando isso muda a classificação, o código também escreve o motivo: "Aparece só na lista de competências, sem experiência ou projeto que mostre o uso."
-11. Requisito com tempo mínimo é classificado pelo código: `meets` com o tempo pedido, `partial` a partir da metade e `missing` abaixo disso. Só experiências contam, porque projetos não têm datas no contrato. O motivo escrito pelo modelo é descartado, e a tela mostra a conta. As evidências das experiências contadas ficam, mesmo quando o resultado é `missing`.
-12. Soma de períodos: meses sobrepostos contam uma vez; o mês final é incluído; fim nulo vale até a data da análise; ano sem mês conta como julho; experiência sem início não conta.
-13. Nome, e-mail, telefone e links não são enviados ao Matching Agent, que não precisa deles.
+10. Idioma em nível abaixo do pedido é `partial`; idioma que o currículo não cita é `missing` (D-162).
+11. Requisito `technical`, ou `experience` sem tempo mínimo, cuja única evidência está na lista de competências vira `partial`, se a competência estiver marcada como `explicitly_listed` (D-095, D-106, D-159). Quando isso muda a classificação, o código também escreve o motivo: "Aparece só na lista de competências, sem experiência ou projeto que mostre o uso." Pelo mesmo motivo, vira `partial` o requisito desses tipos que veio `missing` quando o nome de uma competência `explicitly_listed` aparece, como palavra inteira, no texto do requisito; a evidência passa a ser essa competência (D-160).
+12. Requisito com tempo mínimo é classificado pelo código: `meets` com o tempo pedido, `partial` a partir da metade e `missing` abaixo disso. Só experiências contam, porque projetos não têm datas no contrato. O motivo escrito pelo modelo é descartado, e a tela mostra a conta. As evidências das experiências contadas ficam, mesmo quando o resultado é `missing`.
+13. Soma de períodos: meses sobrepostos contam uma vez; o mês final é incluído; fim nulo vale até a data da análise; ano sem mês conta como julho; experiência sem início não conta.
+14. Nome, e-mail, telefone e links não são enviados ao Matching Agent, que não precisa deles.
 
 **Nota**
-14. `nota = 100 × soma(peso × valor) / soma(peso)`, arredondada para inteiro, com meio ponto sempre para cima (74,5 vira 75). A faixa sai da nota arredondada. A conta é feita só na API, com `Decimal`. Requisitos removidos e `not_assessable` ficam fora.
-15. Sem requisito avaliável, não há nota.
-16. Pontos que um requisito ainda vale: `100 × peso × (1 − valor) / soma(peso)`.
-17. O aviso ao lado da nota conta os obrigatórios `missing`, não os parciais.
-18. Item incerto entra na nota com a classificação que tem. O resultado informa quantos são, somando a incerteza do requisito e a da classificação. Cada requisito conta uma vez, e os removidos não contam.
-19. Evidência com caminho ou trecho que o código não encontrou não é gravada nem exibida. Experiência contada que não existe é ignorada na soma.
+15. `nota = 100 × soma(peso × valor) / soma(peso)`, arredondada para inteiro, com meio ponto sempre para cima (74,5 vira 75). A faixa sai da nota arredondada. A conta é feita só na API, com `Decimal`. Requisitos removidos e `not_assessable` ficam fora.
+16. Sem requisito avaliável, não há nota.
+17. Pontos que um requisito ainda vale: `100 × peso × (1 − valor) / soma(peso)`.
+18. O aviso ao lado da nota conta os obrigatórios `missing`, não os parciais.
+19. Item incerto entra na nota com a classificação que tem. O resultado informa quantos são, somando a incerteza do requisito e a da classificação. Cada requisito conta uma vez, e os removidos não contam.
+20. Evidência com caminho ou trecho que o código não encontrou não é gravada nem exibida. Experiência contada que não existe é ignorada na soma.
 
 **Acesso**
-20. Toda consulta é filtrada pelo usuário autenticado; vaga ou análise de outra pessoa responde 404.
-21. Os textos da vaga e do currículo entram nos prompts como dados, separados das instruções.
+21. Toda consulta é filtrada pelo usuário autenticado; vaga ou análise de outra pessoa responde 404.
+22. Os textos da vaga e do currículo entram nos prompts como dados, separados das instruções.
 
 ### Checagens do Validator
 
@@ -239,7 +240,7 @@ A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou 
 | `match_id` | UUID | FK `job_matches.id`, `on delete cascade` |
 | `requirement_id` | UUID | FK `job_requirements.id`, `on delete cascade`; único com `match_id` |
 | `classification` | `varchar(15)` | Uma das quatro (`CHECK`) |
-| `reason` | `text` | Uma frase em português; nulo em requisito com tempo mínimo (regra 11) |
+| `reason` | `text` | Uma frase em português; nulo em requisito com tempo mínimo (regra 12) |
 | `evidence` | `jsonb` | Lista de `{path, quote}`, só com trechos encontrados |
 | `experience_months` | `integer` | Tempo somado pelo código; nulo sem tempo mínimo |
 | `uncertain_reason` | `varchar(40)` | Nulo, `resume_evidence_not_found` ou `inconsistent_classification` (`CHECK`) |
@@ -274,7 +275,7 @@ O achado da D-122 não muda o contrato da execução: quando a etapa `analyzing_
 
 Organização no backend:
 - `app/modules/jobs/`: `router.py`, `service.py`, `models.py`, `schemas.py`.
-- `app/modules/matching/`: os mesmos quatro, `analysis_flow.py` (o fluxo), `scoring.py` (nota, faixa e pontos), `experience_time.py` (soma de períodos) e `result_rules.py` (regras 10, 11 e 19).
+- `app/modules/matching/`: os mesmos quatro, `analysis_flow.py` (o fluxo), `scoring.py` (nota, faixa e pontos), `experience_time.py` (soma de períodos) e `result_rules.py` (regras 11, 12 e 20).
 - `app/agents/orchestrator.py`: `run_checked`.
 - `app/agents/job_analyst/` e `app/agents/matching/`: `agent.py`, `prompts.py`, `contract.py` e `checks.py`.
 
@@ -300,7 +301,7 @@ class JobAnalysis(BaseModel):
     requirements: list[JobRequirement]
 ```
 
-**Matching Agent.** Entrada: os requisitos numerados e o currículo em JSON, sem os dados da regra 13. Saída:
+**Matching Agent.** Entrada: os requisitos numerados e o currículo em JSON, sem os dados da regra 14. Saída:
 
 ```python
 class Evidence(BaseModel):
@@ -411,14 +412,14 @@ Backend (LLM simulado ou gravado, sem rede):
 - nota: pesos, meio ponto para cima (74,5 vira 75), somas por tipo, removidos, `not_assessable`, sem nota, limites das faixas (49, 50, 74 e 75) e pontos;
 - períodos: sobreposição, emprego atual, ano sem mês, sem início, limites da metade e do total;
 - checagens: um teste por motivo de reprovação e por código de incerteza; trecho não encontrado não é gravado; requisito repetido é descartado;
-- regras 10 e 11: o motivo acompanha a classificação; tempo abaixo da metade mantém as evidências;
+- regras 11 e 12: o motivo acompanha a classificação; tempo abaixo da metade mantém as evidências;
 - orquestrador: aprova de primeira, corrige na segunda, devolve como incerto, nunca faz a terceira chamada;
 - fluxo: grava requisitos e itens; nova tentativa não repete o Job Analyst nem duplica itens; não é vaga; sem requisitos;
 - nova análise: herda duas das respostas, não herda a contestação, traz a nota anterior; a análise antiga aponta a mais recente;
 - listas: estado da vaga nas três situações, ordem das vagas e filtro `status`;
 - rotas: criação com execução ativa e com a fila fora sem sobrar linha; currículo não confirmado; correção da vaga muda a nota; exclusões apagam análises, execuções e chamadas;
 - isolamento: 404 em todas as rotas para outra pessoa;
-- os dados da regra 13 não aparecem no prompt do Matching Agent.
+- os dados da regra 14 não aparecem no prompt do Matching Agent.
 
 Frontend (Vitest): validação do formulário, textos de erros, ordem dos cartões, aviso de obrigatórios no singular e no plural, textos da nota.
 
@@ -442,4 +443,56 @@ Nenhuma.
 
 ## Como funciona
 
-Preenchido após a implementação.
+A análise é assíncrona: a API grava vaga, análise e execução, enfileira e responde; o worker roda o fluxo `match.analyze` e a tela acompanha pelo SSE do módulo 3.
+
+| Parte | Onde está |
+|---|---|
+| Rotas e regras das análises | `api/app/modules/matching/` (`service.py` grava, `reading.py` monta as respostas) |
+| Vagas e requisitos | `api/app/modules/jobs/` |
+| Fluxo `match.analyze` | `api/app/modules/matching/analysis_flow.py` |
+| Agentes e suas checagens | `api/app/agents/job_analyst/` e `api/app/agents/matching/` |
+| Segunda tentativa com os problemas apontados | `api/app/agents/orchestrator.py` |
+| Nota, soma de períodos e regras 11 e 12 | `scoring.py`, `experience_time.py` e `result_rules.py`, em `matching/` |
+| Nova análise, acompanhamento e resultado | `web/src/features/matching/` (`new-match/`, `progress/`, `result/`) |
+| Vagas e painel | `web/src/features/matching/jobs/` e `web/src/features/dashboard/` |
+
+O que o código não deixa óbvio:
+
+- A nota não é gravada. Ela é calculada a cada leitura, por isso corrigir a vaga muda a nota de todas as análises dela.
+- `GET /jobs` é respondido pelo módulo `matching`, porque a lista mostra o resultado da análise e `jobs` não conhece análises.
+- Respostas e correções da mesma análise são gravadas uma por vez no navegador (`scope` do TanStack Query). Sem isso, uma resposta atrasada esconderia o clique seguinte.
+- Lista de vagas, vaga e painel consultam a API a cada 3 segundos só enquanto há análise em andamento.
+- Em `replay`, só têm resposta gravada os pares `tech-junior` e `tech-senior` de `evals/matching/`.
+
+### Linha de base da avaliação
+
+Os 6 pares de `evals/matching/`, rodados uma vez em 2026-12-21 com `gemini-3.5-flash-lite`, em `record`, pela fila e pelo worker. As gravações não foram versionadas.
+
+| Par | Classificações iguais ao gabarito | Nota | Nota do gabarito | Tokens (entrada + saída) | Duração |
+|---|---|---|---|---|---|
+| dados-junior | 8 de 10 | 73 | 63 | 1.891 + 1.382 | 7,9 s |
+| dados-pleno | 8 de 11 | 82 | 76 | 1.981 + 1.564 | 19,6 s |
+| dados-senior | 9 de 11 | 71 | 71 | 2.021 + 1.749 | 10,9 s |
+| tech-junior | 9 de 10 | 86 | 81 | 2.005 + 1.470 | 10,7 s |
+| tech-pleno | 8 de 10 | 81 | 72 | 2.028 + 1.803 | 5,6 s |
+| tech-senior | 9 de 10 | 84 | 86 | 2.030 + 1.728 | 11,4 s |
+
+- **Job Analyst:** achou os 62 requisitos, todos com o tipo e o tempo mínimo certos, e 59 com a mesma categoria. Trouxe um a mais: "trabalho remoto", em `tech-pleno`.
+- **Matching Agent:** 51 de 62 classificações iguais (82%). A nota ficou, em média, 5 pontos distante da do gabarito, e a faixa mudou em um par (`tech-pleno`).
+- **Checagens:** nenhuma resposta foi reprovada, então cada análise fez 2 chamadas com resposta. Não houve citação com palavras trocadas (risco 1).
+- **Falhas do provedor:** duas respostas 503 em `tech-senior`, resolvidas pela nova tentativa. A duração soma as tentativas, sem a espera entre elas.
+
+Depois da D-160 e do gabarito revisto pela D-162, as mesmas respostas gravadas dão 55 de 62 (89%): `dados-pleno` vai a 88 e `dados-senior` a 76, porque as outras diferenças puxam a nota para cima.
+
+As 11 diferenças da rodada:
+
+| O que aconteceu | Casos |
+|---|---|
+| Mais generoso que o gabarito, `meets` em vez de `partial` | Excel avançado, SQL (2), microsserviços, 2 anos em engenharia de dados (contou os empregos de analista) |
+| Idioma abaixo do nível pedido veio `partial`, e o gabarito dizia `missing`. O gabarito passou a `partial` (D-162) | Inglês (2) |
+| Competência que está na lista do currículo veio `missing`, contra a regra 11. Corrigido em código (D-160) | Airflow, MLflow |
+| `not_assessable` em vez de `partial` ou `meets` | Boa comunicação, plantão em fins de semana |
+
+Limites conhecidos:
+
+- O modelo varia entre rodadas. Com o prompt da D-162, `tech-junior` e `tech-senior` foram gravados de novo: o idioma não mudou, mas o Git de `tech-junior` passou a citar a lista de competências em vez do projeto, e a regra 11 o fez `partial`. A variação ainda não foi medida.

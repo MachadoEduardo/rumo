@@ -9,7 +9,7 @@ function resume(
   status: ResumeStatus,
   confirmed_at: string | null = null,
 ): ResumeSummary {
-  return { id, title: id, file_type: "pdf", created_at: "", status, confirmed_at };
+  return { id, title: id, file_type: "pdf", created_at: "", status, confirmed_at, match_count: 0 };
 }
 
 describe("confirmedResumes", () => {

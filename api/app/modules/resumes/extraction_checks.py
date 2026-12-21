@@ -1,9 +1,9 @@
 """What the code adds to the Resume Parser's answer. Nothing here fails the import: what looks
 wrong becomes a warning for the person to review."""
 
-import re
 from datetime import date
 
+from app.agents.quotes import mentions
 from app.agents.resume_parser.contract import (
     ExtractionWarning,
     ParsedResume,
@@ -61,12 +61,6 @@ def skills_with_evidence(parsed: ParsedResume) -> list[Skill]:
         return "explicitly_listed"
 
     return [skill.model_copy(update={"evidence": evidence_of(skill)}) for skill in parsed.skills]
-
-
-def mentions(text: str, name: str) -> bool:
-    """Whole names only: "Java" is not in "JavaScript", nor "C" in "C++"."""
-    pattern = rf"(?<!\w){re.escape(name.strip())}(?![\w+#])"
-    return re.search(pattern, text, re.IGNORECASE) is not None
 
 
 def is_before(first: str, second: str) -> bool:

@@ -169,6 +169,9 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-157 | Cada módulo concluído ganha uma tag do git |
 | D-158 | O fluxo principal do MVP 1 vem primeiro, para ser testado inteiro: módulo 6, depois módulo 8, depois as correções do teste. A avaliação (módulo 7), a infraestrutura e as refatorações (D-155, D-156, tipos gerados do OpenAPI) ficam para depois |
 | D-159 | A regra da competência só listada (D-106) vale também para requisito de experiência sem tempo mínimo, porque o modelo classifica "experiência com React" ora como técnico, ora como experiência |
+| D-160 | Requisito técnico ou de experiência sem tempo mínimo que o modelo deu como `missing` vira `partial` quando o nome de uma competência só listada aparece no texto dele. O código decide, sem nova chamada, porque na avaliação o modelo negou duas competências que estavam na lista e escreveu um motivo falso |
+| D-161 | A landing segue a opção "a prova vem primeiro": a abertura mostra um trecho do currículo ligado a uma conclusão, a comparação entre vagas fica na demonstração e a chamada final forma um bloco só com o rodapé. As duas propostas foram desenhadas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
+| D-162 | Idioma em nível abaixo do pedido é `partial`, porque a pessoa tem parte do que a vaga pede. Sem o idioma no currículo, `missing`. Mudou duas respostas do gabarito |
 
 ## Pendentes
 

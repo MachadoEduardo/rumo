@@ -8,7 +8,6 @@ import { useEffect } from "react";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { useExecutionStream } from "@/shared/executions/hooks/use-execution-stream";
-import { isApiError } from "@/shared/lib/api-client";
 import { Button } from "@/shared/ui/button";
 
 import { deleteJob, type MatchDetail, matchQueryKey } from "../api";
@@ -26,9 +25,7 @@ function useFixText(match: MatchDetail) {
         description: match.job_description,
         resumeId: match.resume_id,
       });
-      await deleteJob(match.job_id).catch((error: unknown) => {
-        if (!isApiError(error, "job_not_found")) throw error;
-      });
+      await deleteJob(match.job_id);
     },
     onSuccess: () => router.replace("/analises/nova"),
     onError: dropJobDraft,
@@ -84,7 +81,7 @@ export function FollowedMatch({
       onFixText={() => user && fixingText.mutate(user.id)}
       isFixingText={fixingText.isPending || fixingText.isSuccess}
       fixTextError={fixingText.isError ? "Não deu para apagar a vaga. Tente de novo." : null}
-      back={{ href: "/painel", label: "Painel" }}
+      back={{ href: "/vagas", label: "Vagas" }}
       focusTitle={hasRetried}
     />
   );

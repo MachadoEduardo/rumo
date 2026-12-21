@@ -9,13 +9,16 @@ import { SIGN_UP_HREF } from "../landing-links";
 
 export function FinalCtaSection() {
   return (
-    <section aria-labelledby="final-cta-title" className="py-16 md:py-24">
+    <section
+      aria-labelledby="final-cta-title"
+      className="relative overflow-hidden bg-linear-to-b from-navy-gradient-end to-navy py-16 text-white md:py-24"
+    >
+      <div aria-hidden="true" className="bg-dots-inverse absolute inset-0" />
       <Container>
-        <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-navy to-navy-gradient-end px-6 py-14 text-white md:px-14 md:py-20">
-          <div aria-hidden="true" className="bg-dots-inverse absolute inset-0" />
+        <div className="relative">
           <FlightTrail />
 
-          <div className="relative max-w-xl">
+          <div className="relative max-w-xl py-4">
             <h2
               id="final-cta-title"
               className="text-3xl leading-10 font-extrabold md:text-4xl md:leading-12"
@@ -26,7 +29,7 @@ export function FinalCtaSection() {
               Envie o currículo, cole a vaga e veja cada requisito com a sua evidência.
             </p>
             <Button size="lg" variant="inverse" asChild className="mt-8 w-full sm:w-auto">
-              <Link href={SIGN_UP_HREF}>
+              <Link href={SIGN_UP_HREF} data-final-cta>
                 Analisar meu currículo
                 <ArrowRight />
               </Link>

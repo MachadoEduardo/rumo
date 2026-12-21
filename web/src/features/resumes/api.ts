@@ -12,6 +12,7 @@ export type ResumeSummary = {
   created_at: string;
   status: ResumeStatus;
   confirmed_at: string | null;
+  match_count: number;
 };
 
 export type ResumeDetail = ResumeSummary & {

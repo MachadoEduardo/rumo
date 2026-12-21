@@ -36,7 +36,7 @@ export function HowItWorksSection() {
     <section
       id="como-funciona"
       aria-labelledby="how-it-works-title"
-      className="scroll-mt-16 pt-4 pb-16 md:pt-8 md:pb-24"
+      className="scroll-mt-16 pt-4 md:pt-8"
     >
       <Container>
         <h2
@@ -46,13 +46,15 @@ export function HowItWorksSection() {
           Do currículo ao diagnóstico em quatro passos
         </h2>
 
-        <ol className="mt-10 grid grid-cols-1 gap-6 md:mt-14 md:grid-cols-2">
+        <ol className="mt-6 grid grid-cols-1 md:mt-14 md:grid-cols-2 md:gap-6">
           {steps.map(({ title, description, Illustration }, index) => (
             <li
               key={title}
-              className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5"
+              className="flex flex-col gap-5 border-t border-border py-4 md:rounded-2xl md:border md:bg-card md:p-5"
             >
-              <Illustration />
+              <div className="hidden md:block">
+                <Illustration />
+              </div>
               <div className="flex gap-3">
                 <span
                   aria-hidden="true"

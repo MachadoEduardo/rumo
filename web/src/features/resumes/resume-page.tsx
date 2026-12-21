@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { LoadError } from "@/shared/components/load-error";
-import { ApiError, isSessionExpired } from "@/shared/lib/api-client";
+import { isMissing, isSessionExpired } from "@/shared/lib/api-client";
 
 import { ResumeImport } from "./components/resume-import";
 import { ReviewPreview } from "./components/review-preview";
@@ -24,11 +24,6 @@ export function ResumePageSkeleton() {
       <ReviewPreview isReading />
     </div>
   );
-}
-
-/** 422 is an address whose id is not even valid. */
-function isMissing(error: unknown): boolean {
-  return error instanceof ApiError && (error.status === 404 || error.status === 422);
 }
 
 type ResumePageProps = {

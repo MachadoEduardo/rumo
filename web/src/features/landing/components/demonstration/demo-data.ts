@@ -114,3 +114,10 @@ export function numberAnnotations(annotations: Annotation[]): NumberedAnnotation
     annotation.termKey ? { ...annotation, marker: nextMarker++ } : annotation,
   );
 }
+
+export function findResumeLine(termKey: ResumeTermKey): ResumeText {
+  const lines = [exampleResume.summary, ...exampleResume.experience.bullets];
+  return lines.find((line) =>
+    line.some((part) => typeof part !== "string" && part.key === termKey),
+  )!;
+}

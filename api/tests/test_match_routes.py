@@ -211,7 +211,7 @@ def test_analyzing_again_shows_the_previous_score_and_the_newer_analysis(
     second = signed_in.get(f"/matches/{again['id']}").json()
     old = signed_in.get(f"/matches/{first['id']}").json()
 
-    assert (second["score"], second["previous_score"], second["newer_match_id"]) == (0, 83, None)
+    assert (second["score"], second["previous_score"], second["newer_match_id"]) == (17, 83, None)
     assert old["newer_match_id"] == second["id"]
 
 

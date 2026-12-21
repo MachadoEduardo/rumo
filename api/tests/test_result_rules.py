@@ -58,8 +58,9 @@ def rules(
     answer: RequirementAssessment,
     category: str = "technical",
     min_months: int | None = None,
+    text: str = "Requisito",
 ) -> ItemResult:
-    return apply_rules(answer, RequirementCategory(category), min_months, RESUME, TODAY)
+    return apply_rules(answer, text, RequirementCategory(category), min_months, RESUME, TODAY)
 
 
 @pytest.mark.parametrize(
@@ -110,6 +111,32 @@ def test_the_models_classification_and_reason_stay(evidence: list[Evidence], cat
 
     assert result.classification == Classification.MEETS
     assert result.reason == "Motivo do modelo."
+
+
+@pytest.mark.parametrize("category", ["technical", "experience"])
+def test_missing_requirement_named_in_the_skill_list_is_partial(category: str) -> None:
+    result = rules(assessment("missing"), category, text="Imagens com docker")
+
+    assert result == ItemResult(
+        Classification.PARTIAL,
+        LISTED_SKILL_ONLY_REASON,
+        [Evidence(path="skills.0", quote="Docker")],
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "category"),
+    [
+        ("Docker Swarm em produção", "language"),
+        ("Dockerfile", "technical"),
+        ("Python para dados", "technical"),
+    ],
+    ids=["not about using a tool", "only part of a word", "skill shown in an experience"],
+)
+def test_missing_stays_missing(text: str, category: str) -> None:
+    result = rules(assessment("missing"), category, text=text)
+
+    assert result == ItemResult(Classification.MISSING, "Motivo do modelo.", [])
 
 
 @pytest.mark.parametrize(

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 
 import { Container } from "../components/container";
-import { ResultMockup } from "@/shared/components/diagnosis/result-mockup";
+import { ProofCard } from "../components/hero/proof-card";
 import { SIGN_UP_HREF } from "../landing-links";
 
 export function HeroSection() {
@@ -24,18 +24,18 @@ export function HeroSection() {
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button size="lg" asChild>
-              <Link href={SIGN_UP_HREF}>
+              <Link href={SIGN_UP_HREF} data-hero-cta>
                 Analisar meu currículo
                 <ArrowRight />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant="outline" asChild className="hidden sm:inline-flex">
               <a href="#demonstracao">Ver um exemplo</a>
             </Button>
           </div>
         </div>
 
-        <ResultMockup className="mt-12 lg:mt-0" />
+        <ProofCard />
       </Container>
     </section>
   );

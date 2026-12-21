@@ -15,6 +15,7 @@ import {
 import { Button } from "@/shared/ui/button";
 
 import type { ResumeSummary } from "../api";
+import { deletionText } from "../deletion-text";
 import { useDeleteResume } from "../hooks/use-resumes";
 
 type DeleteResumeDialogProps = {
@@ -60,7 +61,7 @@ export function DeleteResumeDialog({
           Excluir {resume.title}?
         </AlertDialogTitle>
         <AlertDialogDescription className="mt-2">
-          O arquivo e os dados deste currículo serão apagados. Não dá para desfazer.
+          {deletionText(resume.match_count)}
         </AlertDialogDescription>
 
         <AlertDialogFooter>

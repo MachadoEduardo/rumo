@@ -30,6 +30,7 @@ const alreadyRead: ResumeDetail = {
   extraction: resumeWithoutWarnings,
   confirmed_content: null,
   confirmed_at: null,
+  match_count: 0,
 };
 
 function openPage(resume: ResumeDetail): string {

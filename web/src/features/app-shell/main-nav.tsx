@@ -8,22 +8,15 @@ import { cn } from "@/shared/lib/utils";
 const links = [
   { href: "/painel", label: "Painel" },
   { href: "/curriculos", label: "Currículos" },
-];
-
-/** "Vagas" joins the menu above when /vagas exists. Until then only the prototypes show it. */
-const prototypeLinks = [
-  { href: "/prototipos/painel", label: "Painel" },
-  { href: "/curriculos", label: "Currículos" },
-  { href: "/prototipos/vagas", label: "Vagas" },
+  { href: "/vagas", label: "Vagas" },
 ];
 
 export function MainNav() {
   const pathname = usePathname();
-  const shownLinks = pathname.startsWith("/prototipos/") ? prototypeLinks : links;
 
   return (
     <nav aria-label="Principal" className="flex items-center sm:gap-1">
-      {shownLinks.map(({ href, label }) => {
+      {links.map(({ href, label }) => {
         const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link

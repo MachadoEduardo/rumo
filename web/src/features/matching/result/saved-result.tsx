@@ -30,7 +30,7 @@ export function SavedResult({ match, focusTitle }: SavedResultProps) {
       onAnalyzeAgain={() => analyzingAgain.mutate()}
       isAnalyzingAgain={analyzingAgain.isPending || analyzingAgain.isSuccess}
       focusTitle={focusTitle}
-      back={{ href: "/painel", label: "Painel" }}
+      back={{ href: "/vagas", label: "Vagas" }}
       hrefs={{
         resume: `/curriculos/${match.resume_id}`,
         newMatch: "/analises/nova",

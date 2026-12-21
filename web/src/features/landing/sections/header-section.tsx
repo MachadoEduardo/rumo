@@ -4,8 +4,9 @@ import { Logo } from "@/shared/components/brand/logo";
 import { Button } from "@/shared/ui/button";
 
 import { Container } from "../components/container";
+import { HeaderCta } from "../components/header-cta";
 import { MobileMenu } from "../components/mobile-menu";
-import { SIGN_IN_HREF, SIGN_UP_HREF, sectionLinks } from "../landing-links";
+import { SIGN_IN_HREF, sectionLinks } from "../landing-links";
 
 const focusRing = "focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none";
 
@@ -43,9 +44,7 @@ export function HeaderSection() {
           <Button variant="ghost" asChild className="hidden lg:inline-flex">
             <Link href={SIGN_IN_HREF}>Entrar</Link>
           </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link href={SIGN_UP_HREF}>Analisar meu currículo</Link>
-          </Button>
+          <HeaderCta />
           <div className="lg:hidden">
             <MobileMenu />
           </div>

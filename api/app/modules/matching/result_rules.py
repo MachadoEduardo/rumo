@@ -5,6 +5,7 @@ from datetime import date
 
 from app.agents.matching.checks import is_quoted_from_resume, resume_item
 from app.agents.matching.contract import Evidence, RequirementAssessment
+from app.agents.quotes import mentions
 from app.agents.resume_parser.contract import ParsedResume, Skill
 from app.modules.jobs.models import RequirementCategory
 from app.modules.matching.experience_time import total_months
@@ -38,8 +39,16 @@ def is_only_listed_skill(resume: ParsedResume, evidence: Evidence) -> bool:
     return isinstance(item, Skill) and item.evidence == "explicitly_listed"
 
 
+def listed_skill_named_in(resume: ParsedResume, requirement_text: str) -> Evidence | None:
+    for index, skill in enumerate(resume.skills):
+        if skill.evidence == "explicitly_listed" and mentions(requirement_text, skill.name):
+            return Evidence(path=f"skills.{index}", quote=skill.name)
+    return None
+
+
 def apply_rules(
     assessment: RequirementAssessment,
+    requirement_text: str,
     category: RequirementCategory,
     min_experience_months: int | None,
     resume: ParsedResume,
@@ -59,4 +68,9 @@ def apply_rules(
     )
     if classification == Classification.MEETS and is_listed_only:
         return ItemResult(Classification.PARTIAL, LISTED_SKILL_ONLY_REASON, evidence)
+    # The model sometimes says a skill is missing when the resume lists it.
+    if classification == Classification.MISSING and category in CATEGORIES_THAT_NEED_USE:
+        listed = listed_skill_named_in(resume, requirement_text)
+        if listed:
+            return ItemResult(Classification.PARTIAL, LISTED_SKILL_ONLY_REASON, [listed])
     return ItemResult(classification, assessment.reason, evidence)

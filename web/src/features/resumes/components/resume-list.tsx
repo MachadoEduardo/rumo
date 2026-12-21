@@ -10,8 +10,7 @@ import { ResumeStatusText } from "./resume-status-text";
 
 type ResumeListProps = {
   resumes: ResumeSummary[];
-  /** Without it the items have no menu. */
-  onDelete?: (resume: ResumeSummary, menuButton: HTMLElement | null) => void;
+  onDelete: (resume: ResumeSummary, menuButton: HTMLElement | null) => void;
 };
 
 export function ResumeList({ resumes, onDelete }: ResumeListProps) {
@@ -45,9 +44,7 @@ export function ResumeList({ resumes, onDelete }: ResumeListProps) {
               <ResumeStatusText status={resume.status} />
             </div>
           </div>
-          {onDelete && (
-            <ResumeMenu resume={resume} onDelete={(button) => onDelete(resume, button)} />
-          )}
+          <ResumeMenu resume={resume} onDelete={(button) => onDelete(resume, button)} />
         </li>
       ))}
     </ul>

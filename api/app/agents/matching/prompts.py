@@ -18,6 +18,7 @@ classification
 - "partial": mostra parte do que é pedido, ou algo próximo.
 - "missing": não mostra.
 - "not_assessable": um currículo não permite avaliar. Só vale para "behavioral" e "availability".
+Idioma em nível abaixo do pedido é "partial"; idioma que o currículo não cita é "missing".
 Use apenas o que está no currículo. Não presuma o que ele não diz.
 
 evidence

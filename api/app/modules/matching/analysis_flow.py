@@ -171,6 +171,7 @@ def save_items(
     for requirement in requirements:
         result = apply_rules(
             assessed[requirement.position],
+            requirement.text,
             requirement.category,
             requirement.min_experience_months,
             resume,

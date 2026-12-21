@@ -33,7 +33,7 @@ export function FaqSection() {
       className="scroll-mt-16 border-t border-border bg-surface py-16 md:py-24"
     >
       <Container className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-        <h2 id="faq-title" className="text-3xl leading-10 font-extrabold md:text-4xl md:leading-12">
+        <h2 id="faq-title" className="text-2xl leading-8 font-extrabold md:text-3xl md:leading-10">
           Perguntas frequentes
         </h2>
 

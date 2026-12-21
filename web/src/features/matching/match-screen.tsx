@@ -7,17 +7,12 @@ import { toast } from "sonner";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { LoadError } from "@/shared/components/load-error";
 import { toastExecutionError } from "@/shared/executions/toast-execution-error";
-import { ApiError, isSessionExpired } from "@/shared/lib/api-client";
+import { isMissing, isSessionExpired } from "@/shared/lib/api-client";
 
 import { useMatch, useRetryMatch } from "./hooks/use-match";
 import { FollowedMatch, MatchNotStarted } from "./progress/followed-match";
 import { ResultSkeleton } from "./result/components/result-skeleton";
 import { SavedResult } from "./result/saved-result";
-
-/** 422 is an address whose id is not even valid. */
-function isMissing(error: unknown): boolean {
-  return error instanceof ApiError && (error.status === 404 || error.status === 422);
-}
 
 export function MatchScreen({ matchId }: { matchId: string }) {
   const router = useRouter();

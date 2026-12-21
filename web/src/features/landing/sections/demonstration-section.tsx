@@ -12,13 +12,13 @@ export function DemonstrationSection() {
         <div className="mx-auto max-w-2xl text-center">
           <h2
             id="demonstration-title"
-            className="text-3xl leading-10 font-extrabold md:text-4xl md:leading-12"
+            className="text-3xl leading-10 font-extrabold md:text-5xl md:leading-14"
           >
             Cada conclusão mostra de onde veio
           </h2>
           <p className="mt-4 text-lg leading-7 text-muted-foreground">
-            O mesmo currículo avaliado para duas vagas. Os números no currículo ligam cada trecho à
-            conclusão que ele sustenta.
+            O mesmo currículo avaliado para duas vagas. Cada trecho aparece ligado à conclusão que
+            ele sustenta.
           </p>
         </div>
 
