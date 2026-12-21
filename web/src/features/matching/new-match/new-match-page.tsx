@@ -5,6 +5,7 @@ import { CircleAlert, CircleCheck, Loader2 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
+import { FollowLink } from "@/shared/executions/components/follow-link";
 import { Button } from "@/shared/ui/button";
 
 import { JobDescriptionField } from "./components/job-description-field";
@@ -129,7 +130,10 @@ export function NewMatchPage({
                 className="mt-0.5 size-5 shrink-0"
                 strokeWidth={1.75}
               />
-              {creating.error.message}
+              <span>
+                {creating.error.message}
+                <FollowLink error={creating.error} />
+              </span>
             </p>
           )}
           {/* Not "disabled", which would drop the focus of who uses the keyboard. */}

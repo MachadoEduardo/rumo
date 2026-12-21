@@ -7,6 +7,10 @@ from app.modules.auth.router import router as auth_router
 from app.modules.executions.error_handlers import ERROR_HANDLERS as EXECUTION_ERRORS
 from app.modules.executions.router import router as executions_router
 from app.modules.health.router import router as health_router
+from app.modules.jobs.router import router as jobs_router
+from app.modules.matching.error_handlers import ERROR_HANDLERS as MATCHING_ERRORS
+from app.modules.matching.router import job_list_router
+from app.modules.matching.router import router as matches_router
 from app.modules.resumes.error_handlers import ERROR_HANDLERS as RESUME_ERRORS
 from app.modules.resumes.router import router as resumes_router
 
@@ -15,13 +19,21 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Rumo API",
         version="0.1.0",
-        exception_handlers={**AUTH_ERRORS, **EXECUTION_ERRORS, **RESUME_ERRORS},
+        exception_handlers={
+            **AUTH_ERRORS,
+            **EXECUTION_ERRORS,
+            **RESUME_ERRORS,
+            **MATCHING_ERRORS,
+        },
     )
     app.add_exception_handler(RequestValidationError, describe_invalid_request)
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(executions_router)
     app.include_router(resumes_router)
+    app.include_router(job_list_router)
+    app.include_router(jobs_router)
+    app.include_router(matches_router)
     return app
 
 

@@ -3,6 +3,15 @@ from typing import Literal
 from pydantic import BaseModel
 
 
+class RequirementToAssess(BaseModel):
+    """What the Matching Agent is told about each requirement."""
+
+    position: int
+    text: str
+    category: str
+    min_experience_months: int | None
+
+
 class Evidence(BaseModel):
     path: str
     quote: str

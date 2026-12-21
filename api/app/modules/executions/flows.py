@@ -122,3 +122,5 @@ class Flow:
     flow_type: str
     step_keys: tuple[str, ...]
     run: Callable[[ExecutionContext], None]
+    find_subject: Callable[[Session, UUID], UUID | None] | None = None
+    """From an execution id to what it works on, such as a resume or a match."""

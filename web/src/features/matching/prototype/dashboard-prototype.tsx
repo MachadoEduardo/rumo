@@ -16,7 +16,7 @@ import {
 import { PrototypeControls } from "./prototype-controls";
 
 const RESUMES = "/curriculos";
-const NEW_MATCH = "/prototipos/analises/nova";
+const NEW_MATCH = "/analises/nova";
 
 type Sample = Pick<
   ComponentProps<typeof MatchesDashboard>,

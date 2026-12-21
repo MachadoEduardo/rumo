@@ -53,6 +53,8 @@ type ReviewPageProps = {
   onUnsavedChange?: (review: KeptReview) => void;
   /** For who gets here from the import, where the button that had the focus is gone. */
   focusTitle?: boolean;
+  /** Takes the place of the save bar while there is nothing to save. */
+  confirmedBar: ReactNode;
 };
 
 function useLeaveWarning(hasChanges: boolean) {
@@ -73,6 +75,7 @@ export function ReviewPage({
   keptReview,
   onUnsavedChange,
   focusTitle = false,
+  confirmedBar,
 }: ReviewPageProps) {
   const [draft, setDraft] = useState(() => keptReview?.draft ?? createDraft(content));
   const [savedDraft, setSavedDraft] = useState(keptReview?.savedDraft ?? draft);
@@ -81,10 +84,13 @@ export function ReviewPage({
   const addedItems = useRef(keptReview?.addedItems ?? 0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const saving = useMutation({ mutationFn: save });
+  const [hasJustSaved, setHasJustSaved] = useState(false);
+  const confirmedBarRef = useRef<HTMLDivElement>(null);
 
   const { sections, warnings } = draft;
   const hasChanges = sections !== savedDraft.sections;
   const canSave = !wasConfirmed || hasChanges;
+  const showsConfirmedBar = !canSave && !saving.isPending;
   useLeaveWarning(hasChanges);
   const offerUndo = useUndoToasts();
 
@@ -97,6 +103,13 @@ export function ReviewPage({
     window.scrollTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({ preventScroll: true });
   }, [focusTitle]);
+
+  // The button that had the focus gave its place to the next step.
+  useEffect(() => {
+    if (hasJustSaved && showsConfirmedBar) {
+      confirmedBarRef.current?.querySelector("button")?.focus({ preventScroll: true });
+    }
+  }, [hasJustSaved, showsConfirmedBar]);
 
   function nextId(section: SectionKey) {
     addedItems.current += 1;
@@ -153,6 +166,7 @@ export function ReviewPage({
         setDraft((current) => (current.sections === draft.sections ? settled : current));
         setSavedDraft(settled);
         setWasConfirmed(true);
+        setHasJustSaved(true);
         toast.success(wasConfirmed ? "Alterações salvas" : "Dados confirmados");
       },
       onError: (error) => toast.error(error.message),
@@ -247,32 +261,38 @@ export function ReviewPage({
         <ItemSection {...sectionProps(certificationSection)} />
       </div>
 
-      <div className="sticky bottom-0 z-30 -mx-5 mt-6 border-t border-border bg-background/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:mx-0 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-0">
-        <p
-          aria-live="polite"
-          className="flex items-center gap-2 text-sm leading-5 text-muted-foreground max-sm:mb-2 max-sm:justify-center"
-        >
-          {wasConfirmed && !hasChanges && (
-            <CircleCheck aria-hidden="true" className="size-5 text-success" strokeWidth={1.75} />
-          )}
-          {statusText()}
-        </p>
-        <Button
-          size="lg"
-          onClick={canSave && !saving.isPending ? confirm : undefined}
-          aria-disabled={!canSave || saving.isPending}
-          className="w-full sm:w-auto"
-        >
-          {saving.isPending && (
-            <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-          )}
-          {saving.isPending
-            ? "Salvando..."
-            : wasConfirmed
-              ? "Salvar alterações"
-              : "Confirmar dados"}
-        </Button>
-      </div>
+      {showsConfirmedBar ? (
+        <div ref={confirmedBarRef} className="contents">
+          {confirmedBar}
+        </div>
+      ) : (
+        <div className="sticky bottom-0 z-30 -mx-5 mt-6 border-t border-border bg-background/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:mx-0 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-0">
+          <p
+            aria-live="polite"
+            className="flex items-center gap-2 text-sm leading-5 text-muted-foreground max-sm:mb-2 max-sm:justify-center"
+          >
+            {wasConfirmed && !hasChanges && (
+              <CircleCheck aria-hidden="true" className="size-5 text-success" strokeWidth={1.75} />
+            )}
+            {statusText()}
+          </p>
+          <Button
+            size="lg"
+            onClick={canSave && !saving.isPending ? confirm : undefined}
+            aria-disabled={!canSave || saving.isPending}
+            className="w-full sm:w-auto"
+          >
+            {saving.isPending && (
+              <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+            )}
+            {saving.isPending
+              ? "Salvando..."
+              : wasConfirmed
+                ? "Salvar alterações"
+                : "Confirmar dados"}
+          </Button>
+        </div>
+      )}
 
       {openDialog}
     </div>

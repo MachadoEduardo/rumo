@@ -59,7 +59,15 @@ def test_list_shows_the_newest_first_with_each_status(signed_in: TestClient, db:
         (ready, "ready_for_review"),
         (confirmed, "confirmed"),
     ]
-    assert set(resumes[0]) == {"id", "title", "file_type", "created_at", "status"}
+    assert set(resumes[0]) == {
+        "id",
+        "title",
+        "file_type",
+        "created_at",
+        "status",
+        "match_count",
+        "confirmed_at",
+    }
 
 
 def test_detail_shows_the_import_and_then_the_extraction(

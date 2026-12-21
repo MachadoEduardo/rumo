@@ -16,7 +16,7 @@ import { PrototypeControls } from "./prototype-controls";
 const REQUEST_MS = 700;
 const LIST = "#lista";
 const JOB = "#vaga-";
-const NEW_MATCH = "/prototipos/analises/nova";
+const NEW_MATCH = "/analises/nova";
 
 type ListView = { label: string; list: JobDetail[] | "loading" | "error" };
 type JobView = { label: string; job: JobDetail | "loading" | "error" | "not-found" };

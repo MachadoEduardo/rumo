@@ -123,7 +123,7 @@ Excluir um currículo ou uma vaga apaga as análises ligadas e as execuções de
 **Classificação**
 8. Na resposta do agente, `meets` e `partial` exigem ao menos uma evidência; `missing` e `not_assessable` não têm nenhuma. Em requisito com tempo mínimo, quem decide é a regra 11, e esta não se aplica.
 9. `not_assessable` só vale para `behavioral` e `availability`.
-10. Requisito `technical` cuja única evidência está na lista de competências vira `partial`, se a competência estiver marcada como `explicitly_listed` (D-095, D-106). Quando isso muda a classificação, o código também escreve o motivo: "Aparece só na lista de competências, sem experiência ou projeto que mostre o uso."
+10. Requisito `technical`, ou `experience` sem tempo mínimo, cuja única evidência está na lista de competências vira `partial`, se a competência estiver marcada como `explicitly_listed` (D-095, D-106, D-159). Quando isso muda a classificação, o código também escreve o motivo: "Aparece só na lista de competências, sem experiência ou projeto que mostre o uso."
 11. Requisito com tempo mínimo é classificado pelo código: `meets` com o tempo pedido, `partial` a partir da metade e `missing` abaixo disso. Só experiências contam, porque projetos não têm datas no contrato. O motivo escrito pelo modelo é descartado, e a tela mostra a conta. As evidências das experiências contadas ficam, mesmo quando o resultado é `missing`.
 12. Soma de períodos: meses sobrepostos contam uma vez; o mês final é incluído; fim nulo vale até a data da análise; ano sem mês conta como julho; experiência sem início não conta.
 13. Nome, e-mail, telefone e links não são enviados ao Matching Agent, que não precisa deles.
@@ -169,6 +169,8 @@ A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou 
 | Excluir durante a análise | 409 | `execution_in_progress` | Há uma análise em andamento. Espere terminar para excluir. |
 | Vaga inexistente ou de outra pessoa | 404 | `job_not_found` | Não encontramos essa vaga. |
 | Análise inexistente ou de outra pessoa | 404 | `match_not_found` | Não encontramos essa análise. |
+| Requisito que não é da análise ou da vaga | 404 | `match_item_not_found`, `requirement_not_found` | Não encontramos esse requisito. |
+| Resposta a requisito que não é lacuna | 422 | `item_not_a_gap` | Só dá para responder a um requisito que falta ou é atendido em parte. |
 | Não é vaga (na execução) | etapa falha | `not_a_job_posting` | O texto não parece ser de uma vaga. Cole a descrição com os requisitos. |
 | Vaga sem requisitos (na execução) | etapa falha | `job_without_requirements` | Não encontramos requisitos no texto. Confira se a descrição está completa. |
 
@@ -251,7 +253,7 @@ O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`
 |---|---|---|
 | `POST /matches` | `resume_id` e `job_description`, ou `resume_id` e `job_id` | 201 com a análise |
 | `GET /matches` | `job_id`, `status` e `limit`, opcionais | Lista, da mais nova à mais antiga: vaga, currículo, estado e nota |
-| `GET /matches/{id}` | | Vaga (com o texto colado), currículo, execução, nota, faixa, `score_parts`, itens, nota anterior, aviso de currículo alterado e `newer_match_id` |
+| `GET /matches/{id}` | | Vaga (com o texto colado), currículo, execução, nota, faixa, `score_parts`, itens, nota anterior, aviso de currículo alterado, `newer_match_id` e `requirement_count` |
 | `POST /matches/{id}/retries` | | 201; só quando a última execução falhou. A nova substitui a que falhou |
 | `PUT /matches/{id}/items/{item_id}/answer` | `answer`, que pode ser nulo | 200 com a análise; 422 se o item não é lacuna |
 | `GET /jobs` | | Lista, da cadastrada mais nova à mais antiga: cargo, empresa, data, número de análises e `latest_match` (estado e nota), nulo sem análise |
@@ -263,11 +265,12 @@ O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`
 Em `GET /matches/{id}`:
 - `score_parts` traz, para `required` e `preferred`, o peso, a soma obtida e a soma possível, sem arredondar. É a base de "Como a nota é calculada".
 - Cada evidência traz `source`, o nome do item no retrato do currículo: "Assistente Administrativa, Distribuidora Pinhão Exemplo" em uma experiência, o nome do projeto, o curso e a instituição, ou o nome da seção.
+- `requirement_count` conta os requisitos da vaga. Fica disponível ao fim da primeira etapa, quando ainda não há itens.
 - `newer_match_id` é a análise concluída mais recente do mesmo currículo com a mesma vaga; nulo se a aberta for a mais recente.
 
-`GET /resumes` passa a trazer `match_count`, para a confirmação de exclusão.
+`GET /resumes` passa a trazer `match_count`, para a confirmação de exclusão, e `confirmed_at`, para a escolha do currículo.
 
-O achado da D-122 não muda o contrato da execução: quando a etapa `analyzing_job` termina, a tela busca `GET /matches/{id}`, que já traz cargo, empresa e número de requisitos.
+O achado da D-122 não muda o contrato da execução: quando a etapa `analyzing_job` termina, a tela busca `GET /matches/{id}`, que já traz cargo, empresa e `requirement_count`.
 
 Organização no backend:
 - `app/modules/jobs/`: `router.py`, `service.py`, `models.py`, `schemas.py`.
@@ -275,7 +278,7 @@ Organização no backend:
 - `app/agents/orchestrator.py`: `run_checked`.
 - `app/agents/job_analyst/` e `app/agents/matching/`: `agent.py`, `prompts.py`, `contract.py` e `checks.py`.
 
-`matching` lê as tabelas de `resumes` e `jobs`. No sentido contrário, os services de `resumes` e `jobs` só chamam a função que apaga as análises ligadas.
+`matching` lê as tabelas de `resumes` e `jobs`. No sentido contrário, os services de `resumes` e `jobs` só usam `matching/links.py`, que conta as análises ligadas e apaga as execuções delas, sem importar os outros módulos. `GET /jobs` é respondida por `matching`, porque mostra o estado e a nota da análise.
 
 ## Agentes e contratos
 

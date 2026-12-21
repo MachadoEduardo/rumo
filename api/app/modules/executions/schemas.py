@@ -26,3 +26,8 @@ class ExecutionPublic(BaseModel):
     error_code: str | None
     created_at: datetime
     steps: list[ExecutionStepPublic]
+
+
+class ActiveExecution(BaseModel):
+    flow_type: str
+    subject_id: uuid.UUID

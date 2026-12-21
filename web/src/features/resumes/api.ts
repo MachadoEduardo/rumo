@@ -11,13 +11,13 @@ export type ResumeSummary = {
   file_type: "pdf" | "docx";
   created_at: string;
   status: ResumeStatus;
+  confirmed_at: string | null;
 };
 
 export type ResumeDetail = ResumeSummary & {
   execution: Execution | null;
   extraction: ResumeContent | null;
   confirmed_content: ResumeContent | null;
-  confirmed_at: string | null;
 };
 
 /** Also the prefix of every resume's key, so invalidating it refreshes the list and the pages. */

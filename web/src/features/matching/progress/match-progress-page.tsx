@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { BackLink } from "@/shared/components/back-link";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { ExecutionProgress } from "@/shared/executions/components/execution-progress";
@@ -15,8 +17,13 @@ type MatchProgressPageProps = {
   onReconnect: () => void;
   onRetry: () => void;
   isRetrying?: boolean;
-  onSeeResult: () => void;
-  hrefs: { jobs: string; fixText: string };
+  onSeeResult?: () => void;
+  onFixText: () => void;
+  isFixingText: boolean;
+  fixTextError: string | null;
+  back: { href: string; label: string };
+  /** For who tried again, where the button that had the focus is gone. */
+  focusTitle: boolean;
 };
 
 export function MatchProgressPage({
@@ -28,16 +35,29 @@ export function MatchProgressPage({
   onRetry,
   isRetrying,
   onSeeResult,
-  hrefs,
+  onFixText,
+  isFixingText,
+  fixTextError,
+  back,
+  focusTitle,
 }: MatchProgressPageProps) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const title = found ? (found.title ?? "Vaga sem cargo informado") : "Análise da vaga";
+
+  useEffect(() => {
+    if (focusTitle) titleRef.current?.focus();
+  }, [focusTitle]);
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href={hrefs.jobs} label="Vagas" />
+      <BackLink {...back} />
 
       <div aria-live="polite">
-        <h1 className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
+        <h1
+          ref={titleRef}
+          tabIndex={-1}
+          className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere] outline-none"
+        >
           {title}
         </h1>
         {found?.company && <p className="mt-1 text-lg leading-7">{found.company}</p>}
@@ -61,10 +81,15 @@ export function MatchProgressPage({
           isRetrying={isRetrying}
           failureAction={
             needsAnotherText(execution.error_code)
-              ? { label: "Corrigir o texto", href: hrefs.fixText }
+              ? {
+                  label: "Corrigir o texto",
+                  onClick: onFixText,
+                  isPending: isFixingText,
+                  error: fixTextError,
+                }
               : undefined
           }
-          successAction={{ label: "Ver resultado", onClick: onSeeResult }}
+          successAction={onSeeResult && { label: "Ver resultado", onClick: onSeeResult }}
         />
       </div>
     </div>

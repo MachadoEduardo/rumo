@@ -24,13 +24,14 @@ class ResumeSummary(BaseModel):
     file_type: ResumeFileType
     created_at: datetime
     status: ResumeStatus
+    match_count: int
+    confirmed_at: datetime | None
 
 
 class ResumeDetail(ResumeSummary):
     execution: ExecutionPublic | None
     extraction: ParsedResume | None
     confirmed_content: ParsedResume | None
-    confirmed_at: datetime | None
 
 
 class ReviewedResume(ParsedResume):

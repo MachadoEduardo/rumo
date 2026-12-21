@@ -1,4 +1,6 @@
-from sqlmodel import select
+from uuid import UUID
+
+from sqlmodel import Session, select
 
 from app.agents.resume_parser.agent import parse_resume
 from app.core.config import get_settings
@@ -32,8 +34,14 @@ def import_resume(context: ExecutionContext) -> None:
         resume.extraction = checked.model_dump(mode="json")
 
 
+def find_resume_id(db: Session, execution_id: UUID) -> UUID | None:
+    query = select(Resume.id).where(Resume.import_execution_id == execution_id)
+    return db.exec(query).first()
+
+
 RESUME_IMPORT_FLOW = Flow(
     flow_type=RESUME_IMPORT,
     step_keys=("reading_document", "extracting_resume", "checking_extraction"),
     run=import_resume,
+    find_subject=find_resume_id,
 )

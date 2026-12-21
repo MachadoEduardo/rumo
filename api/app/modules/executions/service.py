@@ -15,7 +15,11 @@ from app.modules.executions.models import (
     StepStatus,
 )
 from app.modules.executions.registry import get_flow
-from app.modules.executions.schemas import ExecutionPublic, ExecutionStepPublic
+from app.modules.executions.schemas import (
+    ActiveExecution,
+    ExecutionPublic,
+    ExecutionStepPublic,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +28,9 @@ ONE_ACTIVE_PER_USER_INDEX = "uq_agent_executions_one_active_per_user"
 
 
 class ExecutionInProgressError(Exception):
-    def __init__(self, active_execution_id: UUID | None) -> None:
+    def __init__(self, active: ActiveExecution | None) -> None:
         super().__init__("The user already has an active execution")
-        self.active_execution_id = active_execution_id
+        self.active = active
 
 
 class QueueUnavailableError(Exception):
@@ -46,6 +50,15 @@ def find_user_execution(db: Session, user_id: UUID, execution_id: UUID) -> Agent
     if execution is None or execution.user_id != user_id:
         return None
     return execution
+
+
+def describe_active(db: Session, execution: AgentExecution) -> ActiveExecution | None:
+    """What the screen needs to take the person to what is running."""
+    find_subject = get_flow(execution.flow_type).find_subject
+    subject_id = find_subject(db, execution.id) if find_subject else None
+    if subject_id is None:
+        return None
+    return ActiveExecution(flow_type=execution.flow_type, subject_id=subject_id)
 
 
 def latest_attempt(db: Session, execution_id: UUID) -> AgentExecutionAttempt | None:
@@ -115,7 +128,8 @@ def start_execution(db: Session, queue: JobQueue, execution: AgentExecution) -> 
         if violated_constraint(error) != ONE_ACTIVE_PER_USER_INDEX:
             raise
         active = find_active_execution(db, user_id)
-        raise ExecutionInProgressError(active.id if active else None) from error
+        described = describe_active(db, active) if active else None
+        raise ExecutionInProgressError(described) from error
     db.refresh(execution)
 
     try:

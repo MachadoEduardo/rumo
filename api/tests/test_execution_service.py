@@ -95,13 +95,14 @@ def test_start_creates_a_pending_execution_and_enqueues_its_id(db: Session, user
     assert queue.jobs == [Job(execution_id=execution.id)]
 
 
-def test_second_start_while_one_is_active_points_to_the_active_one(db: Session, user: User) -> None:
-    active = start(db, user)
+def test_second_start_while_one_is_active_is_refused(db: Session, user: User) -> None:
+    start(db, user)
 
     with pytest.raises(ExecutionInProgressError) as raised:
         start(db, user)
 
-    assert raised.value.active_execution_id == active.id
+    # The demonstration flow works on nothing the screen could open.
+    assert raised.value.active is None
     assert len(db.exec(select(AgentExecution)).all()) == 1
 
 

@@ -2,9 +2,20 @@
 
 from pydantic import BaseModel
 
-from app.agents.matching.contract import Evidence
+from app.agents.matching.contract import (
+    Evidence,
+    MatchAssessment,
+    RequirementAssessment,
+    RequirementToAssess,
+)
+from app.agents.orchestrator import Problem
+from app.agents.quotes import contains_quote
 from app.agents.resume_parser.contract import ParsedResume
 
+WRONG_REQUIREMENTS = "wrong_requirements"
+RESUME_EVIDENCE_NOT_FOUND = "resume_evidence_not_found"
+INCONSISTENT_CLASSIFICATION = "inconsistent_classification"
+CATEGORIES_THAT_MAY_NOT_BE_ASSESSABLE = ("behavioral", "availability")
 LIST_SECTIONS = ("experiences", "projects", "education", "skills", "languages", "certifications")
 
 
@@ -19,10 +30,6 @@ def resume_item(resume: ParsedResume, path: str) -> BaseModel | str | None:
     return items[int(index)] if int(index) < len(items) else None
 
 
-def normalized(text: str) -> str:
-    return " ".join(text.split()).casefold()
-
-
 def item_text(item: BaseModel | str) -> str:
     if isinstance(item, str):
         return item
@@ -34,5 +41,56 @@ def item_text(item: BaseModel | str) -> str:
 
 def is_quoted_from_resume(resume: ParsedResume, evidence: Evidence) -> bool:
     item = resume_item(resume, evidence.path)
-    quote = normalized(evidence.quote)
-    return item is not None and bool(quote) and quote in normalized(item_text(item))
+    return item is not None and contains_quote(item_text(item), evidence.quote)
+
+
+def check_item(
+    requirement: RequirementToAssess, item: RequirementAssessment, resume: ParsedResume
+) -> list[Problem]:
+    problems: list[Problem] = []
+
+    def report(code: str, message: str) -> None:
+        problems.append(Problem(item.position, code, f"Requisito {item.position}: {message}"))
+
+    for evidence in item.evidence:
+        if not is_quoted_from_resume(resume, evidence):
+            message = f'o trecho "{evidence.quote}" não está em "{evidence.path}".'
+            report(RESUME_EVIDENCE_NOT_FOUND, message)
+
+    # With a minimum time the code classifies, so only the counted experiences matter.
+    if requirement.min_experience_months is not None:
+        for index in item.counted_experiences:
+            if not 0 <= index < len(resume.experiences):
+                report(RESUME_EVIDENCE_NOT_FOUND, f"a experiência {index} não existe.")
+        return problems
+
+    needs_evidence = item.classification in ("meets", "partial")
+    if needs_evidence and not item.evidence:
+        report(RESUME_EVIDENCE_NOT_FOUND, f'"{item.classification}" exige uma evidência.')
+    if not needs_evidence and item.evidence:
+        report(INCONSISTENT_CLASSIFICATION, f'"{item.classification}" não leva evidência.')
+    if (
+        item.classification == "not_assessable"
+        and requirement.category not in CATEGORIES_THAT_MAY_NOT_BE_ASSESSABLE
+    ):
+        message = '"not_assessable" só vale para comportamento e disponibilidade.'
+        report(INCONSISTENT_CLASSIFICATION, message)
+    return problems
+
+
+def check_assessment(
+    requirements: list[RequirementToAssess], resume: ParsedResume, assessment: MatchAssessment
+) -> list[Problem]:
+    by_position = {requirement.position: requirement for requirement in requirements}
+    answered = sorted(item.position for item in assessment.items)
+    problems: list[Problem] = []
+    if answered != sorted(by_position):
+        message = (
+            f"Devolva exatamente um item para cada posição de {sorted(by_position)}; "
+            f"vieram {answered}."
+        )
+        problems.append(Problem(-1, WRONG_REQUIREMENTS, message))
+    for item in assessment.items:
+        if item.position in by_position:
+            problems.extend(check_item(by_position[item.position], item, resume))
+    return problems

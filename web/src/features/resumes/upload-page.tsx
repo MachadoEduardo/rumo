@@ -6,6 +6,7 @@ import { type DragEvent, useEffect, useRef, useState } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
+import { FollowLink } from "@/shared/executions/components/follow-link";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -145,7 +146,10 @@ export function UploadPage({ upload, backHref }: UploadPageProps) {
             className="flex max-w-md items-start gap-2 text-left leading-6 font-medium text-danger"
           >
             <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} />
-            {errorMessage}
+            <span>
+              {errorMessage}
+              {!problem && <FollowLink error={sending.error} />}
+            </span>
           </p>
         )}
 

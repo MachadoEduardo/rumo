@@ -10,6 +10,8 @@ from app.modules.jobs.models import RequirementCategory
 from app.modules.matching.experience_time import total_months
 from app.modules.matching.models import Classification
 
+# The model files "experience with React" under either one. With a minimum time, the sum decides.
+CATEGORIES_THAT_NEED_USE = (RequirementCategory.TECHNICAL, RequirementCategory.EXPERIENCE)
 LISTED_SKILL_ONLY_REASON = (
     "Aparece só na lista de competências, sem experiência ou projeto que mostre o uso."
 )
@@ -51,7 +53,7 @@ def apply_rules(
 
     classification = Classification(assessment.classification)
     is_listed_only = (
-        category == RequirementCategory.TECHNICAL
+        category in CATEGORIES_THAT_NEED_USE
         and bool(evidence)
         and all(is_only_listed_skill(resume, e) for e in evidence)
     )

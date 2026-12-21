@@ -39,7 +39,7 @@ function openPage(resume: ResumeDetail): string {
     createElement(
       QueryClientProvider,
       { client },
-      createElement(ResumePage, { resumeId: resume.id }),
+      createElement(ResumePage, { resumeId: resume.id, confirmedBar: null }),
     ),
   );
 }

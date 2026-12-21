@@ -1,8 +1,12 @@
+/** What is already running, sent along with `execution_in_progress`. */
+export type ActiveExecution = { flow_type: string; subject_id: string };
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly activeExecution?: ActiveExecution,
   ) {
     super(message);
     this.name = "ApiError";
@@ -25,8 +29,12 @@ async function toApiError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => ({}))) as ApiErrorBody;
   const detail = body.detail;
   if (detail && typeof detail === "object" && "code" in detail) {
-    const { code, message } = detail as { code: string; message?: string };
-    return new ApiError(response.status, code, message ?? GENERIC_ERROR_MESSAGE);
+    const { code, message, active_execution } = detail as {
+      code: string;
+      message?: string;
+      active_execution?: ActiveExecution;
+    };
+    return new ApiError(response.status, code, message ?? GENERIC_ERROR_MESSAGE, active_execution);
   }
   // The Next.js proxy answers a bare 500 when the API is down, same as an API crash.
   if (response.status >= 500) {

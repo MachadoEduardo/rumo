@@ -88,8 +88,9 @@ def test_evidence_that_is_not_in_the_resume_is_dropped() -> None:
     assert result.evidence == [PYTHON_IN_EXPERIENCE]
 
 
-def test_skill_only_listed_is_partial_and_says_why() -> None:
-    result = rules(assessment(evidence=[Evidence(path="skills.0", quote="Docker")]))
+@pytest.mark.parametrize("category", ["technical", "experience"])
+def test_skill_only_listed_is_partial_and_says_why(category: str) -> None:
+    result = rules(assessment(evidence=[Evidence(path="skills.0", quote="Docker")]), category)
 
     assert result.classification == Classification.PARTIAL
     assert result.reason == LISTED_SKILL_ONLY_REASON
@@ -102,7 +103,7 @@ def test_skill_only_listed_is_partial_and_says_why() -> None:
         ([Evidence(path="skills.0", quote="Docker"), PYTHON_IN_EXPERIENCE], "technical"),
         ([Evidence(path="skills.0", quote="Docker")], "language"),
     ],
-    ids=["skill shown in an experience", "other evidence too", "not a technical requirement"],
+    ids=["skill shown in an experience", "other evidence too", "not about using a tool"],
 )
 def test_the_models_classification_and_reason_stay(evidence: list[Evidence], category: str) -> None:
     result = rules(assessment(evidence=evidence), category)

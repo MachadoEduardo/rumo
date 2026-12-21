@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
@@ -31,7 +31,13 @@ function isMissing(error: unknown): boolean {
   return error instanceof ApiError && (error.status === 404 || error.status === 422);
 }
 
-export function ResumePage({ resumeId }: { resumeId: string }) {
+type ResumePageProps = {
+  resumeId: string;
+  /** Takes the place of the save bar once the data is confirmed. */
+  confirmedBar: ReactNode;
+};
+
+export function ResumePage({ resumeId, confirmedBar }: ResumePageProps) {
   const query = useResume(resumeId);
   const confirming = useConfirmResume(resumeId);
   const [hasFollowedImport, setHasFollowedImport] = useState(() => wasJustSent(resumeId));
@@ -98,6 +104,7 @@ export function ResumePage({ resumeId }: { resumeId: string }) {
       keptReview={keptReviewOf(resumeId)}
       onUnsavedChange={keepUnsaved}
       focusTitle={wantsReview}
+      confirmedBar={confirmedBar}
     />
   );
 }

@@ -15,8 +15,13 @@ from app.modules.executions.models import (
 from app.modules.executions.service import (
     ExecutionInProgressError,
     QueueUnavailableError,
+    describe_active,
     describe_execution,
     start_execution,
+)
+from app.modules.matching.links import (
+    count_matches_by_resume,
+    mark_match_executions_for_deletion,
 )
 from app.modules.resumes.documents import check_file
 from app.modules.resumes.extraction_checks import skills_with_evidence
@@ -129,6 +134,8 @@ def list_resumes(db: Session, user_id: uuid.UUID) -> list[ResumeSummary]:
         .where(Resume.user_id == user_id)
         .order_by(col(Resume.created_at).desc())
     )
+    rows = db.exec(query).all()
+    match_counts = count_matches_by_resume(db, [resume.id for resume, _ in rows])
     return [
         ResumeSummary(
             id=resume.id,
@@ -136,8 +143,10 @@ def list_resumes(db: Session, user_id: uuid.UUID) -> list[ResumeSummary]:
             file_type=resume.file_type,
             created_at=resume.created_at,
             status=status_of(resume, execution_status),
+            match_count=match_counts.get(resume.id, 0),
+            confirmed_at=resume.confirmed_at,
         )
-        for resume, execution_status in db.exec(query)
+        for resume, execution_status in rows
     ]
 
 
@@ -149,6 +158,7 @@ def describe_resume(db: Session, resume: Resume) -> ResumeDetail:
         file_type=resume.file_type,
         created_at=resume.created_at,
         status=status_of(resume, execution.status if execution else None),
+        match_count=count_matches_by_resume(db, [resume.id]).get(resume.id, 0),
         execution=describe_execution(db, execution) if execution else None,
         extraction=resume.extraction,
         confirmed_content=resume.confirmed_content,
@@ -178,7 +188,7 @@ def confirm_content(db: Session, resume: Resume, reviewed: ReviewedResume) -> No
 def import_again(db: Session, queue: JobQueue, resume: Resume) -> None:
     failed = import_execution(db, resume)
     if failed is not None and failed.status in ACTIVE_EXECUTION_STATUSES:
-        raise ExecutionInProgressError(failed.id)
+        raise ExecutionInProgressError(describe_active(db, failed))
     if resume.extraction is not None:
         raise ResumeAlreadyImportedError
 
@@ -197,6 +207,7 @@ def delete_resume(db: Session, storage: FileStorage, resume: Resume) -> None:
     if execution is not None and execution.status in ACTIVE_EXECUTION_STATUSES:
         raise ResumeBeingImportedError
     file_key = resume.file_key
+    mark_match_executions_for_deletion(db, resume_id=resume.id)
     db.delete(resume)
     if execution is not None:
         db.delete(execution)

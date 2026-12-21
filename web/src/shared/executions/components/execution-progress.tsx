@@ -202,6 +202,10 @@ function useRevealWhenFinished(status: ExecutionStatus) {
   return targetRef;
 }
 
+type FailureAction =
+  | { label: string; href: string }
+  | { label: string; onClick: () => void; isPending: boolean; error: string | null };
+
 type ExecutionProgressProps = {
   execution: Execution;
   copy: ExecutionCopy;
@@ -210,7 +214,7 @@ type ExecutionProgressProps = {
   onRetry?: () => void;
   isRetrying?: boolean;
   /** Replaces "Tentar de novo" when trying again can only fail the same way. */
-  failureAction?: { label: string; href: string };
+  failureAction?: FailureAction;
   successAction?: { label: string; onClick: () => void };
 };
 
@@ -263,10 +267,31 @@ export function ExecutionProgress({
 
       <FlightRoute execution={execution} copy={copy} />
 
-      {execution.status === "failed" && failureAction && (
+      {execution.status === "failed" && failureAction && "href" in failureAction && (
         <Button asChild ref={finalActionRef} className="mt-4 w-full scroll-mb-6 sm:w-auto">
           <Link href={failureAction.href}>{failureAction.label}</Link>
         </Button>
+      )}
+
+      {execution.status === "failed" && failureAction && "onClick" in failureAction && (
+        <>
+          <Button
+            ref={finalActionRef}
+            onClick={failureAction.isPending ? undefined : failureAction.onClick}
+            aria-disabled={failureAction.isPending}
+            className="mt-4 w-full scroll-mb-6 aria-disabled:opacity-80 sm:w-auto"
+          >
+            {failureAction.isPending && (
+              <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+            )}
+            {failureAction.label}
+          </Button>
+          {failureAction.error && (
+            <p role="alert" className="mt-3 leading-6 font-medium text-danger">
+              {failureAction.error}
+            </p>
+          )}
+        </>
       )}
 
       {execution.status === "failed" && onRetry && !failureAction && (

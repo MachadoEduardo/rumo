@@ -1,5 +1,24 @@
 import type { JobDetail, JobSummary, MatchStatus, MatchSummary } from "../match-summary";
-import { jobDescription } from "./new-match-samples";
+
+const jobDescription = `Analista de Dados Júnior
+
+As Clínicas Girassol Fictícias têm 14 unidades no Sul do país. A pessoa contratada vai apoiar a diretoria com relatórios sobre agendamentos e atendimento.
+
+Requisitos
+- 1 ano de experiência como analista de dados ou em função parecida.
+- Excel avançado.
+- Consultas em SQL.
+- Criação de painéis em Power BI ou Tableau.
+- Ensino superior completo em qualquer área.
+- Facilidade para apresentar resultados a pessoas que não são da área técnica.
+- Trabalho presencial em Curitiba, de segunda a sexta.
+
+Desejável
+- Python para análise de dados.
+- Conhecimento de estatística.
+- Inglês intermediário.
+
+Salário compatível com o mercado e plano odontológico.`;
 
 type Names = [id: string, title: string | null, company: string | null];
 type MatchSample = [created_at: string, outcome: number | null | MatchStatus, resume_title: string];
