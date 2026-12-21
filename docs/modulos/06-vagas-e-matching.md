@@ -365,7 +365,7 @@ Usa o `ExecutionProgress`. Protótipo aprovado em 2026-12-16.
 
 ### Resultado (`/analises/<id>`)
 
-Protótipo aprovado em 2026-12-16, em `/prototipos/analises/resultado` (só em desenvolvimento).
+Protótipo aprovado em 2026-12-16.
 
 A nota fica sempre visível: coluna fixa ao lado dos requisitos no desktop, faixa abaixo do menu no celular.
 

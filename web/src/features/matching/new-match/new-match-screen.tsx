@@ -1,18 +1,18 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
-import { resumesQueryKey } from "@/features/resumes/api";
 import { useResumes } from "@/features/resumes/hooks/use-resumes";
 import { BackLink } from "@/shared/components/back-link";
 import { LoadError } from "@/shared/components/load-error";
 import { isSessionExpired } from "@/shared/lib/api-client";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { createMatch, fetchJob, jobQueryKey, matchQueryKey } from "../api";
+import { fetchJob, jobQueryKey } from "../api";
+import { useStartMatch } from "../hooks/use-match";
 import { ResumeObstacle } from "./components/resume-obstacle";
 import { dropJobDraft, keepJobDraft, readJobDraft } from "./job-draft";
 import type { NewMatch, ResumeOption, SavedJob } from "./new-match";
@@ -55,7 +55,7 @@ function NewMatchForm({
 }: NewMatchFormProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const queryClient = useQueryClient();
+  const startMatch = useStartMatch();
   const [draft] = useState(() => readJobDraft(userId));
   const wantedResumeId = resumeId ?? draft?.resumeId;
   const isFixingText = Boolean(draft?.resumeId);
@@ -67,14 +67,12 @@ function NewMatchForm({
   }, [isFixingText]);
 
   async function analyze({ resumeId: chosenId, description }: NewMatch) {
-    const match = await createMatch(
+    const match = await startMatch(
       savedJob
         ? { resume_id: chosenId, job_id: savedJob.id }
         : { resume_id: chosenId, job_description: description },
     );
     dropJobDraft();
-    queryClient.setQueryData(matchQueryKey(match.id), match);
-    void queryClient.invalidateQueries({ queryKey: resumesQueryKey });
     // Whoever left while it was being sent is not pulled back.
     if (window.location.pathname === pathname) router.push(`/analises/${match.id}`);
   }

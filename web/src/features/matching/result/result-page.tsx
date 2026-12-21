@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -29,7 +29,11 @@ type ResultPageProps = {
   onAnswer: (item: MatchItem, answer: GapAnswer | null) => Promise<MatchResult>;
   onCorrect: (item: MatchItem, correction: RequirementCorrection) => Promise<MatchResult>;
   onAnalyzeAgain: () => void;
-  hrefs: { jobs: string; resume: string; newMatch: string; latest: string };
+  isAnalyzingAgain: boolean;
+  /** For who gets here from the progress, where the button that had the focus is gone. */
+  focusTitle: boolean;
+  back: { href: string; label: string };
+  hrefs: { resume: string; newMatch: string; latest: string };
 };
 
 function correctionText(item: MatchItem, correction: RequirementCorrection): string {
@@ -47,17 +51,27 @@ export function ResultPage({
   onAnswer,
   onCorrect,
   onAnalyzeAgain,
+  isAnalyzingAgain,
+  focusTitle,
+  back,
   hrefs,
 }: ResultPageProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [movedItem, setMovedItem] = useState<{ id: string } | null>(null);
   const scoreCardRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const offerUndo = useUndoToasts();
 
   const { job, items } = result;
   const { gaps, met, notAssessable, removed } = groupItems(items);
   const hasAssessable = gaps.length + met.length > 0;
+
+  useEffect(() => {
+    if (!focusTitle) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    titleRef.current?.focus({ preventScroll: true });
+  }, [focusTitle]);
 
   // The card changes place, so the page follows it.
   useEffect(() => {
@@ -120,9 +134,13 @@ export function ResultPage({
     <div className="mx-auto max-w-5xl">
       <ScoreBar result={result} cardRef={scoreCardRef} />
 
-      <BackLink href={hrefs.jobs} label="Vagas" />
+      <BackLink {...back} />
 
-      <h1 className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere] outline-none"
+      >
         {job.title ?? "Vaga sem cargo informado"}
       </h1>
       {job.company && <p className="mt-1 text-lg leading-7">{job.company}</p>}
@@ -145,8 +163,16 @@ export function ResultPage({
             title="O currículo mudou depois desta análise"
             description="A nota ainda é da versão anterior. Suas correções na vaga continuam na nova análise, e as respostas também, menos “Está no currículo”."
           >
-            <Button onClick={onAnalyzeAgain} className="w-full sm:w-auto">
-              <RefreshCw aria-hidden="true" />
+            <Button
+              onClick={isAnalyzingAgain ? undefined : onAnalyzeAgain}
+              aria-disabled={isAnalyzingAgain}
+              className="w-full aria-disabled:opacity-80 sm:w-auto"
+            >
+              {isAnalyzingAgain ? (
+                <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                <RefreshCw aria-hidden="true" />
+              )}
               Analisar de novo
             </Button>
           </ResultNotice>

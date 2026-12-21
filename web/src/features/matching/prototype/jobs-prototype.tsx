@@ -125,7 +125,6 @@ export function JobsPrototype() {
         />
       );
     }
-    const isDone = (id: string) => job.matches.find((match) => match.id === id)?.status === "done";
     return (
       <JobPage
         key={round}
@@ -144,7 +143,7 @@ export function JobsPrototype() {
         hrefs={{
           jobs: LIST,
           newMatch: `${NEW_MATCH}?vaga`,
-          match: (id) => (isDone(id) ? "/prototipos/analises/resultado" : NEW_MATCH),
+          match: () => NEW_MATCH,
         }}
       />
     );

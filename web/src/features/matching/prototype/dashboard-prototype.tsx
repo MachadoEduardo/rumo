@@ -86,7 +86,6 @@ export function DashboardPrototype() {
         />
       );
     }
-    const isDone = (id: string) => view.matches.find((match) => match.id === id)?.status === "done";
     return (
       <MatchesDashboard
         {...view}
@@ -94,7 +93,7 @@ export function DashboardPrototype() {
         hrefs={{
           newMatch: NEW_MATCH,
           jobs: "/prototipos/vagas",
-          match: (id) => (isDone(id) ? "/prototipos/analises/resultado" : NEW_MATCH),
+          match: () => NEW_MATCH,
           resume: () => RESUMES,
           obstacle: view.obstacle === "none-sent" ? "/curriculos/novo" : RESUMES,
         }}

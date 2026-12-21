@@ -1,7 +1,7 @@
 import type { Execution } from "@/shared/executions/api";
 import { apiRequest } from "@/shared/lib/api-client";
 
-import type { MatchResult } from "./match-result";
+import type { GapAnswer, MatchResult, RequirementCorrection } from "./match-result";
 import type { MatchStatus } from "./match-summary";
 import type { SavedJob } from "./new-match/new-match";
 
@@ -39,6 +39,28 @@ export function createMatch(request: MatchRequest): Promise<MatchDetail> {
 export function retryMatch(matchId: string): Promise<MatchDetail> {
   return apiRequest<MatchDetail>(`/matches/${encodeURIComponent(matchId)}/retries`, {
     method: "POST",
+  });
+}
+
+export function answerGap(
+  matchId: string,
+  itemId: string,
+  answer: GapAnswer | null,
+): Promise<MatchDetail> {
+  return apiRequest<MatchDetail>(`/matches/${matchId}/items/${itemId}/answer`, {
+    method: "PUT",
+    body: { answer },
+  });
+}
+
+export function correctRequirement(
+  jobId: string,
+  requirementId: string,
+  correction: RequirementCorrection,
+): Promise<void> {
+  return apiRequest<void>(`/jobs/${jobId}/requirements/${requirementId}`, {
+    method: "PATCH",
+    body: "type" in correction ? correction : { removed: correction.is_removed },
   });
 }
 

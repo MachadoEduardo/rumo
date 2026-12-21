@@ -17,7 +17,7 @@ type MatchProgressPageProps = {
   onReconnect: () => void;
   onRetry: () => void;
   isRetrying?: boolean;
-  onSeeResult?: () => void;
+  onSeeResult: () => void;
   onFixText: () => void;
   isFixingText: boolean;
   fixTextError: string | null;
@@ -89,7 +89,7 @@ export function MatchProgressPage({
                 }
               : undefined
           }
-          successAction={onSeeResult && { label: "Ver resultado", onClick: onSeeResult }}
+          successAction={{ label: "Ver resultado", onClick: onSeeResult }}
         />
       </div>
     </div>

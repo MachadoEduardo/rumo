@@ -16,6 +16,8 @@ export type Evidence = {
 
 export type MatchItem = {
   id: string;
+  /** The requirement of the job, shared by all its analyses. */
+  requirement_id: string;
   text: string;
   source_quote: string;
   type: RequirementType;

@@ -1,34 +1,19 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { toast } from "sonner";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
-import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
-import { LoadError } from "@/shared/components/load-error";
-import { activeExecutionHref } from "@/shared/executions/active-execution";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { useExecutionStream } from "@/shared/executions/hooks/use-execution-stream";
-import { ApiError, isApiError, isSessionExpired } from "@/shared/lib/api-client";
+import { isApiError } from "@/shared/lib/api-client";
 import { Button } from "@/shared/ui/button";
-import { Skeleton } from "@/shared/ui/skeleton";
 
-import { deleteJob, fetchMatch, type MatchDetail, matchQueryKey, retryMatch } from "../api";
+import { deleteJob, type MatchDetail, matchQueryKey } from "../api";
 import { dropJobDraft, keepJobDraft } from "../new-match/job-draft";
 import { MatchProgressPage } from "./match-progress-page";
-
-export function MatchSkeleton() {
-  return (
-    <div role="status" aria-label="Carregando a análise" className="mx-auto max-w-2xl">
-      <Skeleton className="h-10 w-3/4" />
-      <Skeleton className="mt-3 h-6 w-48" />
-      <Skeleton className="mt-6 h-96 w-full rounded-2xl" />
-    </div>
-  );
-}
 
 function useFixText(match: MatchDetail) {
   const router = useRouter();
@@ -56,9 +41,17 @@ type FollowedMatchProps = {
   onRetry: () => void;
   isRetrying: boolean;
   hasRetried: boolean;
+  onSeeResult: () => void;
 };
 
-function FollowedMatch({ match, execution, onRetry, isRetrying, hasRetried }: FollowedMatchProps) {
+export function FollowedMatch({
+  match,
+  execution,
+  onRetry,
+  isRetrying,
+  hasRetried,
+  onSeeResult,
+}: FollowedMatchProps) {
   const queryClient = useQueryClient();
   const { user } = useCurrentUser();
   const { query, connection, reconnect } = useExecutionStream(execution.id);
@@ -87,6 +80,7 @@ function FollowedMatch({ match, execution, onRetry, isRetrying, hasRetried }: Fo
       onReconnect={reconnect}
       onRetry={onRetry}
       isRetrying={isRetrying}
+      onSeeResult={onSeeResult}
       onFixText={() => user && fixingText.mutate(user.id)}
       isFixingText={fixingText.isPending || fixingText.isSuccess}
       fixTextError={fixingText.isError ? "Não deu para apagar a vaga. Tente de novo." : null}
@@ -97,7 +91,13 @@ function FollowedMatch({ match, execution, onRetry, isRetrying, hasRetried }: Fo
 }
 
 /** The queue refused the last try, so there is no execution to follow. */
-function MatchNotStarted({ onRetry, isRetrying }: { onRetry: () => void; isRetrying: boolean }) {
+export function MatchNotStarted({
+  onRetry,
+  isRetrying,
+}: {
+  onRetry: () => void;
+  isRetrying: boolean;
+}) {
   return (
     <div
       role="alert"
@@ -116,66 +116,5 @@ function MatchNotStarted({ onRetry, isRetrying }: { onRetry: () => void; isRetry
         Tentar de novo
       </Button>
     </div>
-  );
-}
-
-/** 422 is an address whose id is not even valid. */
-function isMissing(error: unknown): boolean {
-  return error instanceof ApiError && (error.status === 404 || error.status === 422);
-}
-
-export function MatchScreen({ matchId }: { matchId: string }) {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const query = useQuery({
-    queryKey: matchQueryKey(matchId),
-    queryFn: () => fetchMatch(matchId),
-  });
-  const retrying = useMutation({
-    mutationFn: () => retryMatch(matchId),
-    onSuccess: (match) => queryClient.setQueryData(matchQueryKey(matchId), match),
-    onError: (error) => {
-      const href = activeExecutionHref(error);
-      toast.error(error.message, {
-        action: href ? { label: "Acompanhar", onClick: () => router.push(href) } : undefined,
-      });
-    },
-  });
-  const match = query.data;
-
-  if (isMissing(query.error)) {
-    return (
-      <GuidedEmptyState
-        dumoState="error"
-        title="Não encontramos essa análise"
-        description="Ela pode ter sido excluída, ou o endereço está incompleto."
-        action={{ label: "Nova análise", href: "/analises/nova" }}
-      />
-    );
-  }
-  if (!match) {
-    if (query.isPending || isSessionExpired(query.error)) return <MatchSkeleton />;
-    return (
-      <LoadError
-        title="Não foi possível carregar a análise"
-        onRetry={() => void query.refetch()}
-        isRetrying={query.isRefetching}
-      />
-    );
-  }
-
-  const retry = () => retrying.mutate();
-  if (!match.execution) {
-    return <MatchNotStarted onRetry={retry} isRetrying={retrying.isPending} />;
-  }
-  return (
-    <FollowedMatch
-      key={match.execution.id}
-      match={match}
-      execution={match.execution}
-      onRetry={retry}
-      isRetrying={retrying.isPending}
-      hasRetried={retrying.isSuccess}
-    />
   );
 }
