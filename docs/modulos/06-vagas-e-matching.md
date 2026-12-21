@@ -28,6 +28,7 @@ Fora do escopo: link de vaga, comparação lado a lado (D-114), perfil profissio
 | Histórico (D-112, D-113, D-141) | A análise é um retrato do currículo. "Analisar de novo" reaproveita requisitos e respostas. Uma análise antiga leva à mais recente |
 | Acompanhamento (D-122, D-143, D-144) | Cargo, empresa e número de requisitos ao fim da primeira etapa. "Corrigir o texto" apaga a vaga e guarda o texto antes. Execução ativa leva a "Acompanhar" |
 | Sem currículo confirmado (D-145) | Quatro situações, em ordem de prioridade |
+| Vagas e painel (D-149 a D-153) | Um estado por vaga, da cadastrada mais nova à mais antiga. O painel mostra pendências e cinco análises concluídas |
 
 ## Ordem de implementação
 
@@ -249,11 +250,11 @@ O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`
 | Rota | Entrada | Saída |
 |---|---|---|
 | `POST /matches` | `resume_id` e `job_description`, ou `resume_id` e `job_id` | 201 com a análise |
-| `GET /matches` | `job_id` e `limit`, opcionais | Lista, da mais nova à mais antiga: vaga, currículo, estado e nota |
+| `GET /matches` | `job_id`, `status` e `limit`, opcionais | Lista, da mais nova à mais antiga: vaga, currículo, estado e nota |
 | `GET /matches/{id}` | | Vaga (com o texto colado), currículo, execução, nota, faixa, `score_parts`, itens, nota anterior, aviso de currículo alterado e `newer_match_id` |
 | `POST /matches/{id}/retries` | | 201; só quando a última execução falhou. A nova substitui a que falhou |
 | `PUT /matches/{id}/items/{item_id}/answer` | `answer`, que pode ser nulo | 200 com a análise; 422 se o item não é lacuna |
-| `GET /jobs` | | Lista com a última nota e o número de análises |
+| `GET /jobs` | | Lista, da cadastrada mais nova à mais antiga: cargo, empresa, data, número de análises e `latest_match` (estado e nota), nulo sem análise |
 | `GET /jobs/{id}` | | Vaga e requisitos, inclusive os removidos |
 | `PATCH /jobs/{id}` | `title`, `company` | 200 |
 | `PATCH /jobs/{id}/requirements/{requirement_id}` | `type`, `removed` | 200 |
@@ -393,9 +394,13 @@ De cima para baixo:
 
 ### Vagas (`/vagas` e `/vagas/<id>`) e painel
 
-- Lista: cargo, empresa, data, última nota e número de análises. Vazia: estado guiado com "Nova análise".
-- Vaga: cargo e empresa editáveis, texto original recolhido, análises com currículo, data e nota, e "Analisar com outro currículo". Excluir em vermelho, com confirmação.
-- Painel (D-115): "Nova análise", pendências e as cinco últimas análises. O menu passa a ter Painel, Currículos e Vagas.
+Protótipo aprovado em 2026-12-16.
+
+- **Lista.** Da vaga cadastrada mais recentemente à mais antiga (D-153); analisar de novo não muda a posição. Cada uma traz o resultado de uma análise (D-149), o cargo, a empresa (a linha some se não houver), o número de análises e "Adicionada em <data>". Vazia: estado guiado com "Nova análise".
+- **Sem cargo** (D-150). Com a análise em andamento, o título é "Análise da vaga"; depois, "Vaga sem cargo informado". Vale para a lista, a vaga e o painel.
+- **Vaga.** Cargo e empresa editáveis, texto original recolhido e análises com currículo, data e nota. O botão diz "Analisar com outro currículo" ou, sem análises, "Analisar com um currículo". Excluir em vermelho, com confirmação.
+- **Painel** (D-115, D-151). "Nova análise", pendências e as cinco últimas análises concluídas (`GET /matches?status=done&limit=5`); a que está em andamento é pedida à parte (D-152). Pendências são a análise em andamento e o currículo esperando conferência; falha e leitura em andamento não entram. Sem análise concluída nem em andamento, mostra "Analise sua primeira vaga" ou a situação [sem currículo confirmado](#sem-currículo-confirmado). O painel não lista currículos.
+- O menu passa a ter Painel, Currículos e Vagas.
 
 ## Testes
 
@@ -407,6 +412,7 @@ Backend (LLM simulado ou gravado, sem rede):
 - orquestrador: aprova de primeira, corrige na segunda, devolve como incerto, nunca faz a terceira chamada;
 - fluxo: grava requisitos e itens; nova tentativa não repete o Job Analyst nem duplica itens; não é vaga; sem requisitos;
 - nova análise: herda duas das respostas, não herda a contestação, traz a nota anterior; a análise antiga aponta a mais recente;
+- listas: estado da vaga nas três situações, ordem das vagas e filtro `status`;
 - rotas: criação com execução ativa e com a fila fora sem sobrar linha; currículo não confirmado; correção da vaga muda a nota; exclusões apagam análises, execuções e chamadas;
 - isolamento: 404 em todas as rotas para outra pessoa;
 - os dados da regra 13 não aparecem no prompt do Matching Agent.

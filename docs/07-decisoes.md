@@ -158,6 +158,11 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-146 | Formatar o currículo em ATS e analisar a aderência a uma vaga são duas funcionalidades separadas. A versão ATS parte de um currículo confirmado e não exige vaga. No fim dela pode haver um botão que leva à Nova análise com aquele currículo escolhido |
 | D-147 | O formato ATS tem item próprio no menu, "Currículo ATS", onde a pessoa escolhe um currículo confirmado ou envia outro para formatar. A edição dos dados é a revisão do módulo 5. A lista de Currículos, a página de cada currículo e o resultado da análise levam a esse item |
 | D-148 | Antes de codificar, a pesquisa segue a ordem: documentação oficial, depois Reddit pelo Monid, com as fontes citadas. A documentação oficial prevalece em caso de conflito. Só endpoints gratuitos do Monid, para manter a D-040 |
+| D-149 | A vaga mostra na lista o resultado de uma análise: a que está em andamento; se não houver, a última concluída; se não houver, a que falhou |
+| D-150 | Vaga sem cargo aparece como "Análise da vaga" enquanto a análise roda e como "Vaga sem cargo informado" depois |
+| D-151 | As pendências do painel são a análise em andamento e o currículo esperando conferência. Sem análise concluída nem em andamento, o painel mostra o estado guiado |
+| D-152 | `GET /matches` filtra por `status`, para o painel pedir as cinco análises concluídas e, à parte, a que está em andamento |
+| D-153 | A lista de vagas vai da cadastrada mais recentemente à mais antiga. O painel não lista currículos |
 
 ## Pendentes
 
