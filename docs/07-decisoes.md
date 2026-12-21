@@ -163,6 +163,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-151 | As pendências do painel são a análise em andamento e o currículo esperando conferência. Sem análise concluída nem em andamento, o painel mostra o estado guiado |
 | D-152 | `GET /matches` filtra por `status`, para o painel pedir as cinco análises concluídas e, à parte, a que está em andamento |
 | D-153 | A lista de vagas vai da cadastrada mais recentemente à mais antiga. O painel não lista currículos |
+| D-154 | Tela nova ou mudança grande de estrutura começa com dois protótipos no Figma, e só o escolhido vai para o código. Ajuste de texto, estado de erro e correção vão direto ao código ([como funciona](05-ux-ui.md#protótipos-no-figma)) |
 
 ## Pendentes
 

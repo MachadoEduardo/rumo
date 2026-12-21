@@ -6,7 +6,7 @@ Cada módulo do roadmap ([01](../01-escopo-e-roadmap.md#ordem-de-construção-do
 
 1. **Especificar.** Criar `NN-nome-do-modulo.md` a partir do modelo abaixo. Para cada fluxo, mapear concorrência, transações e idempotência (ver a seção do modelo) antes de fechar dados e API.
 2. **Aprovar a especificação.** Fechar as questões em aberto com o responsável pelo projeto, que aprova o documento. Decisões relevantes vão para [07 — Decisões](../07-decisoes.md).
-3. **Prototipar.** Desenhar cada tela com dados fictícios, em uma rota só de desenvolvimento, até ser aprovada.
+3. **Prototipar.** Desenhar cada tela com dados fictícios até ser aprovada: duas opções no Figma ([como funciona](../05-ux-ui.md#protótipos-no-figma), D-154).
 4. **Implementar.** Codificar seguindo a especificação, com explicação de cada conceito novo. Cada situação tratada em "Concorrência, transações e idempotência" ganha um teste. Uma tela só é construída com o protótipo dela aprovado.
 5. **Comparar com o protótipo.** Conferir a tela pronta contra o desenho aprovado e corrigir as diferenças.
 6. **Testar à mão.** O responsável pelo projeto usa a tela no navegador, como usuário, antes de o módulo ser concluído.

@@ -83,6 +83,17 @@ flowchart LR
 
 Não exige vaga (D-146). A lista de Currículos, a página de cada currículo e o resultado da análise têm um botão que leva a esta jornada com o currículo já escolhido. Ao fim, o botão "Analisar uma vaga" abre a Nova análise com o mesmo currículo.
 
+## Protótipos no Figma
+
+Tela nova ou mudança grande de estrutura começa no Figma, no arquivo "Rumo" (D-154). Ajuste de texto, estado de erro e correção vão direto ao código. As telas já aprovadas do módulo 6 não voltam para o Figma.
+
+- Antes da primeira proposta, cores, textos e botões do Rumo viram peças reutilizáveis no Figma (ainda não feito).
+- Na página "Propostas" ficam duas opções, que diferem na organização ou no caminho da pessoa, não só na cor. Cada uma traz uma frase sobre o que ganha e o que perde.
+- As opções são desenhadas primeiro para celular, com conteúdo difícil (textos longos, dados faltando) e só dados fictícios.
+- A escolhida e o motivo ficam registrados em uma linha; a outra vai para a área de descartadas.
+- O código é a versão final, onde se testam carregamento, erros, teclado e contraste. O responsável pelo projeto aprova duas vezes: a opção no Figma e a tela funcionando.
+- A página "Fluxo atual", com até cinco telas principais, é atualizada só no fim de cada módulo.
+
 ## Telas do MVP 1
 
 | Tela | Objetivo |
