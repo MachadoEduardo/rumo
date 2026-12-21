@@ -41,7 +41,7 @@ export function JobsPage({ jobs, hrefs }: JobsPageProps) {
             rows={jobs.map((job) => ({
               id: job.id,
               href: hrefs.job(job.id),
-              title: jobTitle(job.title),
+              title: jobTitle(job.title, job.latest_match?.status === "analyzing"),
               outcome: job.latest_match,
               details: [
                 job.company,

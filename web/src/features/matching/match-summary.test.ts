@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { deletionText, outcomeText } from "./match-summary";
+import { deletionText, jobTitle, outcomeText } from "./match-summary";
+
+describe("jobTitle", () => {
+  it.each([
+    ["Analista de Dados", true, "Analista de Dados"],
+    ["Analista de Dados", false, "Analista de Dados"],
+    [null, true, "Análise da vaga"],
+    [null, false, "Vaga sem cargo informado"],
+  ])("names a job titled %s, analyzing: %s", (title, isAnalyzing, text) => {
+    expect(jobTitle(title, isAnalyzing)).toBe(text);
+  });
+});
 
 describe("outcomeText", () => {
   it.each([

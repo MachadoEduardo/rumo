@@ -29,8 +29,9 @@ export type JobDetail = Omit<JobSummary, "match_count" | "latest_match"> & {
 
 export type JobNames = Pick<JobDetail, "title" | "company">;
 
-export function jobTitle(title: string | null): string {
-  return title ?? "Vaga sem cargo informado";
+/** Without a title, a running analysis may still find it. */
+export function jobTitle(title: string | null, isAnalyzing: boolean): string {
+  return title ?? (isAnalyzing ? "Análise da vaga" : "Vaga sem cargo informado");
 }
 
 export function outcomeText(outcome: MatchOutcome | null): string {

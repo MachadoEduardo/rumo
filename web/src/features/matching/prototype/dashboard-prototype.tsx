@@ -6,10 +6,16 @@ import { LoadError } from "@/shared/components/load-error";
 
 import { MatchesDashboard, MatchesDashboardSkeleton } from "../dashboard/matches-dashboard";
 import { Choices } from "./choices";
-import { jobBeingAnalyzed, jobBeingRead, latestMatches, manyJobs } from "./job-samples";
+import {
+  jobBeingAnalyzed,
+  jobBeingRead,
+  jobWithFailedMatch,
+  latestMatches,
+  manyJobs,
+} from "./job-samples";
 import { PrototypeControls } from "./prototype-controls";
 
-const REVIEW = "/curriculos";
+const RESUMES = "/curriculos";
 const NEW_MATCH = "/prototipos/analises/nova";
 
 type Sample = Pick<
@@ -34,6 +40,18 @@ const scenarios: Scenario[] = [
   { label: "Primeira análise em andamento", view: { ...ready, matches: jobBeingRead.matches } },
   { label: "Currículo confirmado, sem análises", view: empty },
   {
+    label: "Só uma análise que falhou",
+    view: { ...empty, matches: jobWithFailedMatch.matches },
+  },
+  {
+    label: "Análise que falhou e currículo por conferir",
+    view: {
+      obstacle: "to-review",
+      resumesToReview,
+      matches: jobWithFailedMatch.matches,
+    },
+  },
+  {
     label: "Um confirmado e um por conferir, sem análises",
     view: { ...empty, resumesToReview },
   },
@@ -42,6 +60,7 @@ const scenarios: Scenario[] = [
     view: { ...empty, obstacle: "to-review", resumesToReview },
   },
   { label: "Só currículo em leitura", view: { ...empty, obstacle: "importing" } },
+  { label: "Só leitura que falhou", view: { ...empty, obstacle: "import-failed" } },
   { label: "Nenhum currículo", view: { ...empty, obstacle: "none-sent" } },
   { label: "Carregando", view: "loading" },
   { label: "Erro ao carregar", view: "error" },
@@ -76,8 +95,8 @@ export function DashboardPrototype() {
           newMatch: NEW_MATCH,
           jobs: "/prototipos/vagas",
           match: (id) => (isDone(id) ? "/prototipos/analises/resultado" : NEW_MATCH),
-          resume: () => REVIEW,
-          obstacle: view.obstacle === "to-review" ? REVIEW : "/curriculos/novo",
+          resume: () => RESUMES,
+          obstacle: view.obstacle === "none-sent" ? "/curriculos/novo" : RESUMES,
         }}
       />
     );

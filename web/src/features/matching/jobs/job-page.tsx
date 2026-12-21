@@ -36,7 +36,7 @@ export function JobPage({ job, onRename, onDelete, onDeleted, hrefs }: JobPagePr
     <div className="mx-auto max-w-3xl">
       <BackLink href={hrefs.jobs} label="Vagas" />
       <h1 className="mt-3 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
-        {jobTitle(job.title)}
+        {jobTitle(job.title, isAnalyzing)}
       </h1>
       {job.company && <p className="mt-1 text-lg [overflow-wrap:anywhere]">{job.company}</p>}
       <p className="mt-1 text-sm leading-5 text-muted-foreground">

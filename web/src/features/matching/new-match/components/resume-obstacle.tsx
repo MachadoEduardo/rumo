@@ -18,6 +18,11 @@ const texts: Record<Obstacle, { title: string; description: string; action: stri
     description: "Quando a leitura terminar, confira os dados para analisar uma vaga.",
     action: "Acompanhar a leitura",
   },
+  "import-failed": {
+    title: "A leitura do seu currículo não terminou",
+    description: "Tente ler o arquivo de novo ou envie outro currículo.",
+    action: "Ver currículos",
+  },
 };
 
 export function ResumeObstacle({ obstacle, href }: { obstacle: Obstacle; href: string }) {

@@ -67,6 +67,12 @@ const resumeCases: ResumeCase[] = [
     obstacle: "importing",
     obstacleHref: "/curriculos/novo",
   },
+  {
+    label: "Leitura que falhou",
+    resumes: [],
+    obstacle: "import-failed",
+    obstacleHref: "/curriculos",
+  },
 ];
 
 const textCases = [

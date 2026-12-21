@@ -57,8 +57,8 @@ export function MatchesDashboard({
 }: MatchesDashboardProps) {
   const analyzing = matches.filter(({ status }) => status === "analyzing");
   const recent = matches.filter(({ status }) => status === "done").slice(0, RECENT_MATCHES);
-  const hasMatches = matches.length > 0;
-  // Without analyses the guided state below already asks for the one thing that is missing.
+  const hasMatches = analyzing.length > 0 || recent.length > 0;
+  // Without them the guided state below already asks for the one thing that is missing.
   const toReview = !hasMatches && obstacle ? [] : resumesToReview;
 
   return (
@@ -94,7 +94,7 @@ export function MatchesDashboard({
                   />
                 }
                 title="Análise em andamento"
-                detail={match.job.title ?? `Currículo ${match.resume_title}`}
+                detail={`${jobTitle(match.job.title, true)} · Currículo ${match.resume_title}`}
               >
                 <Button asChild variant="outline">
                   <Link href={hrefs.match(match.id)}>Acompanhar</Link>
@@ -146,7 +146,7 @@ export function MatchesDashboard({
               rows={recent.map((match) => ({
                 id: match.id,
                 href: hrefs.match(match.id),
-                title: jobTitle(match.job.title),
+                title: jobTitle(match.job.title, false),
                 outcome: match,
                 details: [
                   match.job.company,
