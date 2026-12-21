@@ -9,6 +9,7 @@ from sqlmodel import Field, SQLModel
 
 from app.modules.auth.models import User
 from app.shared.clock import utc_now
+from app.shared.sql import sql_values, values_check
 
 
 class ExecutionStatus(StrEnum):
@@ -39,14 +40,6 @@ class StepStatus(StrEnum):
     FAILED = "failed"
 
 
-def sql_values(statuses: type[StrEnum] | tuple[StrEnum, ...]) -> str:
-    return ", ".join(f"'{status.value}'" for status in statuses)
-
-
-def status_check(table: str, statuses: type[StrEnum]) -> CheckConstraint:
-    return CheckConstraint(f"status IN ({sql_values(statuses)})", name=f"ck_{table}_status")
-
-
 def finished_after_started_check(table: str) -> CheckConstraint:
     return CheckConstraint(
         "finished_at IS NULL OR finished_at >= started_at",
@@ -59,7 +52,7 @@ class AgentExecution(SQLModel, table=True):
 
     __tablename__ = "agent_executions"
     __table_args__ = (
-        status_check("agent_executions", ExecutionStatus),
+        values_check("agent_executions", "status", ExecutionStatus),
         # Enforced by the database, so two simultaneous requests cannot both create one.
         Index(
             "uq_agent_executions_one_active_per_user",
@@ -93,7 +86,7 @@ class AgentExecutionAttempt(SQLModel, table=True):
     __table_args__ = (
         UniqueConstraint("execution_id", "number", name="uq_agent_execution_attempts_number"),
         CheckConstraint("number >= 1", name="ck_agent_execution_attempts_number_positive"),
-        status_check("agent_execution_attempts", AttemptStatus),
+        values_check("agent_execution_attempts", "status", AttemptStatus),
         finished_after_started_check("agent_execution_attempts"),
     )
 
@@ -114,7 +107,7 @@ class AgentExecutionStep(SQLModel, table=True):
     __table_args__ = (
         UniqueConstraint("attempt_id", "position", name="uq_agent_execution_steps_position"),
         CheckConstraint("position >= 0", name="ck_agent_execution_steps_position_not_negative"),
-        status_check("agent_execution_steps", StepStatus),
+        values_check("agent_execution_steps", "status", StepStatus),
         finished_after_started_check("agent_execution_steps"),
     )
 
@@ -139,7 +132,7 @@ class AgentCall(SQLModel, table=True):
 
     __tablename__ = "agent_calls"
     __table_args__ = (
-        status_check("agent_calls", AgentCallStatus),
+        values_check("agent_calls", "status", AgentCallStatus),
         finished_after_started_check("agent_calls"),
         CheckConstraint(
             "status = 'failed' OR (response_text IS NOT NULL"
