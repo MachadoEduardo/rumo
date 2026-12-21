@@ -167,6 +167,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-155 | O projeto inteiro sobe com um comando no Docker Compose |
 | D-156 | O CI confere as regras de arquitetura de imports, sem dependência nova |
 | D-157 | Cada módulo concluído ganha uma tag do git |
+| D-158 | O fluxo principal do MVP 1 vem primeiro, para ser testado inteiro: módulo 6, depois módulo 8, depois as correções do teste. A avaliação (módulo 7), a infraestrutura e as refatorações (D-155, D-156, tipos gerados do OpenAPI) ficam para depois |
 
 ## Pendentes
 
