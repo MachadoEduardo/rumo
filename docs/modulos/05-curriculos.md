@@ -144,6 +144,7 @@ Pede confirmação, apaga a linha e a execução da importação, e depois o arq
 - PDF com senha só de edição e criptografia AES é recusado como `unreadable_file`: o `pypdf` precisaria da biblioteca `cryptography`.
 - Duas abas editando a mesma revisão: vale a última gravação.
 - As edições não salvas da revisão ficam só na memória da aba. Recarregar ou fechar a aba as perde; a pergunta de confirmação só aparece com a revisão aberta.
+- Remover um item e desfazer deixa o rodapé em "Há alterações que ainda não foram salvas.", embora o conteúdo esteja igual ao salvo.
 - Excluir e importar de novo no mesmo instante: o worker falha com `resume_not_found` e nada se perde.
 
 ## Dados
@@ -267,7 +268,7 @@ Desenho aprovado pelo desenvolvedor em 2026-12-15. O protótipo foi removido no 
 
 - Link "Meus currículos", título "Envie seu currículo" e uma frase sobre o que acontece com o arquivo.
 - Área de soltar o arquivo, com o Dumo e o botão "Escolher arquivo". Em telas de toque, o texto sobre arrastar dá lugar a "Escolha o arquivo do currículo". Abaixo: "PDF ou DOCX, até 5 MB. No PDF, até 5 páginas."
-- Depois de escolher: nome, tipo, tamanho, "Trocar" e "Enviar currículo", que recebe o foco. Durante o envio, os botões ficam desabilitados.
+- Depois de escolher: nome, tipo, tamanho, "Trocar" e "Enviar currículo", que recebe o foco. Durante o envio, os botões ignoram o clique.
 - Antes de enviar, a tela confere tipo, tamanho e se veio um arquivo só.
 - Erros aparecem dentro da área, com o texto da tabela. Problema do arquivo (`file_too_large`, `unsupported_file_type`, `too_many_pages`, `unreadable_file`): "Escolher outro arquivo". Os demais: "Tentar de novo", com o arquivo mantido.
 - Depois do envio, vai para `/curriculos/<id>`, que mostra o acompanhamento. Quem saiu da tela durante o envio não é levado para lá: encontra o currículo na lista.
@@ -352,4 +353,19 @@ Nenhuma.
 
 ## Como funciona
 
-Preenchido após a implementação.
+O envio é síncrono só até enfileirar; a leitura roda no worker e a tela acompanha pelo SSE do módulo 3.
+
+| Parte | Onde está |
+|---|---|
+| Checagem do arquivo e extração do texto | `api/app/modules/resumes/documents.py` |
+| Fluxo `resume.import` | `api/app/modules/resumes/import_flow.py` |
+| Parser | `api/app/agents/resume_parser/` |
+| Avisos, links e evidência das competências | `api/app/modules/resumes/extraction_checks.py` |
+| Envio, acompanhamento e lista | `web/src/features/resumes/` |
+| Revisão e rascunho | `web/src/features/resumes/review/` (`kept-reviews.ts` guarda o rascunho fora do React) |
+
+O que o código não deixa óbvio:
+
+- Os botões ocupados usam `aria-disabled` e ignoram o clique. Com `disabled`, o navegador tiraria o foco deles. Quando o botão sai da tela (nova tentativa), o foco vai para o título.
+- Em `replay`, só têm resposta gravada os arquivos de `api/tests/fixtures/resumes/`. Outro arquivo falha com "Não há resposta gravada para esse pedido".
+- O Parser separou nome e cargo nos dois PDFs de duas colunas testados com o Gemini real (um deles exportado pelo Word), mesmo quando o `pypdf` juntou os dois na mesma linha. Ele pode manter o nome em caixa alta, como está no arquivo.

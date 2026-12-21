@@ -8,7 +8,6 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
-import { Skeleton } from "@/shared/ui/skeleton";
 
 import { type Execution, type ExecutionStatus, isExecutionActive, type StepStatus } from "../api";
 import type { ExecutionCopy } from "../execution-copy";
@@ -293,29 +292,5 @@ export function ExecutionProgress({
         </Button>
       )}
     </section>
-  );
-}
-
-export function ExecutionProgressSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Carregando o andamento"
-      className="rounded-2xl border border-border bg-card p-5 md:p-6"
-    >
-      <Skeleton className="h-7 w-40" />
-      <Skeleton className="mt-2 h-5 w-64 max-w-full" />
-      <div className="mt-6 space-y-6">
-        {[0, 1, 2].map((row) => (
-          <div key={row} className="flex items-center gap-4">
-            <Skeleton className="size-8 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-5 w-48 max-w-full" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }

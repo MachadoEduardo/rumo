@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
@@ -67,13 +67,22 @@ function ImportNotStarted({ onRetry, isRetrying }: { onRetry: () => void; isRetr
 
 export function ResumeImport({ resume, onReview }: { resume: ResumeDetail; onReview: () => void }) {
   const importAgain = useImportResumeAgain(resume.id);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const retry = () =>
-    importAgain.mutate(undefined, { onError: (error) => toast.error(error.message) });
+    importAgain.mutate(undefined, {
+      // The retry button leaves the page with the failed attempt and would drop the focus.
+      onSuccess: () => titleRef.current?.focus(),
+      onError: (error) => toast.error(error.message),
+    });
 
   return (
     <div className="mx-auto max-w-2xl">
       <BackLink href="/curriculos" />
-      <h1 className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere] outline-none"
+      >
         {resume.title}
       </h1>
       <div className="mt-6">
