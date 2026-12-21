@@ -7,7 +7,6 @@ from app.modules.auth.dependencies import CurrentUser
 from app.modules.auth.models import User
 from app.modules.auth.schemas import LoginRequest, RegisterRequest, UserPublic
 from app.modules.auth.service import (
-    EmailAlreadyRegisteredError,
     authenticate_user,
     register_user,
     revoke_all_sessions,
@@ -23,12 +22,7 @@ def start_session(response: Response, user: User) -> None:
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserPublic)
 def register(data: RegisterRequest, db: DatabaseSession, response: Response) -> User:
-    try:
-        user = register_user(db, data)
-    except EmailAlreadyRegisteredError:
-        raise api_error(
-            status.HTTP_409_CONFLICT, "email_taken", "Já existe uma conta com este email."
-        ) from None
+    user = register_user(db, data)
     start_session(response, user)
     return user
 

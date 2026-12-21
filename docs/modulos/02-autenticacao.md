@@ -100,7 +100,7 @@ Rotas na API sob `/auth`; o navegador as acessa como `/api/auth/...`, encaminhad
 
 **Backend**
 - `app/core/security.py`: hash, JWT e `spend_password_verification_time`, que iguala o tempo do login quando o email não existe.
-- `app/core/errors.py`: `api_error(status, code, message)`, o formato de erro de todos os módulos.
+- `app/core/errors.py`: `api_error(status, code, message)`, o formato de erro de todos os módulos. Uma exceção levantada no service vira resposta pelo exception handler listado em `app/modules/<módulo>/error_handlers.py` e registrado em `main.py`; a rota não a captura.
 - `app/modules/auth/session_cookie.py` grava e apaga o cookie; `dependencies.py` tem `get_current_user` e `CurrentUser`.
 - Uma rota protegida declara `current_user: CurrentUser` e filtra pelo `current_user.id`.
 - `tests/conftest.py` cria o banco `rumo_test`, aplica as migrations e desfaz cada teste no fim (D-064).

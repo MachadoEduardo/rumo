@@ -40,6 +40,10 @@ class ResumeNotImportedError(Exception):
     """There is nothing to review yet."""
 
 
+class ResumeBeingImportedError(Exception):
+    """Deleting now would pull the resume from under the worker."""
+
+
 class ResumeAlreadyImportedError(Exception):
     """Importing again would replace an extraction that worked."""
 
@@ -191,7 +195,7 @@ def import_again(db: Session, queue: JobQueue, resume: Resume) -> None:
 def delete_resume(db: Session, storage: FileStorage, resume: Resume) -> None:
     execution = import_execution(db, resume)
     if execution is not None and execution.status in ACTIVE_EXECUTION_STATUSES:
-        raise ExecutionInProgressError(execution.id)
+        raise ResumeBeingImportedError
     file_key = resume.file_key
     db.delete(resume)
     if execution is not None:

@@ -203,6 +203,7 @@ def test_resume_cannot_be_deleted_during_the_import(
     response = signed_in.delete(f"/resumes/{resume_id}")
 
     assert (response.status_code, error_code(response)) == (409, "execution_in_progress")
+    assert response.json()["detail"]["message"].endswith("para excluir.")
     assert len(storage.files) == 1
 
 
