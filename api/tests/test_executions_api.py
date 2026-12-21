@@ -1,7 +1,7 @@
 import json
 import threading
 from collections.abc import Iterator
-from uuid import UUID
+from uuid import UUID, uuid7
 
 import pytest
 from fastapi.testclient import TestClient
@@ -51,27 +51,21 @@ def parse_events(body: str) -> list[dict[str, str]]:
     return events
 
 
-# Starting
-
-
 def test_execution_routes_require_a_session(api: TestClient) -> None:
-    assert api.get("/executions/active").status_code == 401
+    assert api.get(f"/executions/{uuid7()}").status_code == 401
 
 
 # Reading
 
 
-def test_active_execution_is_empty_until_one_starts(
-    api: TestClient, queue: RedisJobQueue, db: Session
-) -> None:
+def test_owner_reads_the_execution(api: TestClient, queue: RedisJobQueue, db: Session) -> None:
     sign_up(api)
-    assert api.get("/executions/active").status_code == 204
+    execution_id = start_demo(db, queue)
 
-    started = start_demo(db, queue)
+    response = api.get(f"/executions/{execution_id}")
 
-    response = api.get("/executions/active")
     assert response.status_code == 200
-    assert response.json()["id"] == str(started)
+    assert response.json()["id"] == str(execution_id)
 
 
 def test_someone_elses_execution_looks_like_a_missing_one(

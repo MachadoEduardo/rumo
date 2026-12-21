@@ -81,7 +81,7 @@ def test_jobs_of_a_worker_without_heartbeat_are_recovered(queue: RedisJobQueue) 
     queue.enqueue(job)
     queue.reserve("worker-dead", NO_WAIT)
 
-    assert queue.recover_abandoned() == 1
+    assert queue.recover_abandoned("worker-alive") == 1
     assert queue.reserve("worker-alive", NO_WAIT).job == job
 
 
@@ -90,7 +90,17 @@ def test_jobs_of_a_worker_that_is_beating_are_left_alone(queue: RedisJobQueue) -
     queue.beat("worker-a", ttl=timedelta(seconds=30))
     queue.reserve("worker-a", NO_WAIT)
 
-    assert queue.recover_abandoned() == 0
+    assert queue.recover_abandoned("worker-alive") == 0
+
+
+def test_worker_recovers_the_job_it_left_behind_even_while_beating(queue: RedisJobQueue) -> None:
+    job = new_job()
+    queue.enqueue(job)
+    queue.beat("worker-a", ttl=timedelta(seconds=30))
+    queue.reserve("worker-a", NO_WAIT)
+
+    assert queue.recover_abandoned("worker-a") == 1
+    assert queue.reserve("worker-a", NO_WAIT).job == job
 
 
 def test_heartbeat_expires_when_not_renewed(queue: RedisJobQueue, redis_client: Redis) -> None:

@@ -55,9 +55,9 @@ sequenceDiagram
 1. **Criar.** O módulo de domínio (a importação de currículos, por exemplo) chama `start_execution(user, flow)`. O service cria a execução como `pending`, faz o commit e enfileira o job. Se o Redis estiver fora, a execução é apagada e a API responde 503 `queue_unavailable`.
 2. **Processar.** O worker reserva o job, cria a tentativa com todas as etapas do plano como `pending`, marca a execução como `running` e roda o fluxo. Cada etapa passa por `running` e termina em `succeeded` ou `failed`. A cada mudança, o worker publica um aviso no canal da execução.
 3. **Retentar.** Se o fluxo levantar um erro que não seja permanente e ainda houver tentativas, a tentativa termina como `failed`, a execução vira `retry_scheduled` e o job entra no conjunto de atrasados (5 s depois da 1ª falha, 30 s depois da 2ª). Na 3ª falha, ou num erro permanente, vira `failed`.
-4. **Recuperar.** A cada 15 s o worker procura listas "em processamento" de workers sem heartbeat e devolve os jobs para a fila. O job recuperado conta como nova tentativa.
+4. **Recuperar.** A cada 15 s o worker procura listas "em processamento" de workers sem heartbeat e devolve os jobs para a fila. Devolve também o que sobrou na própria lista, que entre um job e outro deveria estar vazia. O job recuperado conta como nova tentativa.
 5. **Acompanhar.** O frontend abre o SSE. A API assina o canal **antes** de ler o estado (para não perder uma mudança entre as duas coisas), envia o estado atual e depois um novo estado a cada aviso. Ao chegar a um estado final, envia o último e fecha. Sem mudanças, manda um comentário a cada 15 s para manter a conexão viva.
-6. **Reabrir a página.** `GET /executions/active` devolve a execução ativa da pessoa, se houver, e a tela volta a acompanhá-la.
+6. **Reabrir a página.** A tela do currículo ou da análise recebe a execução junto com os próprios dados e volta a acompanhá-la.
 
 ## Regras de negócio
 
@@ -138,7 +138,6 @@ Configuração: `APP_ENV` (`development`, `test`, `production`) e `REDIS_DB` (pa
 
 | Método e rota | Sucesso | Erros |
 |---|---|---|
-| `GET /executions/active` | 200 `ExecutionPublic`, ou 204 se não houver | 401 |
 | `GET /executions/{id}` | 200 `ExecutionPublic` | 404 `execution_not_found` |
 | `GET /executions/{id}/events` | `text/event-stream` com eventos `snapshot` | 404 antes de abrir o stream |
 
@@ -173,7 +172,8 @@ Organização (o acompanhamento subiu para `shared/` com o segundo uso, D-045): 
 
 - **Ordem das gravações.** Uma nova tentativa entra em `delayed` antes de o job ser confirmado. Numa queda entre os dois passos, o job fica duplicado em vez de perdido. A cópia é inofensiva: execução terminada é ignorada, e uma que espera nova tentativa só começa antes da hora.
 - **Tentativa abandonada.** Uma tentativa ainda `running` quando o job volta significa worker morto. Ela é fechada como `worker_lost`.
-- **Execução sem job (D-088).** Se a API cair entre o commit e o `LPUSH`, a execução ficaria `pending` e impediria a pessoa de começar outra. A cada 15 s, `recover_jobs` reenfileira as que estão assim há mais de 1 minuto.
+- **Execução sem job (D-088).** Se a API cair entre o commit e o `LPUSH`, a execução ficaria `pending` e impediria a pessoa de começar outra. A cada 15 s, `recover_jobs` reenfileira as que estão assim há mais de 1 minuto. O mesmo vale para uma nova tentativa vencida há mais de 1 minuto, que se perde se o Redis cair enquanto ela passa de `delayed` para `ready`.
+- **Redis fora ao agendar a nova tentativa.** O job não é confirmado e fica na lista do worker, que continua vivo. O próprio worker o devolve à fila na recuperação seguinte.
 - **SSE e banco.** A sessão usada na autenticação é fechada antes do stream, e cada leitura usa uma sessão curta, para um stream aberto não segurar uma conexão do pool.
 - **SSE e proxy do Next.** A compressão do Next segura os eventos até o fim. A rota envia `Cache-Control: no-cache, no-transform` para evitar isso, por uma dependência, porque o cabeçalho precisa sair antes do primeiro evento.
 - **Stream interrompido.** Quando o navegador desiste, uma requisição comum descobre o motivo: 401 leva ao login, 404 avisa que a análise não existe mais, e o resto reabre o stream a cada 3 s, até 5 vezes.

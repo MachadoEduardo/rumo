@@ -63,7 +63,7 @@ def call_once(context: ExecutionContext) -> None:
 
 def run_execution(db: Session, user: User, llm: LlmClient) -> AgentExecution:
     execution = start_flow(db, Queue(), user.id, FLOW_TYPE)
-    process_execution(db, execution.id, lambda execution_id: None, llm, sleep=lambda s: None)
+    process_execution(db, execution.id, lambda execution_id: None, llm)
     db.refresh(execution)
     return execution
 
@@ -176,7 +176,7 @@ def test_answer_outside_the_contract_keeps_the_call_and_fails_the_step(
 def test_llm_is_only_available_inside_a_step(db: Session, user: User) -> None:
     execution = start_flow(db, Queue(), user.id, "demo.success")
     attempt, steps = begin_attempt(db, execution, registry.get_flow("demo.success"), number=1)
-    context = ExecutionContext(db, attempt, steps, lambda i: None, FakeLlmClient(), lambda s: None)
+    context = ExecutionContext(db, attempt, steps, lambda i: None, FakeLlmClient())
 
     with pytest.raises(RuntimeError):
         _ = context.llm

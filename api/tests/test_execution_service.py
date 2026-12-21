@@ -52,10 +52,6 @@ class NotificationLog:
         self.execution_ids.append(execution_id)
 
 
-def no_sleep(seconds: float) -> None:
-    return None
-
-
 def seconds_until(moment) -> float:
     return (moment - utc_now()).total_seconds()
 
@@ -74,7 +70,7 @@ def start(db: Session, user: User, flow_type: str = "demo.success") -> AgentExec
 
 def run(db: Session, execution: AgentExecution, notify: NotificationLog | None = None):
     return process_execution(
-        db, execution.id, notify or NotificationLog(), FakeLlmClient(DEMO_ANSWER), sleep=no_sleep
+        db, execution.id, notify or NotificationLog(), FakeLlmClient(DEMO_ANSWER)
     )
 
 

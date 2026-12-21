@@ -28,19 +28,12 @@ export function isExecutionActive(execution: Execution): boolean {
   return ACTIVE_STATUSES.includes(execution.status);
 }
 
-export const activeExecutionQueryKey = ["executions", "active"] as const;
-
 export function executionQueryKey(executionId: string) {
   return ["executions", executionId] as const;
 }
 
 export function executionEventsUrl(executionId: string): string {
   return `/api/executions/${executionId}/events`;
-}
-
-export async function fetchActiveExecution(): Promise<Execution | null> {
-  // 204 means no active execution; the client turns it into undefined.
-  return (await apiRequest<Execution | undefined>("/executions/active")) ?? null;
 }
 
 export function fetchExecution(executionId: string): Promise<Execution> {

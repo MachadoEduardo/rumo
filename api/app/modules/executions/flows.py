@@ -57,7 +57,6 @@ class ExecutionContext:
         steps: list[AgentExecutionStep],
         notify: Notifier,
         llm: LlmClient,
-        sleep: Callable[[float], None],
     ) -> None:
         self._db = db
         self._llm = llm
@@ -65,7 +64,6 @@ class ExecutionContext:
         self._attempt = attempt
         self._steps = {step.step_key: step for step in steps}
         self._notify = notify
-        self._sleep = sleep
 
     @property
     def db(self) -> Session:
@@ -86,9 +84,6 @@ class ExecutionContext:
         if self._current_step is None:
             raise RuntimeError("LLM calls must happen inside context.step(...)")
         return StepLlmClient(self._llm, self._db, self._current_step.id)
-
-    def pause(self, seconds: float) -> None:
-        self._sleep(seconds)
 
     def _save(self, step: AgentExecutionStep) -> None:
         self._db.add(step)

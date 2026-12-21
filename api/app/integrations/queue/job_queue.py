@@ -55,7 +55,7 @@ class JobQueue(Protocol):
         """Signal that the worker is alive for the next `ttl`."""
         ...
 
-    def recover_abandoned(self) -> int:
-        """Return to the queue every job held by a worker that stopped beating. Returns how
-        many jobs were recovered."""
+    def recover_abandoned(self, worker_id: str) -> int:
+        """Return to the queue every job held by a worker that stopped beating or by the
+        calling worker itself, which must be between jobs. Returns how many were recovered."""
         ...

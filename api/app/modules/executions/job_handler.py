@@ -1,6 +1,4 @@
 import logging
-import time
-from collections.abc import Callable
 from datetime import timedelta
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -24,7 +22,6 @@ def handle_job(
     open_session: SessionOpener,
     notify: Notifier,
     llm: LlmClient,
-    sleep: Callable[[float], None] = time.sleep,
 ) -> None:
     """Process one reserved job and acknowledge it.
 
@@ -34,7 +31,7 @@ def handle_job(
     job = reserved.job
     try:
         with open_session() as db:
-            result = process_execution(db, job.execution_id, notify, llm, sleep)
+            result = process_execution(db, job.execution_id, notify, llm)
         if result.retry_at is not None:
             queue.enqueue_at(job, result.retry_at)
     except Exception:
@@ -44,10 +41,11 @@ def handle_job(
     queue.acknowledge(worker_id, reserved)
 
 
-def recover_jobs(queue: JobQueue, open_session: SessionOpener) -> None:
-    """Put back in the queue the jobs lost by a worker or by the API."""
-    if recovered := queue.recover_abandoned():
-        logger.info("Recovered %s job(s) from stopped workers", recovered)
+def recover_jobs(queue: JobQueue, worker_id: str, open_session: SessionOpener) -> None:
+    """Put back in the queue the jobs that were lost. Call it between jobs: whatever is still
+    in this worker's processing list then is a job it could not hand back."""
+    if recovered := queue.recover_abandoned(worker_id):
+        logger.info("Recovered %s job(s) left in processing", recovered)
     try:
         with open_session() as db:
             requeued = requeue_stranded_executions(db, queue)
@@ -55,4 +53,4 @@ def recover_jobs(queue: JobQueue, open_session: SessionOpener) -> None:
         logger.exception("Could not look for executions without a job")
         return
     if requeued:
-        logger.warning("Requeued %s pending execution(s) that had no job", requeued)
+        logger.warning("Requeued %s execution(s) that had no job", requeued)

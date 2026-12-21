@@ -90,7 +90,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-078 | Prettier no frontend com linha de 100 caracteres (igual ao Ruff), sem `eslint-config-prettier` |
 | D-082 | Currículo em PDF ou DOCX, até 5 MB; PDF com até 5 páginas. O tipo é conferido pelo conteúdo do arquivo, não pela extensão |
 | D-085 | `pypdf` e `python-docx` (com `lxml`) para ler PDF e DOCX, e `python-multipart` para o FastAPI receber arquivos |
-| D-088 | Sem trava por execução: com um worker não há disputa. O worker reenfileira execuções `pending` há mais de 1 minuto sem job. Limite conhecido: com vários workers, um que passe 30 s vivo sem renovar o heartbeat pode ter a execução repetida por outro |
+| D-088 | Sem trava por execução: com um worker não há disputa. O worker reenfileira execuções `pending` há mais de 1 minuto sem job e novas tentativas vencidas há mais de 1 minuto. Limite conhecido: com vários workers, um que passe 30 s vivo sem renovar o heartbeat pode ter a execução repetida por outro |
 | D-090 | Uma tabela `resumes`, com arquivo, texto, extração e conteúdo confirmado. Versões de currículo entram no MVP 2, com a otimização |
 | D-092 | O acompanhamento da importação fica em `/curriculos/<id>`: diz qual currículo está sendo lido, avisa que dá para sair, explica cada etapa, mostra a prévia das seções da revisão e termina no botão "Revisar dados". Sem porcentagem nem estimativa de tempo |
 | D-093 | Ordem da landing: a demonstração vem logo depois do hero, e há perguntas frequentes. Nada que o produto ainda não faz aparece nela |

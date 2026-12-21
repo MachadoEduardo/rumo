@@ -84,7 +84,7 @@ def run_worker() -> None:
         while not stopping.is_set():
             try:
                 if time.monotonic() >= next_recovery:
-                    recover_jobs(queue, open_session)
+                    recover_jobs(queue, worker_id, open_session)
                     next_recovery = time.monotonic() + RECOVERY_INTERVAL.total_seconds()
 
                 reserved = queue.reserve(worker_id, RESERVE_WAIT)

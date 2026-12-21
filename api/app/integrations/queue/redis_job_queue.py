@@ -73,11 +73,11 @@ class RedisJobQueue:
     def beat(self, worker_id: str, ttl: timedelta) -> None:
         self._client.set(self._heartbeat_key(worker_id), "alive", ex=ttl)
 
-    def recover_abandoned(self) -> int:
+    def recover_abandoned(self, worker_id: str) -> int:
         recovered = 0
         for processing_key in self._client.scan_iter(match=f"{self._processing_prefix}*"):
-            worker_id = processing_key.removeprefix(self._processing_prefix)
-            if self._client.exists(self._heartbeat_key(worker_id)):
+            owner_id = processing_key.removeprefix(self._processing_prefix)
+            if owner_id != worker_id and self._client.exists(self._heartbeat_key(owner_id)):
                 continue
             # Oldest first, onto the side workers take from: recovered jobs run next.
             while self._client.lmove(processing_key, self._ready_key, "RIGHT", "RIGHT"):

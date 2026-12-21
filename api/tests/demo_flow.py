@@ -11,7 +11,6 @@ from tests.demo_llm import extract_demo_requirements
 logger = logging.getLogger(__name__)
 
 DEMO_STEP_KEYS = ("reading_resume", "analyzing_job", "comparing_requirements")
-STEP_SECONDS = {"reading_resume": 1.5, "comparing_requirements": 2.0}
 LLM_STEP = "analyzing_job"
 
 
@@ -27,8 +26,6 @@ def run_demo_steps(context: ExecutionContext, should_fail: Callable[[int], bool]
         with context.step(step_key):
             if step_key == LLM_STEP:
                 analyze_demo_job(context, should_fail)
-            else:
-                context.pause(STEP_SECONDS[step_key])
 
 
 def demo_flow(flow_type: str, should_fail: Callable[[int], bool]) -> Flow:

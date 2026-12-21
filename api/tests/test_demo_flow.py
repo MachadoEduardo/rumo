@@ -33,7 +33,7 @@ def user(db: Session) -> User:
 def run_until_finished(db: Session, user: User, flow_type: str) -> AgentExecution:
     execution = start_flow(db, Queue(), user.id, flow_type)
     llm = FakeLlmClient(DEMO_ANSWER)
-    while process_execution(db, execution.id, lambda i: None, llm, sleep=lambda s: None).retry_at:
+    while process_execution(db, execution.id, lambda i: None, llm).retry_at:
         pass
     return execution
 

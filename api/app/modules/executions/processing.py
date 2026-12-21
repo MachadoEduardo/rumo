@@ -1,16 +1,14 @@
 """What the worker does with executions: run attempts and find the ones left without a job."""
 
 import logging
-import time
 import traceback
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import func
-from sqlmodel import Session, select
+from sqlalchemy import and_, func, or_
+from sqlmodel import Session, col, select
 
 from app.integrations.llm.llm_client import LlmClient
 from app.integrations.queue.job_queue import Job, JobQueue
@@ -148,7 +146,6 @@ def process_execution(
     execution_id: UUID,
     notify: Notifier,
     llm: LlmClient,
-    sleep: Callable[[float], None] = time.sleep,
 ) -> ProcessResult:
     """Run one attempt of an execution. Safe to call twice for the same job: a finished
     execution is skipped, so a duplicated job never repeats the work."""
@@ -167,7 +164,7 @@ def process_execution(
     notify(execution.id)
 
     try:
-        flow.run(ExecutionContext(db, attempt, steps, notify, llm, sleep))
+        flow.run(ExecutionContext(db, attempt, steps, notify, llm))
     except Exception as error:
         return record_failure(db, execution, attempt, error, notify)
 
@@ -179,11 +176,21 @@ def process_execution(
 
 
 def requeue_stranded_executions(db: Session, queue: JobQueue) -> int:
-    """Enqueue executions whose job never reached the queue because the API stopped between
-    saving the execution and enqueueing it. Returns how many were enqueued."""
+    """Enqueue executions whose job was lost: the API stopped between saving the execution and
+    enqueueing it, or Redis failed while a due retry moved between its two queues. Returns how
+    many were enqueued."""
+    stranded_before = utc_now() - STRANDED_AFTER
     query = select(AgentExecution.id).where(
-        AgentExecution.status == ExecutionStatus.PENDING,
-        AgentExecution.created_at < utc_now() - STRANDED_AFTER,
+        or_(
+            and_(
+                col(AgentExecution.status) == ExecutionStatus.PENDING,
+                col(AgentExecution.created_at) < stranded_before,
+            ),
+            and_(
+                col(AgentExecution.status) == ExecutionStatus.RETRY_SCHEDULED,
+                col(AgentExecution.next_attempt_at) < stranded_before,
+            ),
+        )
     )
     requeued = 0
     for execution_id in db.exec(query):

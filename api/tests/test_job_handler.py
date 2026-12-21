@@ -1,11 +1,12 @@
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import UUID
 
 import pytest
 from redis import Redis
 from redis.backoff import NoBackoff
+from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.retry import Retry
 from sqlalchemy.exc import OperationalError
 from sqlmodel import Session
@@ -28,10 +29,6 @@ WORKER = "worker-a"
 READY_KEY = "rumo:queue:test:ready"
 DELAYED_KEY = "rumo:queue:test:delayed"
 PROCESSING_KEY = f"rumo:queue:test:processing:{WORKER}"
-
-
-def no_sleep(seconds: float) -> None:
-    return None
 
 
 def ignore(execution_id: UUID) -> None:
@@ -68,7 +65,6 @@ def handle(db: Session, queue: RedisJobQueue, reserved: ReservedJob) -> None:
         lambda: nullcontext(db),
         ignore,
         FakeLlmClient(DEMO_ANSWER),
-        sleep=no_sleep,
     )
 
 
@@ -115,10 +111,78 @@ def test_infrastructure_failure_puts_the_job_back_shortly(
         raise ConnectionError("database is down")
         yield db
 
-    handle_job(queue, WORKER, reserved, database_down, ignore, FakeLlmClient(), sleep=no_sleep)
+    handle_job(queue, WORKER, reserved, database_down, ignore, FakeLlmClient())
 
     assert redis_client.llen(PROCESSING_KEY) == 0
     assert scheduled_in_seconds(redis_client) == [pytest.approx(5, abs=1)]
+
+
+def test_job_survives_redis_failing_while_the_retry_is_scheduled(
+    db: Session,
+    queue: RedisJobQueue,
+    redis_client: Redis,
+    user: User,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, reserved = start_and_reserve(db, queue, user, "demo.fail_once")
+    queue.beat(WORKER, timedelta(seconds=30))
+
+    def redis_down(job: Job, ready_at: datetime) -> None:
+        raise RedisConnectionError("Redis is down")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(queue, "enqueue_at", redis_down)
+        with pytest.raises(RedisConnectionError):
+            handle(db, queue, reserved)
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+
+    assert redis_client.lrange(READY_KEY, 0, -1) == [reserved.message]
+    assert redis_client.llen(PROCESSING_KEY) == 0
+
+
+def retry_due_since(db: Session, user: User, age: timedelta) -> Job:
+    execution = AgentExecution(
+        user_id=user.id,
+        flow_type="demo.success",
+        status=ExecutionStatus.RETRY_SCHEDULED,
+        next_attempt_at=utc_now() - age,
+    )
+    db.add(execution)
+    db.commit()
+    return Job(execution_id=execution.id)
+
+
+def test_overdue_retry_lost_while_being_promoted_is_requeued_once(
+    db: Session,
+    queue: RedisJobQueue,
+    redis_client: Redis,
+    user: User,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job = retry_due_since(db, user, timedelta(minutes=2))
+    queue.enqueue_at(job, utc_now() - timedelta(minutes=2))
+
+    def redis_down(key: str, message: str) -> None:
+        raise RedisConnectionError("Redis is down")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(redis_client, "lpush", redis_down)
+        with pytest.raises(RedisConnectionError):
+            queue.promote_due()
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+
+    assert redis_client.lrange(READY_KEY, 0, -1) == [job.to_message()]
+
+
+def test_retry_that_has_just_become_due_is_left_alone(
+    db: Session, queue: RedisJobQueue, redis_client: Redis, user: User
+) -> None:
+    retry_due_since(db, user, timedelta(seconds=10))
+
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+
+    assert redis_client.llen(READY_KEY) == 0
 
 
 def pending_since(db: Session, user: User, age: timedelta) -> Job:
@@ -135,8 +199,8 @@ def test_pending_execution_without_a_job_is_requeued_once(
 ) -> None:
     job = pending_since(db, user, timedelta(minutes=2))
 
-    recover_jobs(queue, lambda: nullcontext(db))
-    recover_jobs(queue, lambda: nullcontext(db))
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
 
     assert redis_client.lrange(READY_KEY, 0, -1) == [job.to_message()]
 
@@ -146,7 +210,7 @@ def test_recent_pending_execution_is_left_alone(
 ) -> None:
     pending_since(db, user, timedelta(seconds=10))
 
-    recover_jobs(queue, lambda: nullcontext(db))
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
 
     assert redis_client.llen(READY_KEY) == 0
 
@@ -155,7 +219,7 @@ def test_recovery_survives_the_database_being_down(queue: RedisJobQueue) -> None
     def database_down() -> nullcontext[Session]:
         raise OperationalError("SELECT 1", {}, Exception("database is down"))
 
-    recover_jobs(queue, database_down)
+    recover_jobs(queue, WORKER, database_down)
 
 
 def test_notifier_publishes_on_the_execution_channel(redis_client: Redis, user: User) -> None:
