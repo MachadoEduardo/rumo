@@ -216,6 +216,33 @@ def test_unexpected_exception_is_retried_with_a_generic_code(
     assert "ValueError" in attempts_of(db, execution)[0].error_detail
 
 
+def test_result_refused_by_the_database_fails_the_step_with_the_real_error(
+    db: Session, user: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def save_a_repeated_email(context: ExecutionContext) -> None:
+        with context.step("only_step"):
+            context.db.add(User(name="Bia", email="bia@example.com", password_hash="unused"))
+            context.db.add(User(name="Outra Ana", email="ana@example.com", password_hash="unused"))
+
+    flow = Flow(flow_type="test.refused", step_keys=("only_step",), run=save_a_repeated_email)
+    monkeypatch.setitem(registry.FLOWS, flow.flow_type, flow)
+    execution = start(db, user, flow.flow_type)
+
+    results = [run(db, execution) for _ in range(3)]
+
+    outcomes = [result.outcome for result in results]
+    assert outcomes == ["retry_scheduled", "retry_scheduled", "failed"]
+    assert seconds_until(results[0].retry_at) == pytest.approx(5, abs=1)
+    assert seconds_until(results[1].retry_at) == pytest.approx(30, abs=1)
+    view = describe_execution(db, execution)
+    assert view.status == ExecutionStatus.FAILED
+    assert [step.status for step in view.steps] == ["failed"]
+    for attempt in attempts_of(db, execution):
+        assert attempt.error_code == "unexpected_error"
+        assert "IntegrityError" in attempt.error_detail
+    assert db.exec(select(User.email)).all() == ["ana@example.com"]
+
+
 def test_finished_execution_is_skipped_so_a_duplicate_job_does_nothing(
     db: Session, user: User
 ) -> None:
