@@ -1,6 +1,6 @@
 # 08 — Currículo ATS
 
-Status: especificado, aguardando aprovação.
+Status: especificação aprovada em 2026-12-22.
 
 ## Objetivo
 
@@ -56,22 +56,22 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 
 1. Só entram dados confirmados. Nada é inventado para preencher uma seção, e nada do que foi confirmado é cortado.
 2. Ordem das seções: contato, resumo, experiência, projetos, formação, certificações, habilidades e idiomas (D-128). Sem experiência, projetos ocupa o lugar dela. Seção vazia não aparece.
-3. Títulos: "Resumo", "Experiência Profissional", "Projetos", "Formação Acadêmica", "Certificações", "Habilidades" e "Idiomas".
-4. Contato: o nome em destaque; abaixo, cidade, telefone, e-mail e links, os que existirem. Os links aparecem escritos por extenso.
+3. Títulos: "Resumo Profissional", "Experiência Profissional", "Projetos", "Formação Acadêmica", "Certificações", "Habilidades" e "Idiomas".
+4. Contato: o nome em destaque; abaixo, cidade, telefone, e-mail e links, os que existirem, na mesma linha e separados por ` | `. Os links aparecem escritos por extenso.
 5. Experiência e formação, nesta ordem: em andamento, depois pela data de fim, da mais recente à mais antiga, e no empate pela data de início. Item sem nenhuma data vai para o fim da seção. No empate total, vale a ordem da revisão.
 6. Uma data só com o ano conta como dezembro desse ano no fim e como janeiro no início, apenas para ordenar.
 7. Período: `03/2022 – 05/2024`; só o ano quando não há mês; `03/2022 – Atual` na experiência sem fim e `2023 – Em andamento` na formação sem fim. Sem início e com fim, aparece só o fim. Sem nenhuma data, o período não aparece.
-8. Experiência: cargo, empresa, período e um item por atividade. Projeto: nome, itens da descrição, "Tecnologias: ..." e o link. Formação: curso, nível, instituição e período. Certificação: nome, emissor e ano.
+8. Experiência: "Cargo | período" em uma linha, a empresa na linha de baixo e um item por atividade. O período vem no próprio texto, e não alinhado à direita, para não ser lido separado do cargo. Projeto: nome, itens da descrição, "Tecnologias: ..." e o link. Formação: "Curso | período" e, abaixo, a instituição; o nível, quando aparece, fica junto do curso. Certificação: nome, emissor e ano.
 9. O nível da formação aparece só quando não é `other` e o nome do curso ainda não o diz.
-10. Habilidades em uma lista separada por vírgulas, técnicas primeiro e comportamentais depois. Idiomas com o nível em português, quando informado.
+10. Habilidades em duas linhas, "Técnicas: ..." e "Comportamentais: ...", com os nomes separados por vírgula. Linha sem habilidade não aparece. Idiomas com o nível em português, quando informado.
 
 ### Formato
 
 11. A4, uma coluna, margens de 2,5 cm, espaçamento entre 1 e 1,15. Corpo de 11 pt e títulos de 14 a 16 pt.
-12. Sem tabelas, colunas, caixas de texto, ícones, gráficos ou barras de habilidade. Nada em cabeçalho ou rodapé.
+12. Nome e títulos de seção em negrito e em uma só cor escura. Cada título tem uma linha fina embaixo, feita como borda do parágrafo, e não como desenho. O texto dos títulos não vai em maiúsculas. Sem tabelas, colunas, caixas de texto, ícones, gráficos ou barras de habilidade. Nada em cabeçalho ou rodapé.
 13. Os títulos usam os estilos de título do Word no DOCX. Um título nunca fica sozinho no fim da página.
 14. Sem limite de páginas e sem aviso de currículo longo.
-15. O texto extraído de cada arquivo gerado sai completo e na mesma ordem da prévia.
+15. O texto extraído de cada arquivo gerado sai completo e na mesma ordem da prévia. Palavras com "fi" e "fl" (eficiência, fluxo), acentos, telefone e e-mail saem inteiros.
 
 ### Arquivo e avisos
 
@@ -97,6 +97,14 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 | Storage fora, ao baixar o arquivo enviado | 503 | `storage_unavailable` | Não deu para buscar o arquivo agora. Tente de novo em instantes. |
 | Storage fora, na checagem de formatação | 503 | `storage_unavailable` | A tela não mostra o erro: só o aviso de formatação deixa de aparecer |
 
+### Referência de formatação
+
+O repositório [modelos-curriculo-ats-brasil](https://github.com/genildoburgos/modelos-curriculo-ats-brasil) (MIT), lido em 2026-12-22, serviu de referência. Nenhum código foi copiado.
+
+- **Aproveitado:** contato em uma linha, período junto do cargo, linha embaixo dos títulos, uma cor escura, "Resumo Profissional", habilidades em grupos, troca de caractere sem suporte por espaço e o cuidado com "fi" e "fl" no texto do PDF.
+- **Descartado:** papel Carta, margens de cerca de 1,3 cm e corpo abaixo de 11 pt, que apertam a leitura; período alinhado à direita, usado no PDF de lá; limite de uma ou duas páginas, porque cortaria dados confirmados.
+- **Guardado para a otimização (MVP 2):** tecnologia citada na experiência e ausente das habilidades, frases genéricas e períodos sobrepostos.
+
 ## Concorrência, transações e idempotência
 
 O módulo só lê: não grava no banco, no storage nem na fila. Clique duplo baixa o mesmo arquivo duas vezes.
@@ -121,7 +129,8 @@ Formato da prévia:
 
 ```python
 class AtsEntry(BaseModel):
-    title: str | None      # "Desenvolvedora, Loja Exemplo"
+    title: str | None      # "Desenvolvedora"
+    subtitle: str | None   # "Loja Exemplo"
     period: str | None     # "03/2022 – Atual"
     paragraphs: list[str]  # texto corrido
     bullets: list[str]     # um item por atividade
@@ -178,7 +187,7 @@ A partir do resultado, o arquivo usa os dados confirmados atuais, e não a cópi
 
 - [ ] O menu tem "Currículo ATS", que lista os currículos confirmados; os atalhos abrem direto na prévia do currículo certo.
 - [ ] Sem currículo confirmado, cada uma das quatro situações mostra o texto e a ação da tabela.
-- [ ] A prévia, o DOCX e o PDF têm os mesmos textos, na mesma ordem. O teste extrai o texto dos dois arquivos e compara, com acentos.
+- [ ] A prévia, o DOCX e o PDF têm os mesmos textos, na mesma ordem. O teste extrai o texto dos dois arquivos e compara, com acentos e com palavras que têm "fi" e "fl".
 - [ ] Um currículo sem experiência mostra projetos no lugar dela, e seções vazias não aparecem.
 - [ ] Experiência e formação seguem a regra 5, inclusive com datas incompletas e ausentes.
 - [ ] O DOCX gerado não tem tabela, coluna nem caixa de texto.
@@ -198,7 +207,7 @@ A partir do resultado, o arquivo usa os dados confirmados atuais, e não a cópi
 ## Limites conhecidos
 
 - Currículo em outro idioma sai com os títulos em português (D-170).
-- Caractere que a Liberation Sans não tem, como emoji ou ideograma, é removido do PDF e da comparação do teste. No DOCX ele permanece.
+- Caractere que a Liberation Sans não tem, como emoji ou ideograma, vira um espaço no PDF, para não juntar as palavras vizinhas, e fica fora da comparação do teste. No DOCX ele permanece.
 - Sem Arial no computador, o editor de texto troca a fonte do DOCX por outra parecida.
 - As edições não salvas só são percebidas na mesma aba, porque ficam em memória (módulo 5).
 - A leitura correta por um ATS de verdade não é testada: a conferência é a extração do texto.
