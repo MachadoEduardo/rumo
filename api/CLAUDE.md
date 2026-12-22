@@ -1,0 +1,10 @@
+# Backend
+
+- **Um pacote por assunto** em `app/modules/<assunto>/`: `router.py` (HTTP, sem regra), `service.py` (regras), `models.py` (tabelas) e `schemas.py` (entrada e saída). `app/core/` é a infraestrutura da aplicação (configuração, banco, Redis, segurança, erros).
+- **Direção dos imports:** `modules` usa `shared`, `core`, `integrations` e `agents`, nunca o contrário.
+- **Agentes** em `app/agents/<agente>/`, com `agent.py`, `prompts.py` e `contract.py`. Não acessam o banco: devolvem resultados validados por schema, e o service persiste.
+- **O score é calculado em código.** O LLM classifica requisitos com evidência e nunca gera o número final.
+- **LLM** por uma interface com duas implementações: respostas gravadas (dia a dia e testes) e o Gemini gratuito. Mudar modelo, prompt ou schema invalida a gravação (ver `README.md`, na raiz).
+- **Python que se lê de cima a baixo.** O desenvolvedor conhece pouco Python: prefira a forma direta à compacta (laço simples em vez de compreensão aninhada, função em vez de decorador próprio). Type hints em tudo.
+- JWT é com PyJWT; nunca use `python-jose`.
+- Testes: `uv run pytest tests/test_x.py` para a parte alterada. Precisam do `docker compose up -d --wait` e nunca chamam um provedor real.

@@ -62,7 +62,7 @@ agentic-curriculum/
 │   ├── app/
 │   │   ├── main.py              # cria a aplicação FastAPI e registra os routers
 │   │   ├── worker.py            # ponto de entrada do worker da fila
-│   │   ├── core/                # como a aplicação roda: configuração, banco, segurança, logging
+│   │   ├── core/                # como a aplicação roda: configuração, banco, Redis, segurança, erros
 │   │   ├── shared/              # o que dois ou mais módulos reutilizam (ver regra abaixo)
 │   │   ├── modules/             # um pacote por assunto de negócio
 │   │   │   ├── auth/
@@ -102,8 +102,8 @@ agentic-curriculum/
 
 | Pasta | Contém | Exemplos |
 |---|---|---|
-| `api/app/core/` | Infraestrutura da aplicação, configurada uma vez na inicialização | Configuração, sessão do banco, hash de senha e JWT, logging |
-| `api/app/shared/` | Código de domínio reutilizado entre módulos | Tipos de erro, paginação, enums comuns (categorias de competência) |
+| `api/app/core/` | Infraestrutura da aplicação, configurada uma vez na inicialização | Configuração, sessão do banco, Redis, hash de senha e JWT, erros comuns |
+| `api/app/shared/` | Código de domínio reutilizado entre módulos | Paginação, enums comuns (categorias de competência) |
 | `web/src/shared/` | Interface e utilitários reutilizados entre features | Botões e diálogos do shadcn, `EmptyState`, cliente HTTP |
 
 ### Dentro de um módulo do backend

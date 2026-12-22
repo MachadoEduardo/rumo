@@ -157,7 +157,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-145 | Sem currículo confirmado, a Nova análise segue a ordem: esperando conferência, leitura em andamento, só leituras que falharam ("Ver currículos"), nenhum enviado |
 | D-146 | Formatar o currículo em ATS e analisar a aderência a uma vaga são duas funcionalidades separadas. A versão ATS parte de um currículo confirmado e não exige vaga. No fim dela pode haver um botão que leva à Nova análise com aquele currículo escolhido |
 | D-147 | O formato ATS tem item próprio no menu, "Currículo ATS", onde a pessoa escolhe um currículo confirmado ou envia outro para formatar. A edição dos dados é a revisão do módulo 5. A lista de Currículos, a página de cada currículo e o resultado da análise levam a esse item |
-| D-148 | Antes de codificar, a pesquisa segue a ordem: documentação oficial, depois Reddit pelo Monid, com as fontes citadas. A documentação oficial prevalece em caso de conflito. Só endpoints gratuitos do Monid, para manter a D-040 |
+| D-148 | A documentação oficial é consultada antes de usar qualquer ferramenta e prevalece em caso de conflito. A pesquisa no Reddit, pelo Monid, fica só para biblioteca nova ou decisão de arquitetura, porque em mudanças comuns acrescentava pouco. Só endpoints gratuitos, para manter a D-040 |
 | D-149 | A vaga mostra na lista o resultado de uma análise: a que está em andamento; se não houver, a última concluída; se não houver, a que falhou |
 | D-150 | Vaga sem cargo aparece como "Análise da vaga" enquanto a análise roda e como "Vaga sem cargo informado" depois |
 | D-151 | As pendências do painel são a análise em andamento e o currículo esperando conferência. Sem análise concluída nem em andamento, o painel mostra o estado guiado |
@@ -172,6 +172,10 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-160 | Requisito técnico ou de experiência sem tempo mínimo que o modelo deu como `missing` vira `partial` quando o nome de uma competência só listada aparece no texto dele. O código decide, sem nova chamada, porque na avaliação o modelo negou duas competências que estavam na lista e escreveu um motivo falso |
 | D-161 | A landing segue a opção "a prova vem primeiro": a abertura mostra um trecho do currículo ligado a uma conclusão, a comparação entre vagas fica na demonstração e a chamada final forma um bloco só com o rodapé. As duas propostas foram desenhadas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
 | D-162 | Idioma em nível abaixo do pedido é `partial`, porque a pessoa tem parte do que a vaga pede. Sem o idioma no currículo, `missing`. Mudou duas respostas do gabarito |
+| D-163 | O desenvolvimento segue uma pipeline em skills versionadas: especificar, prototipar, dividir, implementar, entregar e fechar ([fluxo](modulos/README.md#fluxo-de-trabalho-por-módulo)). O trabalho só para para aprovação na especificação, no protótipo, na lista de tarefas, no PR e no fechamento. Parte do método vem das [skills de Matt Pocock](https://github.com/mattpocock/skills) (MIT), adaptadas em vez de instaladas, para não manter um segundo vocabulário nem um segundo lugar para decisões |
+| D-164 | A fila de trabalho fica nas issues do GitHub, com uma milestone por módulo. Cada tarefa atravessa as camadas de que precisa e pode ser testada sozinha |
+| D-165 | Cada tarefa tem uma branch, com commits livres. Push, PR e merge dependem do responsável pelo projeto. Trabalho em paralelo usa worktrees |
+| D-166 | A revisão tem duas partes: `/code-review` procura erros de funcionamento, e o agente `revisor` confere especificação, arquitetura e clareza, com critérios escritos e evidência no código. No máximo duas rodadas por tarefa |
 
 ## Pendentes
 
