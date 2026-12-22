@@ -137,7 +137,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-125 | O arquivo original fica sempre disponível para baixar. Na otimização (MVP 2), quem enviou DOCX pode manter a aparência; quem enviou PDF recebe o formato ATS, porque trocar texto dentro de um PDF não é confiável. A tela explica a diferença |
 | D-126 | O currículo ATS sai em DOCX e em PDF, gerado na hora a partir dos dados confirmados. A prévia e o download ficam na tela do Currículo ATS (D-147) |
 | D-127 | O Rumo avisa sobre formatação que atrapalha a triagem só quando o código detecta com segurança, começando pelo DOCX (tabelas, colunas e caixas de texto). Sem "nota ATS" |
-| D-128 | No formato ATS, Projetos vem depois de Experiência (ou no lugar dela, se não houver) e Certificações depois de Formação. Seção vazia não aparece |
+| D-128 | No formato ATS, Habilidades vem logo depois do Resumo, para quem recruta conferir primeiro o básico da vaga. Projetos vem depois de Experiência (ou no lugar dela, se não houver) e Certificações depois de Formação. Seção vazia não aparece |
 | D-129 | Publicação depois do MVP 1, com cadastro por convite e uma conta de exemplo que usa respostas gravadas |
 | D-130 | Hospedagem na Vercel, plano Hobby, com Postgres, Redis e storage S3 em planos gratuitos (candidatos: Neon, Upstash e Cloudflare R2). O Hobby só permite uso pessoal ou não comercial: cobrar pelo Rumo exige o plano Pro. O worker sempre ligado não cabe nas cotas gratuitas, então em produção cada execução precisa ser disparada sob demanda. O corpo do pedido é limitado a 4,5 MB, e o limite do arquivo (D-082) cai para 4 MB na publicação |
 | D-131 | LLM em produção: Gemini pago, com crédito pré-pago, começando pelo `gemini-3.5-flash-lite`. Os Flash-Lite mais baratos são comparados no módulo 7. DeepSeek e Kimi ficam de fora: os termos permitem treinar com o conteúdo enviado, e currículos têm dados pessoais. Sem modelo local (Ollama) |
@@ -176,6 +176,13 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-164 | A fila de trabalho fica nas issues do GitHub, com uma milestone por módulo. Cada tarefa atravessa as camadas de que precisa e pode ser testada sozinha |
 | D-165 | Cada tarefa tem uma branch, com commits livres. Push, PR e merge dependem do responsável pelo projeto. Trabalho em paralelo usa worktrees |
 | D-166 | A revisão tem duas partes: `/code-review` procura erros de funcionamento, e o agente `revisor` confere especificação, arquitetura e clareza, com critérios escritos e evidência no código. No máximo duas rodadas por tarefa |
+| D-167 | O PDF do Currículo ATS é gerado com o ReportLab: licença BSD, parágrafos e quebras de página automáticos e nenhuma instalação no sistema. Descartados o fpdf2 (LGPL e mais controle manual da posição do texto) e o WeasyPrint (exige o Pango) |
+| D-168 | A prévia do Currículo ATS é desenhada na tela, e não o PDF incorporado, que costuma funcionar mal no celular. Prévia, DOCX e PDF saem da mesma lista de seções e linhas montada pela API. A tela abre direto na prévia, sem botão de gerar |
+| D-169 | No Currículo ATS, o DOCX usa Arial e o PDF incorpora a Liberation Sans, livre (SIL OFL) e com as mesmas larguras. O arquivo da Arial não pode ser distribuído no repositório |
+| D-170 | Os títulos de seção do Currículo ATS são só em português no MVP 1, porque o Rumo não guarda o idioma do currículo |
+| D-171 | Tabelas, colunas e caixas de texto do DOCX enviado são detectadas ao abrir o Currículo ATS, sem gravar o resultado. Funciona para os currículos já enviados e dispensa migration |
+| D-172 | A tela do Currículo ATS segue a opção "a folha é a tela": escolha em uma página e, na seguinte, a folha ao lado das ações no computador, com os botões de baixar fixos embaixo no celular. A opção que abria direto no último currículo foi descartada. As propostas foram feitas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
+| D-173 | O menu do topo dá lugar a uma barra lateral com ícones no computador, que pode ser recolhida e mostrar só os ícones. No celular, um botão "Menu" abre a mesma lista abaixo do topo. Vale para todas as telas de quem entrou na conta. As abas fixas na parte de baixo foram descartadas porque ocupariam espaço em todas as telas |
 
 ## Pendentes
 
