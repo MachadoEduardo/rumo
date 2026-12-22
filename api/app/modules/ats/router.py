@@ -20,7 +20,7 @@ def preview(content: ConfirmedContent) -> AtsResume:
 @router.get("/file", response_class=Response)
 def download(format: Literal["docx"], resume: OwnedResume, content: ConfirmedContent) -> Response:
     ats_resume = build_ats_resume(content)
-    file_name = ats_file_name(ats_resume.name or resume.title, format)
+    file_name = ats_file_name(ats_resume.name, resume.title, format)
     return Response(
         build_docx(ats_resume),
         media_type=DOCX_MEDIA_TYPE,

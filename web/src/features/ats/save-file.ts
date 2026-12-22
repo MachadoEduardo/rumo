@@ -1,4 +1,4 @@
-import type { DownloadedFile } from "./api-client";
+import type { DownloadedFile } from "@/shared/lib/api-client";
 
 const RELEASE_DELAY_MS = 60_000;
 

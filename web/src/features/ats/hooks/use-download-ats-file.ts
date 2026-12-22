@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { isSessionExpired } from "@/shared/lib/api-client";
-import { saveFile } from "@/shared/lib/save-file";
 
 import { downloadAtsDocx } from "../api";
+import { saveFile } from "../save-file";
 
 export function useDownloadAtsFile(resumeId: string) {
   const queryClient = useQueryClient();

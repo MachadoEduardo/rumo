@@ -5,8 +5,8 @@ from urllib.parse import quote
 FORBIDDEN_CHARACTERS = r'[<>:"/\\|?*]'
 
 
-def ats_file_name(owner: str, extension: str) -> str:
-    allowed = re.sub(FORBIDDEN_CHARACTERS, "", owner).strip()
+def ats_file_name(person_name: str | None, resume_title: str, extension: str) -> str:
+    allowed = re.sub(FORBIDDEN_CHARACTERS, "", person_name or resume_title).strip()
     return f"Curriculo - {allowed}.{extension}"
 
 

@@ -168,7 +168,7 @@ O repositório [modelos-curriculo-ats-brasil](https://github.com/genildoburgos/m
 
 ## Concorrência, transações e idempotência
 
-O módulo só lê: não grava no banco, no storage nem na fila. Clique duplo baixa o mesmo arquivo duas vezes.
+O módulo só lê: não grava no banco, no storage nem na fila. Durante um download, novos cliques são ignorados.
 
 - **Currículo editado em outra aba.** Cada download usa os dados confirmados daquele momento e pode sair mais novo que a prévia aberta. Limite conhecido; a prévia se atualiza quando a pessoa volta à aba.
 - **Currículo excluído em outra aba.** O download responde 404, e a tela mostra o texto da tabela.
@@ -207,7 +207,7 @@ class AtsResume(BaseModel):
     missing_contact: list[Literal["name", "phone", "email"]]
 ```
 
-Organização no backend: `app/modules/ats/`, com `router.py`, `schemas.py`, `content.py` (dados confirmados para `AtsResume`), `docx_file.py`, `pdf_file.py` e `formatting.py` (checagem do DOCX enviado). O módulo usa `resumes`, que não o conhece. O download do arquivo enviado fica em `resumes`.
+Organização no backend: `app/modules/ats/`, com `router.py`, `schemas.py`, `content.py` (dados confirmados para `AtsResume`), `docx_file.py`, `pdf_file.py`, `file_name.py` (nome do arquivo e cabeçalho do download) e `formatting.py` (checagem do DOCX enviado). O módulo usa `resumes`, que não o conhece. O download do arquivo enviado fica em `resumes`.
 
 ## Interface
 

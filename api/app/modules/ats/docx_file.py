@@ -40,24 +40,25 @@ def build_docx(resume: AtsResume) -> bytes:
 
 
 def add_entry(document: WordDocument, entry: AtsEntry) -> None:
+    """The entry has at least one text: `content` drops the empty ones."""
     paragraphs = []
+    has_details = bool(entry.bullets or entry.paragraphs)
+    # A title never ends a page alone, so it stays with the next line of the entry, if any.
     if entry.heading:
         heading = document.add_paragraph()
         heading.add_run(entry.heading).bold = True
+        heading.paragraph_format.keep_with_next = bool(entry.subtitle) or has_details
         paragraphs.append(heading)
     if entry.subtitle:
-        paragraphs.append(document.add_paragraph(entry.subtitle))
-    title_count = len(paragraphs)
+        subtitle = document.add_paragraph(entry.subtitle)
+        subtitle.paragraph_format.keep_with_next = has_details
+        paragraphs.append(subtitle)
     for bullet in entry.bullets:
         paragraphs.append(document.add_paragraph(bullet, style="List Bullet"))
     for text in entry.paragraphs:
         paragraphs.append(document.add_paragraph(text))
 
     paragraphs[0].paragraph_format.space_before = Pt(6)
-    # The title of an entry never ends a page alone, but the entry may end right after it.
-    for paragraph in paragraphs[:title_count]:
-        if paragraph is not paragraphs[-1]:
-            paragraph.paragraph_format.keep_with_next = True
 
 
 def set_page(document: WordDocument) -> None:
