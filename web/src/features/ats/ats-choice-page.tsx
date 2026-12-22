@@ -2,15 +2,22 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import type { ResumeSummary } from "@/features/resumes/api";
+import { ResumeObstacleNotice } from "@/features/resumes/components/resume-obstacle-notice";
 import {
   confirmedResumes,
   resumeObstacle,
+  type ResumeObstacle,
   type ResumeOption,
 } from "@/features/resumes/resume-choice";
 import { formatDay } from "@/shared/lib/format-day";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { AtsResumeObstacle } from "./components/ats-resume-obstacle";
+const obstacleDescriptions: Record<ResumeObstacle, string> = {
+  "to-review": "Confirme os dados que o Rumo leu. O arquivo em formato ATS é feito com eles.",
+  importing: "Quando a leitura terminar, confira os dados para baixar o arquivo.",
+  "import-failed": "Tente ler o arquivo de novo ou envie outro currículo.",
+  "none-sent": "O arquivo em formato ATS é feito com os dados que você conferir.",
+};
 
 type AtsChoicePageProps = {
   /** Undefined while loading. */
@@ -58,22 +65,28 @@ function ResumeOptionsSkeleton() {
 
 export function AtsChoicePage({ resumes }: AtsChoicePageProps) {
   const confirmed = resumes && confirmedResumes(resumes);
-  const hasObstacle = confirmed?.length === 0;
+  const title = <h1 className="text-3xl leading-10 font-extrabold">Currículo ATS</h1>;
+
+  if (resumes && confirmed?.length === 0) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        {title}
+        <div className="mt-6">
+          <ResumeObstacleNotice {...resumeObstacle(resumes)} descriptions={obstacleDescriptions} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl leading-10 font-extrabold">Currículo ATS</h1>
-      {!hasObstacle && (
-        <p className="mt-2 text-lg leading-7 text-pretty text-muted-foreground">
-          Escolha um currículo para baixar em um formato que os sistemas de triagem leem com mais
-          facilidade.
-        </p>
-      )}
-
+      {title}
+      <p className="mt-2 text-lg leading-7 text-pretty text-muted-foreground">
+        Escolha um currículo para baixar em um formato que os sistemas de triagem leem com mais
+        facilidade.
+      </p>
       <div className="mt-6">
-        {!confirmed && <ResumeOptionsSkeleton />}
-        {confirmed && !hasObstacle && <ResumeOptions resumes={confirmed} />}
-        {resumes && hasObstacle && <AtsResumeObstacle {...resumeObstacle(resumes)} />}
+        {confirmed ? <ResumeOptions resumes={confirmed} /> : <ResumeOptionsSkeleton />}
       </div>
     </div>
   );
