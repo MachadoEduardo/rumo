@@ -74,6 +74,18 @@ def test_columns_in_only_part_of_the_document_are_found() -> None:
     assert find_formatting_issues(saved(document)) == ["columns"]
 
 
+def test_columns_kept_only_in_the_history_of_changes_do_not_count() -> None:
+    document = resume_document()
+    set_columns(document, ONE_COLUMN)
+    old_settings = f"<w:sectPr>{EQUAL_COLUMNS}</w:sectPr>"
+    change = (
+        f'<w:sectPrChange {nsdecls("w")} w:id="1" w:author="Ana">{old_settings}</w:sectPrChange>'
+    )
+    document.sections[0]._sectPr.append(parse_xml(change))
+
+    assert find_formatting_issues(saved(document)) == []
+
+
 @pytest.mark.parametrize("text_box", [TEXT_BOX, OLD_WORD_TEXT_BOX])
 def test_text_box_is_found(text_box: str) -> None:
     document = resume_document()
