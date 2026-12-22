@@ -7,7 +7,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { AtsResume } from "./api";
 import { ContactNotice } from "./components/contact-notice";
-import { DownloadButton } from "./components/download-button";
+import { DownloadButtons } from "./components/download-buttons";
 import { ResumeSheet } from "./components/resume-sheet";
 
 const layoutClasses =
@@ -26,6 +26,11 @@ type AtsPageProps = {
 export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProps) {
   const notice = resume.missing_contact.length > 0 && (
     <ContactNotice missing={resume.missing_contact} editHref={editHref} />
+  );
+  const formatTip = (
+    <p className="text-sm leading-5 text-muted-foreground">
+      A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF.
+    </p>
   );
   const editButton = (
     <Button asChild variant="outline" className="w-full">
@@ -60,6 +65,7 @@ export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProp
               <div className="px-3 pt-1 pb-2.5">{notice}</div>
             </details>
           )}
+          <div className="mb-3 lg:hidden">{formatTip}</div>
           <div className={trayClasses}>
             <ResumeSheet resume={resume} />
           </div>
@@ -70,7 +76,8 @@ export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProp
         </div>
 
         <aside aria-label="Ações e avisos" className="sticky top-8 grid gap-3 max-lg:hidden">
-          <DownloadButton resumeId={resumeId} />
+          <DownloadButtons resumeId={resumeId} />
+          {formatTip}
           {notice && (
             <div className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-warning">
               <TriangleAlert aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
@@ -82,7 +89,7 @@ export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProp
       </div>
 
       <div className="sticky bottom-0 z-30 -mx-5 mt-6 border-t border-border bg-background/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:mx-0 sm:px-0 lg:hidden">
-        <DownloadButton resumeId={resumeId} />
+        <DownloadButtons resumeId={resumeId} />
       </div>
     </>
   );
@@ -111,7 +118,10 @@ export function AtsPageSkeleton() {
             ))}
           </div>
         </div>
-        <Skeleton className="h-11 rounded-full max-lg:hidden" />
+        <div className="grid gap-3 max-lg:hidden">
+          <Skeleton className="h-13 rounded-full" />
+          <Skeleton className="h-13 rounded-full" />
+        </div>
       </div>
     </>
   );
