@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
 from app.core.errors import describe_invalid_request
+from app.modules.ats.router import router as ats_router
 from app.modules.auth.error_handlers import ERROR_HANDLERS as AUTH_ERRORS
 from app.modules.auth.router import router as auth_router
 from app.modules.executions.error_handlers import ERROR_HANDLERS as EXECUTION_ERRORS
@@ -33,6 +34,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(executions_router)
     app.include_router(resumes_router)
+    app.include_router(ats_router)
     app.include_router(job_list_router)
     app.include_router(jobs_router)
     app.include_router(matches_router)

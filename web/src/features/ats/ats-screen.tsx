@@ -1,0 +1,51 @@
+"use client";
+
+import { useResume } from "@/features/resumes/hooks/use-resumes";
+import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { LoadError } from "@/shared/components/load-error";
+import { isApiError, isMissing, isSessionExpired } from "@/shared/lib/api-client";
+
+import { AtsPage, AtsPageSkeleton } from "./ats-page";
+import { useAtsResume } from "./hooks/use-ats-resume";
+
+export function AtsScreen({ resumeId }: { resumeId: string }) {
+  const query = useAtsResume(resumeId);
+  // Only for the title, so its failure does not hide the preview.
+  const resumeQuery = useResume(resumeId);
+  const resumeHref = `/curriculos/${resumeId}`;
+
+  if (isMissing(query.error)) {
+    return (
+      <GuidedEmptyState
+        dumoState="error"
+        title="Não encontramos esse currículo"
+        description="Ele pode ter sido excluído, ou o endereço está incompleto."
+        action={{ label: "Ver meus currículos", href: "/curriculos" }}
+      />
+    );
+  }
+  if (isApiError(query.error, "resume_not_confirmed")) {
+    return (
+      <GuidedEmptyState
+        title="Este currículo ainda não foi confirmado"
+        description={query.error.message}
+        action={{ label: "Abrir o currículo", href: resumeHref }}
+      />
+    );
+  }
+  if (!query.data) {
+    if (query.isPending || isSessionExpired(query.error)) return <AtsPageSkeleton />;
+    return (
+      <LoadError
+        title="Não foi possível carregar a prévia"
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isRefetching}
+      />
+    );
+  }
+  if (resumeQuery.isPending) return <AtsPageSkeleton />;
+
+  return (
+    <AtsPage resume={query.data} resumeTitle={resumeQuery.data?.title} editHref={resumeHref} />
+  );
+}
