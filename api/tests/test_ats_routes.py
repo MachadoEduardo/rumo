@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 from docx import Document
 from fastapi.testclient import TestClient
+from pypdf import PdfReader
 from sqlmodel import Session
 
 from tests.test_resume_routes import EXTRACTED, confirm, error_code, import_resume
@@ -62,6 +63,19 @@ def test_docx_download_has_the_confirmed_content(signed_in: TestClient, db: Sess
     assert Document(BytesIO(response.content)).paragraphs[0].text == "João Conceição"
 
 
+def test_pdf_download_has_the_confirmed_content(signed_in: TestClient, db: Session) -> None:
+    resume_id = confirmed_with_name(signed_in, db, "João Conceição")
+
+    response = signed_in.get(f"/resumes/{resume_id}/ats/file?format=pdf")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["cache-control"] == "no-store"
+    assert file_name_of(response) == "Curriculo - João Conceição.pdf"
+    text = PdfReader(BytesIO(response.content)).pages[0].extract_text()
+    assert text.splitlines()[0].strip() == "João Conceição"
+
+
 @pytest.mark.parametrize(
     ("name", "file_name"),
     [
@@ -85,7 +99,9 @@ def test_unknown_format_answers_422(signed_in: TestClient, db: Session) -> None:
     assert signed_in.get(f"/resumes/{resume_id}/ats/file?format=exe").status_code == 422
 
 
-on_every_route = pytest.mark.parametrize("route", ["ats", "ats/file?format=docx"])
+on_every_route = pytest.mark.parametrize(
+    "route", ["ats", "ats/file?format=docx", "ats/file?format=pdf"]
+)
 
 
 @on_every_route

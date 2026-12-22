@@ -155,6 +155,7 @@ As versões mínimas abaixo corrigem falhas críticas conhecidas até dezembro d
 | pypdf | 7.3.1 | Consumo de memória e laços infinitos com PDFs maliciosos, corrigidos até a 7.1.1 |
 | lxml | 6.2.1 | CVE-2026-41066 (XXE com leitura de arquivo local), corrigida na 6.1.0. Fixar explicitamente: vem pelo `python-docx` |
 | python-multipart | 0.0.34 | Negação de serviço e mistura de parâmetros em 2026, corrigidas até a 0.0.32 |
+| ReportLab | 5.1.3 | CVE-2023-33733, execução de código por texto não confiável dentro de um parágrafo, corrigida na 3.6.13. Traz junto o Pillow |
 
 **Política contra ataques de cadeia de suprimentos:**
 
