@@ -2,10 +2,10 @@
 
 import { Download, LoaderCircle } from "lucide-react";
 
+import { useFileDownload } from "@/shared/hooks/use-file-download";
 import { Button } from "@/shared/ui/button";
 
-import type { AtsFileFormat } from "../api";
-import { useDownloadAtsFile } from "../hooks/use-download-ats-file";
+import { type AtsFileFormat, downloadAtsFile } from "../api";
 
 /** Side by side on small screens, where the second one shows only "PDF" for lack of room. */
 export function DownloadButtons({ resumeId }: { resumeId: string }) {
@@ -18,7 +18,9 @@ export function DownloadButtons({ resumeId }: { resumeId: string }) {
 }
 
 function DownloadButton({ resumeId, format }: { resumeId: string; format: AtsFileFormat }) {
-  const { download, isDownloading } = useDownloadAtsFile(resumeId, format);
+  const { download, isDownloading } = useFileDownload(["download-ats-file", resumeId, format], () =>
+    downloadAtsFile(resumeId, format),
+  );
   const isMain = format === "docx";
   const label = isDownloading ? "Baixando..." : `Baixar ${format.toUpperCase()}`;
 
