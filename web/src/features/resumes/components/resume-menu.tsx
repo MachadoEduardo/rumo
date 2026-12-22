@@ -29,7 +29,7 @@ export function ResumeMenu({ resume, onDelete }: ResumeMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         ref={triggerRef}
-        aria-label={`Opções de ${resume.title}`}
+        aria-label={`Opções de ${resume.title}${isDownloading ? ", baixando o arquivo" : ""}`}
         className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted"
       >
         {/* The menu closes on the click, so its button is what shows the download going on. */}
