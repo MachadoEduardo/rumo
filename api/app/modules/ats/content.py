@@ -61,6 +61,8 @@ def build_ats_resume(resume: ParsedResume) -> AtsResume:
         AtsSection(title="Certificações", entries=certification_entries(resume.certifications)),
         AtsSection(title="Idiomas", entries=language_entries(resume.languages)),
     ]
+    for section in sections:
+        section.entries = [entry for entry in section.entries if has_text(entry)]
     return AtsResume(
         name=filled(personal_information.name),
         contact=contact_line(personal_information),
@@ -71,11 +73,29 @@ def build_ats_resume(resume: ParsedResume) -> AtsResume:
 
 def filled(text: str | None) -> str | None:
     """None for a blank text, so it never becomes an empty line."""
-    return (text or "").strip() or None
+    return clean(text or "") or None
 
 
 def without_blanks(texts: list[str | None]) -> list[str]:
-    return [text.strip() for text in texts if text and text.strip()]
+    cleaned = [clean(text or "") for text in texts]
+    return [text for text in cleaned if text]
+
+
+def has_text(entry: AtsEntry) -> bool:
+    return bool(entry.heading or entry.subtitle or entry.bullets or entry.paragraphs)
+
+
+def clean(text: str) -> str:
+    """One line, without the characters that a Word file does not accept."""
+    accepted = "".join(
+        character for character in text if character.isspace() or is_accepted_in_xml(character)
+    )
+    return " ".join(accepted.split())
+
+
+def is_accepted_in_xml(character: str) -> bool:
+    is_control_or_surrogate = unicodedata.category(character) in ("Cc", "Cs")
+    return not is_control_or_surrogate and character not in "\ufffe\uffff"
 
 
 def contact_line(person: PersonalInformation) -> list[str]:

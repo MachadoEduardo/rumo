@@ -285,3 +285,10 @@ def test_project_without_technologies_or_link_has_no_paragraphs() -> None:
     [section] = sections_of(projects=[project() | {"technologies": []}])
 
     assert section.entries[0].paragraphs == []
+
+
+def test_item_without_any_text_does_not_appear() -> None:
+    blank = job(None, None) | {"role": " ", "company": "", "description": []}
+
+    assert sections_of(experiences=[blank]) == []
+    assert len(sections_of(experiences=[blank, job("2022", None)])[0].entries) == 1
