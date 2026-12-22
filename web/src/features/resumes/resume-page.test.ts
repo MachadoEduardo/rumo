@@ -84,6 +84,25 @@ describe("coming back to a review with unsaved edits", () => {
   });
 });
 
+const confirmed: ResumeDetail = {
+  ...alreadyRead,
+  status: "confirmed",
+  confirmed_content: resumeWithoutWarnings,
+  confirmed_at: "2026-12-16T13:00:00Z",
+};
+
+describe("the shortcut to the ATS preview", () => {
+  it("opens the preview of the confirmed resume", () => {
+    expect(openPage(confirmed)).toMatch(
+      /href="\/ats\/resume-1"[^>]*>(?:(?!<\/a>).)*Baixar em formato ATS<\/a>/,
+    );
+  });
+
+  it("is not there before the data is confirmed", () => {
+    expect(openPage(alreadyRead)).not.toContain("Baixar em formato ATS");
+  });
+});
+
 describe("the back link", () => {
   it("is the list of resumes, unless the person came from another section", () => {
     expect(openPage(alreadyRead)).toContain('href="/curriculos"');
@@ -91,13 +110,9 @@ describe("the back link", () => {
   });
 
   it("leads to the resume in that section when it is confirmed", () => {
-    const confirmed: ResumeDetail = {
-      ...alreadyRead,
-      status: "confirmed",
-      confirmed_content: resumeWithoutWarnings,
-      confirmed_at: "2026-12-16T13:00:00Z",
-    };
-    expect(openPage(confirmed, "/ats")).toContain('href="/ats/resume-1"');
+    expect(openPage(confirmed, "/ats")).toMatch(
+      /href="\/ats\/resume-1"[^>]*>(?:(?!<\/a>).)*Voltar<\/a>/,
+    );
   });
 
   it("goes along to another upload when the file has no text", () => {

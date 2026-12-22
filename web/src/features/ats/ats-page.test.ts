@@ -18,6 +18,7 @@ function openPage(missing_contact: ContactField[], hasUnsavedEdits: boolean): st
         editHref: "/curriculos/resume-1?volta=%2Fats",
         hasUnsavedEdits,
         formattingIssues: [],
+        analyzeJobButton: null,
       }),
     ),
   );

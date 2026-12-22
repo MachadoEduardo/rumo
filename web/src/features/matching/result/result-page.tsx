@@ -145,6 +145,12 @@ export function ResultPage({
       <p className="mt-1 text-sm leading-5 [overflow-wrap:anywhere] text-muted-foreground">
         Currículo {result.resume_title}, analisado em {formatDay(result.created_at)}
       </p>
+      <Link
+        href={`/ats/${result.resume_id}`}
+        className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-brand-700 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+      >
+        Baixar currículo em formato ATS
+      </Link>
 
       {result.newer_match_id ? (
         <ResultNotice

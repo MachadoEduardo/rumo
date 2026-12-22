@@ -7,19 +7,13 @@ import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 
 import { ConfirmedResumeBar } from "./components/confirmed-resume-bar";
 import { readJobDraft } from "./job-draft";
+import { newMatchLink } from "./new-match-link";
 
 function Bar({ resumeId, userId }: { resumeId: string; userId: string }) {
   const router = useRouter();
-  const [draft] = useState(() => readJobDraft(userId));
-  const query = new URLSearchParams({ curriculo: resumeId });
-  if (draft?.jobId) query.set("vaga", draft.jobId);
+  const [{ href, label }] = useState(() => newMatchLink(resumeId, readJobDraft(userId)));
 
-  return (
-    <ConfirmedResumeBar
-      hasDraft={draft !== null}
-      onContinue={() => router.push(`/analises/nova?${query}`)}
-    />
-  );
+  return <ConfirmedResumeBar continueLabel={label} onContinue={() => router.push(href)} />;
 }
 
 export function AnalyzeJobBar({ resumeId }: { resumeId: string }) {

@@ -1,5 +1,6 @@
 import { ChevronDown, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
 import { Button } from "@/shared/ui/button";
@@ -25,6 +26,8 @@ type AtsPageProps = {
   editHref: string;
   hasUnsavedEdits: boolean;
   formattingIssues: FormattingIssue[];
+  /** The next step, after the file. */
+  analyzeJobButton: ReactNode;
 };
 
 export function AtsPage({
@@ -34,6 +37,7 @@ export function AtsPage({
   editHref,
   hasUnsavedEdits,
   formattingIssues,
+  analyzeJobButton,
 }: AtsPageProps) {
   const notices: Notice[] = [];
   if (hasUnsavedEdits) {
@@ -97,7 +101,10 @@ export function AtsPage({
           <p className="mt-3 text-center text-sm leading-5 text-muted-foreground">
             As quebras de página podem mudar no arquivo.
           </p>
-          <div className="mt-4 lg:hidden">{editButton}</div>
+          <div className="mt-4 grid gap-3 lg:hidden">
+            {editButton}
+            {analyzeJobButton}
+          </div>
         </div>
 
         <aside aria-label="Ações e avisos" className="sticky top-8 grid gap-3 max-lg:hidden">
@@ -113,6 +120,7 @@ export function AtsPage({
             </div>
           ))}
           {editButton}
+          {analyzeJobButton}
         </aside>
       </div>
 

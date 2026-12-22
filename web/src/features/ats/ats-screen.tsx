@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useResume } from "@/features/resumes/hooks/use-resumes";
 import { withReturnPath } from "@/features/resumes/return-path";
 import { keptReviewOf } from "@/features/resumes/review/kept-reviews";
@@ -12,7 +14,9 @@ import { AtsPage, AtsPageSkeleton } from "./ats-page";
 import { useAtsResume } from "./hooks/use-ats-resume";
 import { useFormattingIssues } from "./hooks/use-formatting-issues";
 
-export function AtsScreen({ resumeId }: { resumeId: string }) {
+type AtsScreenProps = { resumeId: string; analyzeJobButton: ReactNode };
+
+export function AtsScreen({ resumeId, analyzeJobButton }: AtsScreenProps) {
   const query = useAtsResume(resumeId);
   // Only for the title, so its failure does not hide the preview.
   const resumeQuery = useResume(resumeId);
@@ -59,6 +63,7 @@ export function AtsScreen({ resumeId }: { resumeId: string }) {
       editHref={resumeHref}
       hasUnsavedEdits={keptReviewOf(resumeId) !== undefined}
       formattingIssues={formattingIssues}
+      analyzeJobButton={analyzeJobButton}
     />
   );
 }
