@@ -69,6 +69,7 @@ agentic-curriculum/
 │   │   │   ├── resumes/
 │   │   │   ├── jobs/
 │   │   │   ├── matching/
+│   │   │   ├── ats/
 │   │   │   └── executions/
 │   │   ├── agents/              # orquestrador e um pacote por agente
 │   │   └── integrations/        # implementações das fronteiras externas
