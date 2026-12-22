@@ -1,6 +1,8 @@
 import { resumesQueryKey } from "@/features/resumes/api";
 import { apiDownload, apiRequest, type DownloadedFile } from "@/shared/lib/api-client";
 
+export type AtsFileFormat = "docx" | "pdf";
+
 export type ContactField = "name" | "phone" | "email";
 
 /** Always drawn in the same order: title with period, subtitle, bullets and paragraphs. */
@@ -29,6 +31,6 @@ export function fetchAtsResume(resumeId: string): Promise<AtsResume> {
   return apiRequest<AtsResume>(`/resumes/${encodeURIComponent(resumeId)}/ats`);
 }
 
-export function downloadAtsDocx(resumeId: string): Promise<DownloadedFile> {
-  return apiDownload(`/resumes/${encodeURIComponent(resumeId)}/ats/file?format=docx`);
+export function downloadAtsFile(resumeId: string, format: AtsFileFormat): Promise<DownloadedFile> {
+  return apiDownload(`/resumes/${encodeURIComponent(resumeId)}/ats/file?format=${format}`);
 }

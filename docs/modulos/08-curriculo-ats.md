@@ -68,7 +68,7 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 ### Formato
 
 11. A4, uma coluna, margens de 2,5 cm, espaçamento entre 1 e 1,15. Só três tamanhos: nome em 16 pt, títulos de seção em 14 pt e todo o resto em 11 pt. Texto alinhado à esquerda, inclusive o nome e o contato.
-12. Nome e títulos de seção em negrito e em uma só cor escura. Cada título tem uma linha fina embaixo, feita como borda do parágrafo, e não como desenho. O texto dos títulos não vai em maiúsculas. Sem tabelas, colunas, caixas de texto, ícones, gráficos ou barras de habilidade. Nada em cabeçalho ou rodapé: o nome e o contato ficam no corpo, no topo da primeira página.
+12. Nome e títulos de seção em negrito e em uma só cor escura. Cada título tem uma linha fina embaixo, que no DOCX é a borda do parágrafo, e não um desenho. O texto dos títulos não vai em maiúsculas. Sem tabelas, colunas, caixas de texto, ícones, gráficos ou barras de habilidade. Nada em cabeçalho ou rodapé: o nome e o contato ficam no corpo, no topo da primeira página.
 13. Os títulos usam os estilos de título do Word no DOCX. Um título nunca fica sozinho no fim da página.
 14. Sem limite de páginas e sem aviso de currículo longo.
 15. O texto extraído de cada arquivo gerado sai completo e na mesma ordem da prévia. Palavras com "fi" e "fl" (eficiência, fluxo), acentos, telefone e e-mail saem inteiros. O cargo e o período saem na mesma linha. Cada arquivo fica bem abaixo de 2,5 MB, o limite de leitura da Greenhouse.
@@ -231,7 +231,7 @@ Rotas: `/ats` (escolha) e `/ats/<id>` (prévia). A organização é a da opção
 
 **Prévia.** No computador, a folha fica à esquerda e as ações e os avisos, à direita. No celular, os botões de baixar ficam fixos embaixo, os avisos começam recolhidos em uma linha ("2 avisos antes de baixar") e a dica do DOCX vem acima da folha.
 - Nome do currículo, "Trocar currículo" e "Editar dados".
-- "Baixar DOCX", como ação principal, e "Baixar PDF". Abaixo: "A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF."
+- "Baixar DOCX", como ação principal, e "Baixar PDF", que no celular mostra só "PDF" e, durante o download, o ícone girando. Abaixo: "A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF."
 - Avisos, quando houver: edições não salvas, contato faltando ("Falta seu telefone.") e formatação ("O arquivo que você enviou tem tabelas e colunas. Alguns sistemas de triagem leem esse conteúdo fora de ordem.").
 - A página do currículo, com a nota de que as quebras de página podem mudar no arquivo.
 - "Analisar uma vaga" ou "Continuar a análise".

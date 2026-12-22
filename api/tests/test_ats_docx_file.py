@@ -7,7 +7,7 @@ from docx.shared import Pt, RGBColor
 
 from app.modules.ats.content import build_ats_resume
 from app.modules.ats.docx_file import build_docx
-from tests.test_ats_content import FULL_RESUME
+from tests.test_ats_content import FULL_RESUME, FULL_RESUME_LINES
 from tests.test_extraction_checks import job, parsed_resume
 
 
@@ -28,37 +28,7 @@ def full_document() -> WordDocument:
 
 
 def test_text_follows_the_example_of_the_specification() -> None:
-    assert lines_of(full_document()) == [
-        "Ana Souza",
-        "Recife, PE | (81) 90000-0000 | ana.souza@example.com | https://linkedin.com/in/ana-exemplo",
-        "Resumo Profissional",
-        "Desenvolvedora backend com quatro anos de experiência em APIs e dados.",
-        "Habilidades",
-        "Técnicas: Python, FastAPI",
-        "Comportamentais: Comunicação, Organização",
-        "Experiência Profissional",
-        "Desenvolvedora Backend (03/2022 – Atual)",
-        "Loja Exemplo",
-        "Criou a API de pedidos usada por três sistemas internos.",
-        "Reduziu o tempo de geração dos relatórios de vendas.",
-        "Estagiária de Desenvolvimento (01/2021 – 02/2022)",
-        "Empresa Fictícia",
-        "Automatizou a conferência diária de cadastros.",
-        "Projetos",
-        "Agenda Aberta",
-        "Aplicação web para marcar consultas.",
-        "Tecnologias: TypeScript, Next.js",
-        "https://github.com/ana-exemplo/agenda",
-        "Formação Acadêmica",
-        "Bacharelado em Ciência da Computação (2018 – 2022)",
-        "Universidade Exemplo",
-        "Certificações",
-        "Fundamentos de Nuvem – Instituto Exemplo (2023)",
-        "Scrum",
-        "Idiomas",
-        "Inglês: avançado",
-        "Espanhol",
-    ]
+    assert lines_of(full_document()) == FULL_RESUME_LINES
 
 
 def test_titles_and_activities_use_the_styles_of_word() -> None:

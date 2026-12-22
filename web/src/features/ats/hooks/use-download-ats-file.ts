@@ -3,15 +3,15 @@ import { toast } from "sonner";
 
 import { isSessionExpired } from "@/shared/lib/api-client";
 
-import { downloadAtsDocx } from "../api";
+import { type AtsFileFormat, downloadAtsFile } from "../api";
 import { saveFile } from "../save-file";
 
-export function useDownloadAtsFile(resumeId: string) {
+export function useDownloadAtsFile(resumeId: string, format: AtsFileFormat) {
   const queryClient = useQueryClient();
-  const mutationKey = ["download-ats-file", resumeId];
+  const mutationKey = ["download-ats-file", resumeId, format];
   const downloading = useMutation({
     mutationKey,
-    mutationFn: () => downloadAtsDocx(resumeId),
+    mutationFn: () => downloadAtsFile(resumeId, format),
     // By default, being offline would pause the download in silence instead of failing.
     networkMode: "always",
     // Here and not in the button, because the person may leave before the file arrives.

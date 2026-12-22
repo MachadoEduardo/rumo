@@ -86,7 +86,9 @@ def has_text(entry: AtsEntry) -> bool:
 
 
 def clean(text: str) -> str:
-    """One line, without the characters that a Word file does not accept."""
+    """One line, with each accent joined to its letter and without the characters that a Word file
+    does not accept."""
+    text = unicodedata.normalize("NFC", text)
     accepted = "".join(
         character for character in text if character.isspace() or is_accepted_in_xml(character)
     )
