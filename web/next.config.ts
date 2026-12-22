@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   allowedDevOrigins: ["127.0.0.1"],
+  // The default corner covers the account menu.
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": {

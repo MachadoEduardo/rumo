@@ -32,7 +32,7 @@ export function RequirementMenu({ item, isSaving, onCorrect }: RequirementMenuPr
         id={requirementMenuId(item.id)}
         aria-label={`Corrigir requisito: ${item.text}`}
         aria-busy={isSaving}
-        className="-mt-2 -mr-2 flex size-11 shrink-0 scroll-mt-40 scroll-mb-24 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted lg:scroll-mt-24"
+        className="-mt-2 -mr-2 flex size-11 shrink-0 scroll-mt-40 scroll-mb-24 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted lg:scroll-mt-8"
       >
         {isSaving ? (
           <LoaderCircle aria-hidden="true" className="size-5 animate-spin" strokeWidth={1.75} />

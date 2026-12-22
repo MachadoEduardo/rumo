@@ -4,6 +4,10 @@ import { ChevronDown, LogOut, MonitorSmartphone } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { SignOutEverywhereDialog } from "@/features/auth/components/sign-out-everywhere-dialog";
+import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
+import { useSignOut } from "@/features/auth/hooks/use-session-actions";
+import { cn } from "@/shared/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,9 +18,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { useCurrentUser } from "../hooks/use-current-user";
-import { useSignOut } from "../hooks/use-session-actions";
-import { SignOutEverywhereDialog } from "./sign-out-everywhere-dialog";
+import { SidebarLabel } from "./sidebar-text";
 
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -25,7 +27,8 @@ function initialsOf(name: string): string {
   return (first + last).toUpperCase();
 }
 
-export function AccountMenu() {
+export function AccountMenu({ placement }: { placement: "header" | "sidebar" }) {
+  const isInSidebar = placement === "sidebar";
   const { user } = useCurrentUser();
   const signOut = useSignOut();
   const [isConfirmingSignOutEverywhere, setIsConfirmingSignOutEverywhere] = useState(false);
@@ -39,7 +42,7 @@ export function AccountMenu() {
   }
 
   if (!user) {
-    return <Skeleton className="size-11 rounded-full" />;
+    return <Skeleton className={cn("size-11 rounded-full", isInSidebar && "ml-0.5")} />;
   }
 
   return (
@@ -48,22 +51,36 @@ export function AccountMenu() {
         <DropdownMenuTrigger
           ref={menuTriggerRef}
           aria-label={`Conta de ${user.name}`}
-          className="inline-flex h-11 items-center gap-2 rounded-full p-1 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted sm:pr-3"
+          className={cn(
+            "inline-flex h-11 items-center gap-2 rounded-full p-1 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted",
+            isInSidebar ? "w-full overflow-hidden pl-1.5 font-medium" : "sm:pr-3",
+          )}
         >
           <span
             aria-hidden="true"
-            className="flex size-9 items-center justify-center rounded-full bg-brand-100 font-heading text-sm font-bold text-brand-800"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 font-heading text-sm font-bold text-brand-800"
           >
             {initialsOf(user.name)}
           </span>
-          <span className="hidden max-w-40 truncate font-medium sm:block">{user.name}</span>
-          <ChevronDown
-            aria-hidden="true"
-            className="hidden size-4 text-muted-foreground sm:block"
-          />
+          {isInSidebar ? (
+            <SidebarLabel>{user.name}</SidebarLabel>
+          ) : (
+            <>
+              <span className="hidden max-w-40 truncate font-medium sm:block">{user.name}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="hidden size-4 text-muted-foreground sm:block"
+              />
+            </>
+          )}
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent sideOffset={8} className="w-72">
+        <DropdownMenuContent
+          side={isInSidebar ? "top" : "bottom"}
+          align={isInSidebar ? "start" : "end"}
+          sideOffset={8}
+          className="w-72"
+        >
           <DropdownMenuLabel>
             <span className="block truncate font-semibold">{user.name}</span>
             <span className="block truncate text-sm text-muted-foreground">{user.email}</span>
