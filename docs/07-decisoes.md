@@ -77,7 +77,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-064 | Testes que dependem do banco rodam contra o Postgres de teste `rumo_test`, com transação desfeita a cada teste |
 | D-065 | Vitest para testes unitários do frontend |
 | D-066 | Progresso das execuções por SSE; o worker avisa por Redis pub/sub e a API envia o estado lido do banco |
-| D-067 | Fluxo de demonstração, só em desenvolvimento, para exercitar fila, worker, tela de progresso e uma chamada ao modelo com uma vaga fictícia |
+| D-067 | Fluxo de demonstração, só nos testes, para exercitar fila, worker e uma chamada ao modelo com uma vaga fictícia |
 | D-068 | Uma execução ativa por usuário, garantida por índice único parcial |
 | D-069 | Falhas de infraestrutura: até 3 tentativas por execução, com espera de 5 s e 30 s |
 | D-070 | Execuções normalizadas até a 3FN: execução, tentativa, etapa e chamada ao LLM em tabelas separadas, sem colunas deriváveis. A exceção é o `status` da execução, de que o índice único da D-068 depende |

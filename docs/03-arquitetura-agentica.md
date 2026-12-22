@@ -2,20 +2,20 @@
 
 ## Modelo
 
-Orquestração centralizada com agentes especializados (D-003). Sem um prompt único gigante e sem agentes com liberdade para agir por conta própria. O orquestrador é escrito à mão (D-011) e expõe uma interface estável: **planejar, executar passos, validar, consolidar**.
+Orquestração centralizada com agentes especializados (D-003). Sem um prompt único gigante e sem agentes com liberdade para agir por conta própria. O orquestrador é escrito à mão (D-011) e é uma função pequena, `run_checked`: chama o agente, checa a resposta em código e, se houver problemas, chama mais uma vez. A ordem dos passos é fixa em cada fluxo; nenhum agente escolhe o próximo.
 
 ## Agentes
 
 | Agente | Entrada | Saída | Fase |
 |---|---|---|---|
-| Orquestrador | Tipo de fluxo + contexto | Plano de execução e resultado consolidado | MVP 1 |
 | Resume Parser | Documento do currículo | Currículo estruturado | MVP 1 |
 | Job Analyst | Texto da vaga | Requisitos estruturados (tipo, categoria) | MVP 1 |
 | Matching Agent | Currículo confirmado + requisitos | Classificação de cada requisito com evidência | MVP 1 |
-| Quality Validator | Resultado de um agente | Aprovado ou reprovado com motivo | MVP 1 |
 | Career Analyst | Currículo ou perfil | Diagnóstico geral | MVP 2 |
 | Resume Optimizer | Currículo + vaga | Nova versão adaptada | MVP 2 |
 | Learning Advisor | Perfil + objetivo + gaps | Trilha recomendada | Carreira |
+
+O Quality Validator do MVP 1 não é um agente: são checagens em código, que devolvem a lista de problemas ([abaixo](#quality-validator-d-018-d-022)).
 
 ## Fluxos do MVP 1
 
@@ -25,7 +25,7 @@ Orquestração centralizada com agentes especializados (D-003). Sem um prompt ú
 | Analisar vaga | Job Analyst, depois Validator |
 | Compatibilidade currículo × vaga | Job Analyst (se a vaga ainda não foi analisada), Matching, Validator, cálculo do score |
 
-O orquestrador só executa os agentes que o fluxo exige, o que reduz o consumo do plano gratuito.
+Cada fluxo só chama os agentes de que precisa, o que reduz o consumo do plano gratuito.
 
 ## Contratos
 
@@ -82,7 +82,7 @@ valor_classificação: meets = 1, partial = 0.5, missing = 0
 
 Requisitos `not_assessable` ficam fora das duas somas e aparecem à parte no resultado.
 
-Os pesos ficam em configuração e são calibrados com o conjunto de avaliação. Peso por categoria só entra se a avaliação justificar (D-108).
+Os pesos são constantes em `scoring.py` e serão calibrados com o conjunto de avaliação. Peso por categoria só entra se a avaliação justificar (D-108).
 
 Faixas: 75 ou mais é boa, de 50 a 74 é média, abaixo de 50 é baixa. Obrigatório ausente não limita a nota, mas aparece ao lado dela (D-109).
 

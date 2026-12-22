@@ -10,8 +10,6 @@ Entrega: cadastro da vaga por texto, os agentes Job Analyst e Matching Agent, o 
 
 Fora do escopo: link de vaga, comparação lado a lado (D-114), perfil profissional (D-099), otimização do currículo (MVP 2), formato ATS (módulo 8) e calibração dos pesos (módulo 7).
 
-**Antes do passo 4 da implementação:** os 6 pares de avaliação com gabarito (D-102).
-
 ## Decisões deste módulo
 
 | Assunto | Escolha |
@@ -29,18 +27,6 @@ Fora do escopo: link de vaga, comparação lado a lado (D-114), perfil profissio
 | Acompanhamento (D-122, D-143, D-144) | Cargo, empresa e número de requisitos ao fim da primeira etapa. "Corrigir o texto" apaga a vaga e guarda o texto antes. Execução ativa leva a "Acompanhar" |
 | Sem currículo confirmado (D-145) | Quatro situações, em ordem de prioridade |
 | Vagas e painel (D-149 a D-153) | Um estado por vaga, da cadastrada mais nova à mais antiga. O painel mostra pendências e cinco análises concluídas |
-
-## Ordem de implementação
-
-O protótipo da tela de Resultado, que liberava o passo 1, foi aprovado em 2026-12-16. No passo 6, cada tela só é construída com o protótipo dela aprovado ([fluxo](README.md#fluxo-de-trabalho-por-módulo)).
-
-1. Tabelas e migration.
-2. Nota, soma de períodos e regras de classificação, em funções puras com testes.
-3. Orquestrador e Job Analyst, com uma gravação real.
-4. Matching Agent e o fluxo `match.analyze` completo, com uma gravação real.
-5. Rotas de análises e vagas, e a exclusão em cascata a partir do currículo.
-6. Telas: nova análise, acompanhamento, resultado, vagas e painel.
-7. Fechamento: comparação das telas com os protótipos, teste manual, auditorias e documentação.
 
 ## Conceitos novos
 
@@ -188,7 +174,7 @@ A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou 
 **Limites conhecidos, sem código:**
 - Duas abas corrigindo a mesma vaga ou a mesma lacuna: vale a última gravação.
 - Colar a mesma vaga duas vezes cria duas vagas.
-- Mudar os pesos na configuração muda a nota das análises antigas.
+- Mudar os pesos no código (`scoring.py`) muda a nota das análises antigas.
 - Um currículo com instruções escondidas pode influenciar a classificação. As citações são conferidas, o sentido não, e o efeito fica na conta da própria pessoa.
 - Repetir a análise sem mudanças pode dar um resultado um pouco diferente. A consistência é medida no módulo 7.
 
@@ -406,41 +392,6 @@ Protótipo aprovado em 2026-12-16.
 - **Painel** (D-115, D-151). "Nova análise", pendências e as cinco últimas análises concluídas (`GET /matches?status=done&limit=5`); a que está em andamento é pedida à parte (D-152). Pendências são a análise em andamento e o currículo esperando conferência; falha e leitura em andamento não entram. Sem análise concluída nem em andamento, mostra "Analise sua primeira vaga" ou a situação [sem currículo confirmado](#sem-currículo-confirmado). O painel não lista currículos.
 - O menu passa a ter Painel, Currículos e Vagas.
 
-## Testes
-
-Backend (LLM simulado ou gravado, sem rede):
-- nota: pesos, meio ponto para cima (74,5 vira 75), somas por tipo, removidos, `not_assessable`, sem nota, limites das faixas (49, 50, 74 e 75) e pontos;
-- períodos: sobreposição, emprego atual, ano sem mês, sem início, limites da metade e do total;
-- checagens: um teste por motivo de reprovação e por código de incerteza; trecho não encontrado não é gravado; requisito repetido é descartado;
-- regras 11 e 12: o motivo acompanha a classificação; tempo abaixo da metade mantém as evidências;
-- orquestrador: aprova de primeira, corrige na segunda, devolve como incerto, nunca faz a terceira chamada;
-- fluxo: grava requisitos e itens; nova tentativa não repete o Job Analyst nem duplica itens; não é vaga; sem requisitos;
-- nova análise: herda duas das respostas, não herda a contestação, traz a nota anterior; a análise antiga aponta a mais recente;
-- listas: estado da vaga nas três situações, ordem das vagas e filtro `status`;
-- rotas: criação com execução ativa e com a fila fora sem sobrar linha; currículo não confirmado; correção da vaga muda a nota; exclusões apagam análises, execuções e chamadas;
-- isolamento: 404 em todas as rotas para outra pessoa;
-- os dados da regra 14 não aparecem no prompt do Matching Agent.
-
-Frontend (Vitest): validação do formulário, textos de erros, ordem dos cartões, aviso de obrigatórios no singular e no plural, textos da nota.
-
-## Critérios de aceite
-
-- Testes do backend e do frontend passando; Ruff, tipos e lint limpos.
-- Uma análise real em `record` com um par fictício da avaliação, com tokens e duração anotados aqui.
-- Os 6 pares rodados uma vez, com a concordância por requisito anotada. O resultado é a linha de base do módulo 7 e não reprova o módulo.
-- No navegador, em `replay`: análise completa, saída e volta durante o processamento, texto que não é vaga, respostas às lacunas, correção da vaga com a nota mudando, currículo alterado e nova análise, exclusão de vaga e de currículo. Em 375 px e no desktop, com contraste e alvos medidos.
-- `pip-audit` e `pnpm audit` sem vulnerabilidades.
-
-## Riscos
-
-1. **Citação com palavras trocadas.** O modelo pode parafrasear em vez de copiar, e a checagem reprovaria uma análise correta. Medir na gravação real; se for frequente, ajustar o prompt antes de afrouxar a regra.
-2. **Requisitos demais.** Uma vaga longa gera uma resposta longa. Acompanhar os tokens e a duração antes de dividir a comparação em mais chamadas.
-3. **Plano gratuito.** Cada análise nova faz de 2 a 4 chamadas. O limite de 15 por minuto comporta o uso de uma pessoa.
-
-## Questões em aberto
-
-Nenhuma.
-
 ## Como funciona
 
 A análise é assíncrona: a API grava vaga, análise e execução, enfileira e responde; o worker roda o fluxo `match.analyze` e a tela acompanha pelo SSE do módulo 3.
@@ -466,7 +417,7 @@ O que o código não deixa óbvio:
 
 ### Linha de base da avaliação
 
-Os 6 pares de `evals/matching/`, rodados uma vez em 2026-12-21 com `gemini-3.5-flash-lite`, em `record`, pela fila e pelo worker. As gravações não foram versionadas.
+Os 6 pares de `evals/matching/`, rodados uma vez em 2026-12-21 com `gemini-3.5-flash-lite`, em `record`, pela fila e pelo worker. As gravações não foram versionadas. Para comparar de novo, use `evals/run_matching.py` ([como rodar](../../evals/README.md)).
 
 | Par | Classificações iguais ao gabarito | Nota | Nota do gabarito | Tokens (entrada + saída) | Duração |
 |---|---|---|---|---|---|
@@ -479,10 +430,10 @@ Os 6 pares de `evals/matching/`, rodados uma vez em 2026-12-21 com `gemini-3.5-f
 
 - **Job Analyst:** achou os 62 requisitos, todos com o tipo e o tempo mínimo certos, e 59 com a mesma categoria. Trouxe um a mais: "trabalho remoto", em `tech-pleno`.
 - **Matching Agent:** 51 de 62 classificações iguais (82%). A nota ficou, em média, 5 pontos distante da do gabarito, e a faixa mudou em um par (`tech-pleno`).
-- **Checagens:** nenhuma resposta foi reprovada, então cada análise fez 2 chamadas com resposta. Não houve citação com palavras trocadas (risco 1).
+- **Checagens:** nenhuma resposta foi reprovada, então cada análise fez 2 chamadas com resposta. Não houve citação com palavras trocadas.
 - **Falhas do provedor:** duas respostas 503 em `tech-senior`, resolvidas pela nova tentativa. A duração soma as tentativas, sem a espera entre elas.
 
-Depois da D-160 e do gabarito revisto pela D-162, as mesmas respostas gravadas dão 55 de 62 (89%): `dados-pleno` vai a 88 e `dados-senior` a 76, porque as outras diferenças puxam a nota para cima.
+Depois da D-160 e do gabarito revisto pela D-162, as mesmas respostas gravadas dão 55 de 62 (89%): `dados-pleno` vai a 88 e `dados-senior` a 76, porque as outras diferenças puxam a nota para cima. As duas mudanças saíram destes mesmos pares, então a medida de referência continua sendo 82%; o módulo 7 mede com pares novos.
 
 As 11 diferenças da rodada:
 
@@ -495,4 +446,6 @@ As 11 diferenças da rodada:
 
 Limites conhecidos:
 
+- Vaga longa gera resposta longa. Se os tokens ou a duração crescerem muito, a comparação pode ser dividida em mais chamadas.
+- Cada análise nova faz de 2 a 4 chamadas. O plano gratuito aceita 15 por minuto, o que basta para uma pessoa.
 - O modelo varia entre rodadas. Com o prompt da D-162, `tech-junior` e `tech-senior` foram gravados de novo: o idioma não mudou, mas o Git de `tech-junior` passou a citar a lista de competências em vez do projeto, e a regra 11 o fez `partial`. A variação ainda não foi medida.
