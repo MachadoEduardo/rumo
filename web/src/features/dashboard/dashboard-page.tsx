@@ -11,8 +11,6 @@ import { useResumes } from "@/features/resumes/hooks/use-resumes";
 import { LoadError } from "@/shared/components/load-error";
 import { isSessionExpired } from "@/shared/lib/api-client";
 
-const RESUMES = "/curriculos";
-
 function firstNameOf(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
 }
@@ -45,23 +43,14 @@ export function DashboardPage() {
   }
   if (!user || !resumes || !matches) return <MatchesDashboardSkeleton />;
 
-  const missing = confirmedResumes(resumes).length > 0 ? null : resumeObstacle(resumes);
-
   return (
     <MatchesDashboard
       firstName={firstNameOf(user.name)}
-      obstacle={missing?.obstacle ?? null}
+      obstacle={confirmedResumes(resumes).length > 0 ? null : resumeObstacle(resumes)}
       resumesToReview={resumes
         .filter(({ status }) => status === "ready_for_review")
         .map(({ id, title }) => ({ id, title }))}
       matches={matches}
-      hrefs={{
-        newMatch: "/analises/nova",
-        jobs: "/vagas",
-        match: (id) => `/analises/${id}`,
-        resume: (id) => `${RESUMES}/${id}`,
-        obstacle: missing?.href ?? RESUMES,
-      }}
     />
   );
 }

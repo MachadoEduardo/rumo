@@ -81,7 +81,6 @@ export function FollowedMatch({
       onFixText={() => user && fixingText.mutate(user.id)}
       isFixingText={fixingText.isPending || fixingText.isSuccess}
       fixTextError={fixingText.isError ? "Não deu para apagar a vaga. Tente de novo." : null}
-      back={{ href: "/vagas", label: "Vagas" }}
       focusTitle={hasRetried}
     />
   );

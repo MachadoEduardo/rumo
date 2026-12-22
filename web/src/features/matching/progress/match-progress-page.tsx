@@ -21,7 +21,6 @@ type MatchProgressPageProps = {
   onFixText: () => void;
   isFixingText: boolean;
   fixTextError: string | null;
-  back: { href: string; label: string };
   /** For who tried again, where the button that had the focus is gone. */
   focusTitle: boolean;
 };
@@ -38,7 +37,6 @@ export function MatchProgressPage({
   onFixText,
   isFixingText,
   fixTextError,
-  back,
   focusTitle,
 }: MatchProgressPageProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -50,7 +48,7 @@ export function MatchProgressPage({
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink {...back} />
+      <BackLink href="/vagas" label="Vagas" />
 
       <div aria-live="polite">
         <h1

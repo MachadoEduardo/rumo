@@ -20,10 +20,9 @@ type JobPageProps = {
   onRename: (names: JobNames) => Promise<void>;
   onDelete: () => Promise<void>;
   onDeleted: () => void;
-  hrefs: { jobs: string; newMatch: string; match: (id: string) => string };
 };
 
-export function JobPage({ job, onRename, onDelete, onDeleted, hrefs }: JobPageProps) {
+export function JobPage({ job, onRename, onDelete, onDeleted }: JobPageProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
@@ -34,7 +33,7 @@ export function JobPage({ job, onRename, onDelete, onDeleted, hrefs }: JobPagePr
 
   return (
     <div className="mx-auto max-w-3xl">
-      <BackLink href={hrefs.jobs} label="Vagas" />
+      <BackLink href="/vagas" label="Vagas" />
       <h1 className="mt-3 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
         {jobTitle(job.title, isAnalyzing)}
       </h1>
@@ -45,7 +44,7 @@ export function JobPage({ job, onRename, onDelete, onDeleted, hrefs }: JobPagePr
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <Button asChild>
-          <Link href={hrefs.newMatch}>
+          <Link href={`/analises/nova?vaga=${job.id}`}>
             <ScanSearch aria-hidden="true" />
             {hasMatches ? "Analisar com outro currículo" : "Analisar com um currículo"}
           </Link>
@@ -67,7 +66,7 @@ export function JobPage({ job, onRename, onDelete, onDeleted, hrefs }: JobPagePr
             <OutcomeList
               rows={job.matches.map((match) => ({
                 id: match.id,
-                href: hrefs.match(match.id),
+                href: `/analises/${match.id}`,
                 title: match.resume_title,
                 outcome: match,
                 details: [outcomeText(match), formatMoment(match.created_at)],

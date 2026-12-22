@@ -11,7 +11,6 @@ import { countOf, formatDay } from "../result/result-text";
 type JobsPageProps = {
   /** Undefined while loading. */
   jobs: JobSummary[] | undefined;
-  hrefs: { newMatch: string; job: (id: string) => string };
 };
 
 function outcomeDetail({ latest_match, match_count }: JobSummary): string {
@@ -19,14 +18,14 @@ function outcomeDetail({ latest_match, match_count }: JobSummary): string {
   return match_count > 0 ? `${outcome} · ${countOf(match_count, "análise", "análises")}` : outcome;
 }
 
-export function JobsPage({ jobs, hrefs }: JobsPageProps) {
+export function JobsPage({ jobs }: JobsPageProps) {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-3xl leading-10 font-extrabold">Minhas vagas</h1>
         {jobs && jobs.length > 0 && (
           <Button asChild className="w-full sm:w-auto">
-            <Link href={hrefs.newMatch}>
+            <Link href="/analises/nova">
               <ScanSearch aria-hidden="true" />
               Nova análise
             </Link>
@@ -40,7 +39,7 @@ export function JobsPage({ jobs, hrefs }: JobsPageProps) {
           <OutcomeList
             rows={jobs.map((job) => ({
               id: job.id,
-              href: hrefs.job(job.id),
+              href: `/vagas/${job.id}`,
               title: jobTitle(job.title, job.latest_match?.status === "analyzing"),
               outcome: job.latest_match,
               details: [
@@ -55,7 +54,7 @@ export function JobsPage({ jobs, hrefs }: JobsPageProps) {
           <GuidedEmptyState
             title="Nenhuma vaga por aqui"
             description="Cole o texto de uma vaga para comparar com o seu currículo. Ela fica guardada aqui com a nota."
-            action={{ label: "Nova análise", href: hrefs.newMatch }}
+            action={{ label: "Nova análise", href: "/analises/nova" }}
           />
         )}
       </div>

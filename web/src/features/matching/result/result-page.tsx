@@ -32,8 +32,6 @@ type ResultPageProps = {
   isAnalyzingAgain: boolean;
   /** For who gets here from the progress, where the button that had the focus is gone. */
   focusTitle: boolean;
-  back: { href: string; label: string };
-  hrefs: { resume: string; newMatch: string; latest: string };
 };
 
 function correctionText(item: MatchItem, correction: RequirementCorrection): string {
@@ -53,8 +51,6 @@ export function ResultPage({
   onAnalyzeAgain,
   isAnalyzingAgain,
   focusTitle,
-  back,
-  hrefs,
 }: ResultPageProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [movedItem, setMovedItem] = useState<{ id: string } | null>(null);
@@ -64,6 +60,7 @@ export function ResultPage({
   const offerUndo = useUndoToasts();
 
   const { job, items } = result;
+  const resumeHref = `/curriculos/${result.resume_id}`;
   const { gaps, met, notAssessable, removed } = groupItems(items);
   const hasAssessable = gaps.length + met.length > 0;
 
@@ -134,7 +131,7 @@ export function ResultPage({
     <div className="mx-auto max-w-5xl">
       <ScoreBar result={result} cardRef={scoreCardRef} />
 
-      <BackLink {...back} />
+      <BackLink href="/vagas" label="Vagas" />
 
       <h1
         ref={titleRef}
@@ -154,7 +151,7 @@ export function ResultPage({
           description="Esta é uma análise anterior do mesmo currículo com a mesma vaga."
         >
           <Button asChild className="w-full sm:w-auto">
-            <Link href={hrefs.latest}>Ver a mais recente</Link>
+            <Link href={`/analises/${result.newer_match_id}`}>Ver a mais recente</Link>
           </Button>
         </ResultNotice>
       ) : (
@@ -206,7 +203,7 @@ export function ResultPage({
                     <GapCard
                       key={item.id}
                       item={item}
-                      resumeHref={hrefs.resume}
+                      resumeHref={resumeHref}
                       isSaving={item.id === savingId}
                       isHighlighted={item.id === movedItem?.id}
                       onAnswer={(value) => answer(item, value)}
@@ -218,8 +215,7 @@ export function ResultPage({
               <NextStep
                 gaps={gaps}
                 hasResumeChanged={result.has_resume_changed}
-                resumeHref={hrefs.resume}
-                newMatchHref={hrefs.newMatch}
+                resumeHref={resumeHref}
               />
             </>
           )}
@@ -240,7 +236,7 @@ export function ResultPage({
                     : "Não há nada para incluir no currículo para esta vaga."}
                 </p>
                 <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
-                  <Link href={hrefs.newMatch}>Analisar outra vaga</Link>
+                  <Link href="/analises/nova">Analisar outra vaga</Link>
                 </Button>
               </div>
             </section>

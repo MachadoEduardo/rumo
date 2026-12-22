@@ -17,16 +17,9 @@ const RECENT_MATCHES = 5;
 type MatchesDashboardProps = {
   firstName: string;
   /** Set when no resume is confirmed. */
-  obstacle: Obstacle | null;
+  obstacle: { obstacle: Obstacle; href: string } | null;
   resumesToReview: { id: string; title: string }[];
   matches: MatchSummary[];
-  hrefs: {
-    newMatch: string;
-    jobs: string;
-    match: (id: string) => string;
-    resume: (id: string) => string;
-    obstacle: string;
-  };
 };
 
 type PendingItemProps = { icon: ReactNode; title: string; detail: string; children: ReactNode };
@@ -53,7 +46,6 @@ export function MatchesDashboard({
   obstacle,
   resumesToReview,
   matches,
-  hrefs,
 }: MatchesDashboardProps) {
   const analyzing = matches.filter(({ status }) => status === "analyzing");
   const recent = matches.filter(({ status }) => status === "done").slice(0, RECENT_MATCHES);
@@ -69,7 +61,7 @@ export function MatchesDashboard({
         </h1>
         {hasMatches && (
           <Button asChild className="w-full sm:w-auto">
-            <Link href={hrefs.newMatch}>
+            <Link href="/analises/nova">
               <ScanSearch aria-hidden="true" />
               Nova análise
             </Link>
@@ -97,7 +89,7 @@ export function MatchesDashboard({
                 detail={`${jobTitle(match.job.title, true)} · Currículo ${match.resume_title}`}
               >
                 <Button asChild variant="outline">
-                  <Link href={hrefs.match(match.id)}>Acompanhar</Link>
+                  <Link href={`/analises/${match.id}`}>Acompanhar</Link>
                 </Button>
               </PendingItem>
             ))}
@@ -116,7 +108,7 @@ export function MatchesDashboard({
               >
                 <Button asChild variant="outline">
                   <Link
-                    href={hrefs.resume(resume.id)}
+                    href={`/curriculos/${resume.id}`}
                     aria-label={`Revisar dados de ${resume.title}`}
                   >
                     Revisar dados
@@ -135,7 +127,7 @@ export function MatchesDashboard({
               Últimas análises
             </h2>
             <Button asChild variant="ghost" className="-mr-3 px-3">
-              <Link href={hrefs.jobs}>
+              <Link href="/vagas">
                 Ver vagas
                 <ArrowRight aria-hidden="true" />
               </Link>
@@ -145,7 +137,7 @@ export function MatchesDashboard({
             <OutcomeList
               rows={recent.map((match) => ({
                 id: match.id,
-                href: hrefs.match(match.id),
+                href: `/analises/${match.id}`,
                 title: jobTitle(match.job.title, false),
                 outcome: match,
                 details: [
@@ -161,12 +153,12 @@ export function MatchesDashboard({
 
       {!hasMatches &&
         (obstacle ? (
-          <ResumeObstacle obstacle={obstacle} href={hrefs.obstacle} />
+          <ResumeObstacle {...obstacle} />
         ) : (
           <GuidedEmptyState
             title="Analise sua primeira vaga"
             description="Cole o texto da vaga e escolha um currículo. O Rumo mostra a nota, o que você atende e o que falta."
-            action={{ label: "Nova análise", href: hrefs.newMatch }}
+            action={{ label: "Nova análise", href: "/analises/nova" }}
           />
         ))}
     </div>

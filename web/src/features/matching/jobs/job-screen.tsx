@@ -45,11 +45,6 @@ export function JobScreen({ jobId }: { jobId: string }) {
       }}
       onDelete={() => deleting.mutateAsync()}
       onDeleted={() => router.replace("/vagas")}
-      hrefs={{
-        jobs: "/vagas",
-        newMatch: `/analises/nova?vaga=${jobId}`,
-        match: (id) => `/analises/${id}`,
-      }}
     />
   );
 }
