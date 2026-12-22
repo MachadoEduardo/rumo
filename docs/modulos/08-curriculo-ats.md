@@ -55,23 +55,23 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 ### Conteúdo
 
 1. Só entram dados confirmados. Nada é inventado para preencher uma seção, e nada do que foi confirmado é cortado.
-2. Ordem das seções: contato, resumo, experiência, projetos, formação, certificações, habilidades e idiomas (D-128). Sem experiência, projetos ocupa o lugar dela. Seção vazia não aparece.
-3. Títulos: "Resumo Profissional", "Experiência Profissional", "Projetos", "Formação Acadêmica", "Certificações", "Habilidades" e "Idiomas".
+2. Ordem das seções: contato, resumo, habilidades, experiência, projetos, formação, certificações e idiomas (D-128). Sem experiência, projetos ocupa o lugar dela. Seção vazia não aparece.
+3. Títulos: "Resumo Profissional", "Habilidades", "Experiência Profissional", "Projetos", "Formação Acadêmica", "Certificações" e "Idiomas". Cada um fica sozinho na sua linha, acima do conteúdo, e aparece uma só vez.
 4. Contato: o nome em destaque; abaixo, cidade, telefone, e-mail e links, os que existirem, na mesma linha e separados por ` | `. Os links aparecem escritos por extenso.
 5. Experiência e formação, nesta ordem: em andamento, depois pela data de fim, da mais recente à mais antiga, e no empate pela data de início. Item sem nenhuma data vai para o fim da seção. No empate total, vale a ordem da revisão.
 6. Uma data só com o ano conta como dezembro desse ano no fim e como janeiro no início, apenas para ordenar.
 7. Período: `03/2022 – 05/2024`; só o ano quando não há mês; `03/2022 – Atual` na experiência sem fim e `2023 – Em andamento` na formação sem fim. Sem início e com fim, aparece só o fim. Sem nenhuma data, o período não aparece.
-8. Experiência: "Cargo | período" em uma linha, a empresa na linha de baixo e um item por atividade. O período vem no próprio texto, e não alinhado à direita, para não ser lido separado do cargo. Projeto: nome, itens da descrição, "Tecnologias: ..." e o link. Formação: "Curso | período" e, abaixo, a instituição; o nível, quando aparece, fica junto do curso. Certificação: nome, emissor e ano.
+8. Experiência: "Cargo (período)" em uma linha, a empresa na linha de baixo e um item por atividade. O período vem no próprio texto, ao lado do cargo, e não alinhado à direita nem com tabulação. A barra `|` só separa os dados de contato. Projeto: nome, itens da descrição, "Tecnologias: ..." e o link. Formação: "Curso (período)" e, abaixo, a instituição; o nível, quando aparece, fica junto do curso. Certificação: "Nome – emissor (ano)", uma por linha.
 9. O nível da formação aparece só quando não é `other` e o nome do curso ainda não o diz.
-10. Habilidades em duas linhas, "Técnicas: ..." e "Comportamentais: ...", com os nomes separados por vírgula. Linha sem habilidade não aparece. Idiomas com o nível em português, quando informado.
+10. Habilidades em duas linhas, "Técnicas: ..." e "Comportamentais: ...", com os nomes separados por vírgula. Linha sem habilidade não aparece. Idiomas: "Inglês: avançado", um por linha, sem o nível quando não foi informado.
 
 ### Formato
 
-11. A4, uma coluna, margens de 2,5 cm, espaçamento entre 1 e 1,15. Corpo de 11 pt e títulos de 14 a 16 pt.
-12. Nome e títulos de seção em negrito e em uma só cor escura. Cada título tem uma linha fina embaixo, feita como borda do parágrafo, e não como desenho. O texto dos títulos não vai em maiúsculas. Sem tabelas, colunas, caixas de texto, ícones, gráficos ou barras de habilidade. Nada em cabeçalho ou rodapé.
+11. A4, uma coluna, margens de 2,5 cm, espaçamento entre 1 e 1,15. Só três tamanhos: nome em 16 pt, títulos de seção em 14 pt e todo o resto em 11 pt. Texto alinhado à esquerda, inclusive o nome e o contato.
+12. Nome e títulos de seção em negrito e em uma só cor escura. Cada título tem uma linha fina embaixo, feita como borda do parágrafo, e não como desenho. O texto dos títulos não vai em maiúsculas. Sem tabelas, colunas, caixas de texto, ícones, gráficos ou barras de habilidade. Nada em cabeçalho ou rodapé: o nome e o contato ficam no corpo, no topo da primeira página.
 13. Os títulos usam os estilos de título do Word no DOCX. Um título nunca fica sozinho no fim da página.
 14. Sem limite de páginas e sem aviso de currículo longo.
-15. O texto extraído de cada arquivo gerado sai completo e na mesma ordem da prévia. Palavras com "fi" e "fl" (eficiência, fluxo), acentos, telefone e e-mail saem inteiros.
+15. O texto extraído de cada arquivo gerado sai completo e na mesma ordem da prévia. Palavras com "fi" e "fl" (eficiência, fluxo), acentos, telefone e e-mail saem inteiros. O cargo e o período saem na mesma linha. Cada arquivo fica bem abaixo de 2,5 MB, o limite de leitura da Greenhouse.
 
 ### Arquivo e avisos
 
@@ -97,13 +97,74 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 | Storage fora, ao baixar o arquivo enviado | 503 | `storage_unavailable` | Não deu para buscar o arquivo agora. Tente de novo em instantes. |
 | Storage fora, na checagem de formatação | 503 | `storage_unavailable` | A tela não mostra o erro: só o aviso de formatação deixa de aparecer |
 
-### Referência de formatação
+### Exemplo da estrutura
+
+Dados fictícios. A prévia, o DOCX e o PDF seguem esta ordem.
+
+```text
+Ana Souza
+Recife, PE | (81) 90000-0000 | ana.souza@example.com | https://linkedin.com/in/ana-exemplo
+
+Resumo Profissional
+Desenvolvedora backend com quatro anos de experiência em APIs e dados.
+
+Habilidades
+Técnicas: Python, FastAPI, PostgreSQL, Docker
+Comportamentais: Comunicação, Organização
+
+Experiência Profissional
+Desenvolvedora Backend (03/2022 – Atual)
+Loja Exemplo
+• Criou a API de pedidos usada por três sistemas internos.
+• Reduziu o tempo de geração dos relatórios de vendas.
+Estagiária de Desenvolvimento (01/2021 – 02/2022)
+Empresa Fictícia
+• Automatizou a conferência diária de cadastros.
+
+Projetos
+Agenda Aberta
+• Aplicação web para marcar consultas.
+Tecnologias: TypeScript, Next.js
+https://github.com/ana-exemplo/agenda
+
+Formação Acadêmica
+Bacharelado em Ciência da Computação (2018 – 2022)
+Universidade Exemplo
+
+Certificações
+Fundamentos de Nuvem – Instituto Exemplo (2023)
+
+Idiomas
+Inglês: avançado
+```
+
+### Base da estrutura
+
+Fontes lidas em 2026-12-22. "ATS" não é um formato único: cada sistema tem o próprio leitor, e as regras acima são o que as fontes têm em comum.
+
+| Regra | Fonte |
+|---|---|
+| Uma coluna; sem tabela, gráfico ou foto; contato fora de cabeçalho, rodapé e caixa de texto; seções claras | [Greenhouse](https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse), [Gupy](https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy) |
+| Título comum e sozinho na linha; e-mail e telefone presentes e no topo; cargo, empresa, início e fim em cada experiência; nada em colunas | [Textkernel](https://developer.textkernel.com/tx-platform/v10/resume-parser/overview/parser-output), que fornece o leitor usado por outros sistemas |
+| Mês e ano ao lado do cargo; DOCX de preferência | [Gupy](https://www.gupy.io/blog-do-emprego/boas-praticas-curriculo-gupy) |
+| Experiência e habilidades são os campos usados para ordenar candidatos | [Gupy](https://www.gupy.io/blog-do-emprego/informacoes-no-curriculo) |
+| Arial, corpo de 11 ou 12 pt, até três tamanhos, barra vertical só no contato, instituição e curso em linhas separadas | [Utah Valley University](https://www.uvu.edu/career-internship/docs/career-services/creating-ats-friendly-resumes.pdf) |
+| Habilidades antes da experiência, A4, Arial 11 | [Modelo da Unifor, 2026](https://unifor.br/documents/d/guest/modelo_de_curriculo_2026) |
+
+Onde as fontes divergem:
+- **DOCX ou PDF.** A Gupy prefere DOCX; universidades americanas preferem PDF. Os dois são oferecidos, com o DOCX em destaque.
+- **Seção de habilidades.** A Textkernel sugere citar habilidades dentro da experiência, como observação leve; a Gupy usa o campo. A seção fica.
+- **Data na formação.** A Textkernel desaconselha; os modelos brasileiros pedem. A data fica.
+
+Os modelos conhecidos também mostram o que evitar. No [exemplo de Harvard](https://cdn-careerservices.fas.harvard.edu/wp-content/uploads/sites/161/2026/07/resume-sample.pdf), com a data alinhada à direita, a extração com o `pypdf` separou a data do cargo em vários itens. No [do MIT](https://cdn.uconnectlabs.com/wp-content/uploads/sites/123/2021/08/sampe-resumes-capd.pdf), com os títulos em uma coluna lateral, "Leadership" e "Experience" caíram no meio das linhas. No [guia da Univates](https://univates.br/media/servicos/central-de-carreiras/dicas_curriculo.pdf), "profissional" saiu como "pro/f_issional".
+
+### Repositório de modelos
 
 O repositório [modelos-curriculo-ats-brasil](https://github.com/genildoburgos/modelos-curriculo-ats-brasil) (MIT), lido em 2026-12-22, serviu de referência. Nenhum código foi copiado.
 
-- **Aproveitado:** contato em uma linha, período junto do cargo, linha embaixo dos títulos, uma cor escura, "Resumo Profissional", habilidades em grupos, troca de caractere sem suporte por espaço e o cuidado com "fi" e "fl" no texto do PDF.
+- **Aproveitado:** contato em uma linha, período na linha do cargo, linha embaixo dos títulos, uma cor escura, "Resumo Profissional", habilidades em grupos, troca de caractere sem suporte por espaço e o cuidado com "fi" e "fl" no texto do PDF.
 - **Descartado:** papel Carta, margens de cerca de 1,3 cm e corpo abaixo de 11 pt, que apertam a leitura; período alinhado à direita, usado no PDF de lá; limite de uma ou duas páginas, porque cortaria dados confirmados.
-- **Guardado para a otimização (MVP 2):** tecnologia citada na experiência e ausente das habilidades, frases genéricas e períodos sobrepostos.
+- **Guardado para a otimização (MVP 2):** tecnologia citada na experiência e ausente das habilidades, frases genéricas, períodos sobrepostos e datas dentro da descrição, que a Gupy pode ler como outra experiência.
 
 ## Concorrência, transações e idempotência
 
@@ -165,7 +226,7 @@ Rotas: `/ats` (escolha) e `/ats/<id>` (prévia). Tela nova: duas opções no Fig
 
 **Prévia.**
 - Nome do currículo, "Trocar currículo" e "Editar dados".
-- "Baixar DOCX" e "Baixar PDF".
+- "Baixar DOCX", como ação principal, e "Baixar PDF". Abaixo: "A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF."
 - Avisos, quando houver: edições não salvas, contato faltando ("Falta seu telefone.") e formatação ("O arquivo que você enviou tem tabelas e colunas. Alguns sistemas de triagem leem esse conteúdo fora de ordem.").
 - A página do currículo, com a nota de que as quebras de página podem mudar no arquivo.
 - "Analisar uma vaga" ou "Continuar a análise".
@@ -188,6 +249,7 @@ A partir do resultado, o arquivo usa os dados confirmados atuais, e não a cópi
 - [ ] O menu tem "Currículo ATS", que lista os currículos confirmados; os atalhos abrem direto na prévia do currículo certo.
 - [ ] Sem currículo confirmado, cada uma das quatro situações mostra o texto e a ação da tabela.
 - [ ] A prévia, o DOCX e o PDF têm os mesmos textos, na mesma ordem. O teste extrai o texto dos dois arquivos e compara, com acentos e com palavras que têm "fi" e "fl".
+- [ ] Nos dois arquivos, cada cargo e seu período são extraídos na mesma linha, e cada título de seção, sozinho na dele.
 - [ ] Um currículo sem experiência mostra projetos no lugar dela, e seções vazias não aparecem.
 - [ ] Experiência e formação seguem a regra 5, inclusive com datas incompletas e ausentes.
 - [ ] O DOCX gerado não tem tabela, coluna nem caixa de texto.
