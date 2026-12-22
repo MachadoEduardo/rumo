@@ -7,11 +7,14 @@ import { isApiError, isMissing, isSessionExpired } from "@/shared/lib/api-client
 
 import { AtsPage, AtsPageSkeleton } from "./ats-page";
 import { useAtsResume } from "./hooks/use-ats-resume";
+import { useFormattingIssues } from "./hooks/use-formatting-issues";
 
 export function AtsScreen({ resumeId }: { resumeId: string }) {
   const query = useAtsResume(resumeId);
   // Only for the title, so its failure does not hide the preview.
   const resumeQuery = useResume(resumeId);
+  // Without an answer only the notice is missing, so its loading and its failure are not shown.
+  const { data: formattingIssues = [] } = useFormattingIssues(resumeId);
   const resumeHref = `/curriculos/${resumeId}`;
 
   if (isMissing(query.error)) {
@@ -51,6 +54,7 @@ export function AtsScreen({ resumeId }: { resumeId: string }) {
       resume={query.data}
       resumeTitle={resumeQuery.data?.title}
       editHref={resumeHref}
+      formattingIssues={formattingIssues}
     />
   );
 }
