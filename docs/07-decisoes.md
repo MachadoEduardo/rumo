@@ -183,6 +183,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-171 | Tabelas, colunas e caixas de texto do DOCX enviado são detectadas ao abrir o Currículo ATS, sem gravar o resultado. Funciona para os currículos já enviados e dispensa migration |
 | D-172 | A tela do Currículo ATS segue a opção "a folha é a tela": escolha em uma página e, na seguinte, a folha ao lado das ações no computador, com os botões de baixar fixos embaixo no celular. A opção que abria direto no último currículo foi descartada. As propostas foram feitas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
 | D-173 | O menu do topo dá lugar a uma barra lateral com ícones no computador, que pode ser recolhida e mostrar só os ícones. No celular, um botão "Menu" abre a mesma lista abaixo do topo. Vale para todas as telas de quem entrou na conta. As abas fixas na parte de baixo foram descartadas porque ocupariam espaço em todas as telas |
+| D-174 | No Currículo ATS, o nível da formação vem depois do nome do curso, como em "Sistemas de Informação – Graduação (2018 – 2022)". "Graduação em" antes do curso foi descartado porque cria frases erradas com nomes como "Curso superior de Redes" |
 
 ## Pendentes
 

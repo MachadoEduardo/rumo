@@ -62,7 +62,7 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 6. Uma data só com o ano conta como dezembro desse ano no fim e como janeiro no início, apenas para ordenar.
 7. Período: `03/2022 – 05/2024`; só o ano quando não há mês; `03/2022 – Atual` na experiência sem fim e `2023 – Em andamento` na formação sem fim. Sem início e com fim, aparece só o fim. Sem nenhuma data, o período não aparece.
 8. Experiência: "Cargo (período)" em uma linha, a empresa na linha de baixo e um item por atividade. O período vem no próprio texto, ao lado do cargo, e não alinhado à direita nem com tabulação. A barra `|` só separa os dados de contato. Projeto: nome, itens da descrição, "Tecnologias: ..." e o link. Formação: "Curso (período)" e, abaixo, a instituição; o nível, quando aparece, fica junto do curso. Certificação: "Nome – emissor (ano)", uma por linha.
-9. O nível da formação aparece só quando não é `other` e o nome do curso ainda não o diz.
+9. O nível da formação aparece só quando não é `other` e o nome do curso ainda não o diz, depois do curso e antes do período: `Sistemas de Informação – Graduação (2018 – 2022)` (D-174).
 10. Habilidades em duas linhas, "Técnicas: ..." e "Comportamentais: ...", com os nomes separados por vírgula. Linha sem habilidade não aparece. Idiomas: "Inglês: avançado", um por linha, sem o nível quando não foi informado.
 
 ### Formato

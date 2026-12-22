@@ -1,0 +1,102 @@
+import { ChevronDown, Pencil, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/skeleton";
+
+import type { AtsResume } from "./api";
+import { ContactNotice } from "./components/contact-notice";
+import { ResumeSheet } from "./components/resume-sheet";
+
+const layoutClasses =
+  "mt-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8";
+const trayClasses = "-mx-2 rounded-2xl border border-border bg-surface p-2.5 sm:mx-0 sm:p-4 xl:p-8";
+
+type AtsPageProps = { resume: AtsResume; resumeTitle: string | undefined; editHref: string };
+
+export function AtsPage({ resume, resumeTitle, editHref }: AtsPageProps) {
+  const notice = resume.missing_contact.length > 0 && (
+    <ContactNotice missing={resume.missing_contact} editHref={editHref} />
+  );
+  const editButton = (
+    <Button asChild variant="outline" className="w-full">
+      <Link href={editHref}>
+        <Pencil aria-hidden="true" />
+        Editar dados
+      </Link>
+    </Button>
+  );
+
+  return (
+    <>
+      <h1 className="text-3xl leading-10 font-extrabold">Currículo ATS</h1>
+      {resumeTitle && (
+        <p className="mt-1 leading-6 font-semibold [overflow-wrap:anywhere]">{resumeTitle}</p>
+      )}
+
+      <div className={layoutClasses}>
+        <div>
+          {notice && (
+            <details className="group mb-3 rounded-xl bg-warning-bg text-warning lg:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
+                <TriangleAlert aria-hidden="true" className="size-5" strokeWidth={1.75} />1 aviso
+                antes de baixar
+                <ChevronDown
+                  aria-hidden="true"
+                  className="ml-auto size-5 transition-transform duration-200 group-open:rotate-180"
+                  strokeWidth={1.75}
+                />
+              </summary>
+              <div className="px-3 pt-1 pb-2.5">{notice}</div>
+            </details>
+          )}
+          <div className={trayClasses}>
+            <ResumeSheet resume={resume} />
+          </div>
+          <p className="mt-3 text-center text-sm leading-5 text-muted-foreground">
+            As quebras de página podem mudar no arquivo.
+          </p>
+          <div className="mt-4 lg:hidden">{editButton}</div>
+        </div>
+
+        <aside aria-label="Ações e avisos" className="sticky top-8 grid gap-3 max-lg:hidden">
+          {notice && (
+            <div className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-warning">
+              <TriangleAlert aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+              {notice}
+            </div>
+          )}
+          {editButton}
+        </aside>
+      </div>
+    </>
+  );
+}
+
+export function AtsPageSkeleton() {
+  return (
+    <>
+      <p role="status" className="sr-only">
+        Carregando a prévia do currículo
+      </p>
+      <Skeleton className="h-10 w-56" />
+      <Skeleton className="mt-2 h-5 w-72 max-w-full" />
+      <div className={layoutClasses}>
+        <div className={trayClasses}>
+          <div className="mx-auto grid max-w-160 gap-3 bg-white px-4.5 py-6 sm:px-14 sm:py-13">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-full" />
+            {["resumo", "habilidades", "experiencia", "formacao"].map((section) => (
+              <div key={section} className="mt-4 grid gap-2">
+                <Skeleton className="h-5 w-48 max-w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <Skeleton className="h-11 rounded-full max-lg:hidden" />
+      </div>
+    </>
+  );
+}
