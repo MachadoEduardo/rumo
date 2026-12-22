@@ -4,6 +4,7 @@ every read."""
 from collections import defaultdict
 from uuid import UUID
 
+from sqlalchemy import ColumnElement
 from sqlmodel import Session, col, func, select
 
 from app.agents.resume_parser.contract import ParsedResume
@@ -13,7 +14,7 @@ from app.modules.executions.models import (
     ExecutionStatus,
 )
 from app.modules.executions.service import describe_execution
-from app.modules.jobs.models import JobOpportunity, JobRequirement
+from app.modules.jobs.models import JobOpportunity, JobRequirement, RequirementType
 from app.modules.matching.evidence_source import evidence_source
 from app.modules.matching.models import JobMatch, JobMatchItem
 from app.modules.matching.schemas import (
@@ -29,6 +30,7 @@ from app.modules.matching.schemas import (
 )
 from app.modules.matching.scoring import (
     ScoredRequirement,
+    ScorePart,
     points_left,
     score_band,
     score_parts,
@@ -47,7 +49,7 @@ def status_of(execution_status: ExecutionStatus | None) -> MatchStatus:
     return MatchStatus.FAILED
 
 
-def status_filter(status: MatchStatus):
+def status_filter(status: MatchStatus) -> ColumnElement[bool]:
     column = col(AgentExecution.status)
     if status == MatchStatus.ANALYZING:
         return column.in_(ACTIVE_EXECUTION_STATUSES)
@@ -56,17 +58,24 @@ def status_filter(status: MatchStatus):
     return (column == ExecutionStatus.FAILED) | column.is_(None)
 
 
-def items_of(db: Session, match_ids: list[UUID]) -> dict[UUID, Items]:
+def items_by_match(db: Session, match_ids: list[UUID]) -> dict[UUID, Items]:
+    """One query for all the matches. A match without items gets an empty list."""
     query = (
         select(JobMatchItem, JobRequirement)
         .join(JobRequirement)
         .where(col(JobMatchItem.match_id).in_(match_ids))
         .order_by(col(JobRequirement.position))
     )
-    items: dict[UUID, Items] = defaultdict(list)
+    items: dict[UUID, Items] = {}
+    for match_id in match_ids:
+        items[match_id] = []
     for item, requirement in db.exec(query):
         items[item.match_id].append((item, requirement))
     return items
+
+
+def items_of(db: Session, match_id: UUID) -> Items:
+    return items_by_match(db, [match_id])[match_id]
 
 
 def scored(item: JobMatchItem, requirement: JobRequirement) -> ScoredRequirement:
@@ -75,8 +84,15 @@ def scored(item: JobMatchItem, requirement: JobRequirement) -> ScoredRequirement
     )
 
 
+def score_parts_of(items: Items) -> dict[RequirementType, ScorePart]:
+    requirements = []
+    for item, requirement in items:
+        requirements.append(scored(item, requirement))
+    return score_parts(requirements)
+
+
 def score_of(items: Items) -> int | None:
-    return total_score(score_parts([scored(*pair) for pair in items]))
+    return total_score(score_parts_of(items))
 
 
 def summaries(
@@ -103,7 +119,7 @@ def summaries(
         query = query.where(status_filter(status))
     rows = db.exec(query).all()
     done = [match.id for match, _, _, state in rows if state == ExecutionStatus.SUCCEEDED]
-    items = items_of(db, done)
+    items = items_by_match(db, done)
     return [
         MatchSummary(
             id=match.id,
@@ -171,12 +187,15 @@ def describe_match(db: Session, match: JobMatch) -> MatchDetail:
         db.get(AgentExecution, match.execution_id) if match.execution_id is not None else None
     )
     status = status_of(execution.status if execution else None)
-    items = items_of(db, [match.id])[match.id]
-    parts = score_parts([scored(*pair) for pair in items])
+    items = items_of(db, match.id)
+    parts = score_parts_of(items)
     score = total_score(parts)
     others = finished_matches_of_the_pair(db, match) if status == MatchStatus.DONE else []
     previous = next((other for other in others if other.created_at < match.created_at), None)
     newer = next((other for other in others if other.created_at > match.created_at), None)
+    previous_score = None
+    if previous is not None:
+        previous_score = score_of(items_of(db, previous.id))
     snapshot = ParsedResume.model_validate(match.resume_content)
 
     return MatchDetail(
@@ -191,7 +210,7 @@ def describe_match(db: Session, match: JobMatch) -> MatchDetail:
         execution=describe_execution(db, execution) if execution else None,
         score=score,
         band=score_band(score) if score is not None else None,
-        previous_score=score_of(items_of(db, [previous.id])[previous.id]) if previous else None,
+        previous_score=previous_score,
         score_parts={
             kind: ScorePartPublic(weight=p.weight, earned=p.earned, total=p.total)
             for kind, p in parts.items()
