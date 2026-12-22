@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
+import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 
 import type { GapAnswer, MatchItem, MatchResult, RequirementCorrection } from "../match-result";
@@ -19,7 +20,7 @@ import { ResultNotice } from "./components/result-notice";
 import { RequirementRows } from "./components/requirement-rows";
 import { ScoreBar } from "./components/score-bar";
 import { ScoreCard } from "./components/score-card";
-import { formatDay, groupItems, scoreChangeText } from "./result-text";
+import { groupItems, scoreChangeText } from "./result-text";
 
 const HIGHLIGHT_MS = 1600;
 

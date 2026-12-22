@@ -1,6 +1,7 @@
 import { ChevronDown, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
+import { BackLink } from "@/shared/components/back-link";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -11,6 +12,8 @@ import { ResumeSheet } from "./components/resume-sheet";
 const layoutClasses =
   "mt-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8";
 const trayClasses = "-mx-2 rounded-2xl border border-border bg-surface p-2.5 sm:mx-0 sm:p-4 xl:p-8";
+
+const changeResumeLink = <BackLink href="/ats" label="Trocar currículo" />;
 
 type AtsPageProps = { resume: AtsResume; resumeTitle: string | undefined; editHref: string };
 
@@ -29,7 +32,8 @@ export function AtsPage({ resume, resumeTitle, editHref }: AtsPageProps) {
 
   return (
     <>
-      <h1 className="text-3xl leading-10 font-extrabold">Currículo ATS</h1>
+      {changeResumeLink}
+      <h1 className="mt-2 text-3xl leading-10 font-extrabold">Currículo ATS</h1>
       {resumeTitle && (
         <p className="mt-1 leading-6 font-semibold [overflow-wrap:anywhere]">{resumeTitle}</p>
       )}
@@ -79,7 +83,8 @@ export function AtsPageSkeleton() {
       <p role="status" className="sr-only">
         Carregando a prévia do currículo
       </p>
-      <Skeleton className="h-10 w-56" />
+      {changeResumeLink}
+      <Skeleton className="mt-2 h-10 w-56" />
       <Skeleton className="mt-2 h-5 w-72 max-w-full" />
       <div className={layoutClasses}>
         <div className={trayClasses}>

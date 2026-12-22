@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, Loader2 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import type { ResumeOption } from "@/features/resumes/resume-choice";
 import { BackLink } from "@/shared/components/back-link";
 import { FollowLink } from "@/shared/executions/components/follow-link";
 import { Button } from "@/shared/ui/button";
@@ -12,7 +13,7 @@ import { JobDescriptionField } from "./components/job-description-field";
 import { ResumePicker } from "./components/resume-picker";
 import { SavedJobCard } from "./components/saved-job-card";
 import { isTooLong, jobDescriptionProblem } from "./job-description";
-import type { NewMatch, ResumeOption, SavedJob } from "./new-match";
+import type { NewMatch, SavedJob } from "./new-match";
 
 type NewMatchPageProps = {
   /** Confirmed ones, from the newest to the oldest. At least one. */

@@ -6,7 +6,7 @@ import {
   MatchesDashboardSkeleton,
 } from "@/features/matching/dashboard/matches-dashboard";
 import { useRecentMatches } from "@/features/matching/hooks/use-jobs";
-import { confirmedResumes, resumeObstacle } from "@/features/matching/new-match/resume-choice";
+import { confirmedResumes, resumeObstacle } from "@/features/resumes/resume-choice";
 import { useResumes } from "@/features/resumes/hooks/use-resumes";
 import { LoadError } from "@/shared/components/load-error";
 import { isSessionExpired } from "@/shared/lib/api-client";

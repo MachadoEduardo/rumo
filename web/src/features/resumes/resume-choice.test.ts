@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ResumeStatus, ResumeSummary } from "@/features/resumes/api";
+import type { ResumeStatus, ResumeSummary } from "./api";
 
 import { confirmedResumes, resumeObstacle } from "./resume-choice";
 

@@ -1,9 +1,10 @@
-import { Briefcase, FileText, LayoutDashboard, type LucideIcon } from "lucide-react";
+import { Briefcase, FileCheck, FileText, LayoutDashboard, type LucideIcon } from "lucide-react";
 
 export const navLinks: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/painel", label: "Painel", icon: LayoutDashboard },
   { href: "/curriculos", label: "Currículos", icon: FileText },
   { href: "/vagas", label: "Vagas", icon: Briefcase },
+  { href: "/ats", label: "Currículo ATS", icon: FileCheck },
 ];
 
 /** -1 when the page belongs to none of the links. */

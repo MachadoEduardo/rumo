@@ -114,15 +114,6 @@ export function formatValue(value: number): string {
   return decimal.format(value);
 }
 
-const day = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "medium",
-  timeZone: "America/Sao_Paulo",
-});
-
-export function formatDay(date: string): string {
-  return day.format(new Date(date));
-}
-
 const moment = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "medium",
   timeStyle: "short",
