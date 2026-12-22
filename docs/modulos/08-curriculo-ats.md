@@ -186,15 +186,15 @@ Nenhuma tabela ou coluna nova.
 | `GET /resumes/{id}/formatting` | `{"issues": ["tables", "columns", "text_boxes"]}`, só com o que foi detectado. Em PDF, lista vazia |
 | `GET /resumes/{id}/file` | O arquivo enviado |
 
-Formato da prévia:
+Formato da prévia. Cada entrada é desenhada nesta ordem: título com o período, subtítulo, itens e texto corrido.
 
 ```python
 class AtsEntry(BaseModel):
     title: str | None      # "Desenvolvedora"
     subtitle: str | None   # "Loja Exemplo"
     period: str | None     # "03/2022 – Atual"
-    paragraphs: list[str]  # texto corrido
     bullets: list[str]     # um item por atividade
+    paragraphs: list[str]  # texto corrido
 
 class AtsSection(BaseModel):
     title: str

@@ -27,7 +27,7 @@ export function AtsScreen({ resumeId }: { resumeId: string }) {
   if (isApiError(query.error, "resume_not_confirmed")) {
     return (
       <GuidedEmptyState
-        title="Falta conferir seu currículo"
+        title="Este currículo ainda não foi confirmado"
         description={query.error.message}
         action={{ label: "Abrir o currículo", href: resumeHref }}
       />
