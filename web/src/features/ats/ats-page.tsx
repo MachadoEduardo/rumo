@@ -5,7 +5,7 @@ import { BackLink } from "@/shared/components/back-link";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import type { AtsResume, FormattingIssue } from "./api";
+import { ATS_PATH, type AtsResume, type FormattingIssue } from "./api";
 import { AtsNotice, type Notice } from "./components/ats-notice";
 import { DownloadButtons } from "./components/download-buttons";
 import { ResumeSheet } from "./components/resume-sheet";
@@ -16,13 +16,14 @@ const layoutClasses =
   "mt-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8";
 const trayClasses = "-mx-2 rounded-2xl border border-border bg-surface p-2.5 sm:mx-0 sm:p-4 xl:p-8";
 
-const changeResumeLink = <BackLink href="/ats" label="Trocar currículo" />;
+const changeResumeLink = <BackLink href={ATS_PATH} label="Trocar currículo" />;
 
 type AtsPageProps = {
   resumeId: string;
   resume: AtsResume;
   resumeTitle: string | undefined;
   editHref: string;
+  hasUnsavedEdits: boolean;
   formattingIssues: FormattingIssue[];
 };
 
@@ -31,9 +32,16 @@ export function AtsPage({
   resume,
   resumeTitle,
   editHref,
+  hasUnsavedEdits,
   formattingIssues,
 }: AtsPageProps) {
   const notices: Notice[] = [];
+  if (hasUnsavedEdits) {
+    notices.push({
+      message: "Há alterações que você ainda não salvou.",
+      action: "Continuar a edição",
+    });
+  }
   if (resume.missing_contact.length > 0) notices.push(contactNoticeText(resume.missing_contact));
   if (formattingIssues.length > 0) {
     notices.push({ message: formattingNoticeText(formattingIssues) });

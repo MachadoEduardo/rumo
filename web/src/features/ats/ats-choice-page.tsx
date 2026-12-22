@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Upload } from "lucide-react";
 import Link from "next/link";
 
 import type { ResumeSummary } from "@/features/resumes/api";
@@ -9,8 +9,12 @@ import {
   type ResumeObstacle,
   type ResumeOption,
 } from "@/features/resumes/resume-choice";
+import { withReturnPath } from "@/features/resumes/return-path";
 import { formatDay } from "@/shared/lib/format-day";
+import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
+
+import { ATS_PATH } from "./api";
 
 const obstacleDescriptions: Record<ResumeObstacle, string> = {
   "to-review": "Confirme os dados que o Rumo leu. O arquivo em formato ATS é feito com eles.",
@@ -30,7 +34,7 @@ function ResumeOptions({ resumes }: { resumes: ResumeOption[] }) {
       {resumes.map(({ id, title, confirmed_at }) => (
         <li key={id}>
           <Link
-            href={`/ats/${id}`}
+            href={`${ATS_PATH}/${id}`}
             className="flex min-h-18 items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 transition-colors outline-none hover:bg-brand-50 focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <span className="min-w-0 flex-1">
@@ -68,11 +72,18 @@ export function AtsChoicePage({ resumes }: AtsChoicePageProps) {
   const title = <h1 className="text-3xl leading-10 font-extrabold">Currículo ATS</h1>;
 
   if (resumes && confirmed?.length === 0) {
+    const { obstacle, href } = resumeObstacle(resumes);
+    // The list of resumes has nothing to come back from.
+    const noticeHref = obstacle === "import-failed" ? href : withReturnPath(href, ATS_PATH);
     return (
       <div className="mx-auto max-w-2xl">
         {title}
         <div className="mt-6">
-          <ResumeObstacleNotice {...resumeObstacle(resumes)} descriptions={obstacleDescriptions} />
+          <ResumeObstacleNotice
+            obstacle={obstacle}
+            href={noticeHref}
+            descriptions={obstacleDescriptions}
+          />
         </div>
       </div>
     );
@@ -88,6 +99,14 @@ export function AtsChoicePage({ resumes }: AtsChoicePageProps) {
       <div className="mt-6">
         {confirmed ? <ResumeOptions resumes={confirmed} /> : <ResumeOptionsSkeleton />}
       </div>
+      {confirmed && (
+        <Button asChild variant="ghost" className="mt-2 px-4 text-brand-700">
+          <Link href={withReturnPath("/curriculos/novo", ATS_PATH)}>
+            <Upload aria-hidden="true" />
+            Enviar outro currículo
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { CircleCheck, Loader2, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -46,7 +47,9 @@ type ReviewPageProps = {
   isConfirmed: boolean;
   /** Resolves with the content as it was saved. */
   save: (content: ResumeContent) => Promise<ResumeContent>;
-  backHref: string;
+  /** Where to go once everything is saved. Without it, the person stays here. */
+  afterSaveHref: string | null;
+  back: { href: string; label: string };
   /** Edits left unsaved in an earlier visit. */
   keptReview?: KeptReview;
   /** Receives every unsaved edit, so leaving the page does not lose it. */
@@ -71,12 +74,14 @@ export function ReviewPage({
   content,
   isConfirmed,
   save,
-  backHref,
+  afterSaveHref,
+  back,
   keptReview,
   onUnsavedChange,
   focusTitle = false,
   confirmedBar,
 }: ReviewPageProps) {
+  const router = useRouter();
   const [draft, setDraft] = useState(() => keptReview?.draft ?? createDraft(content));
   const [savedDraft, setSavedDraft] = useState(keptReview?.savedDraft ?? draft);
   const [wasConfirmed, setWasConfirmed] = useState(isConfirmed);
@@ -90,7 +95,10 @@ export function ReviewPage({
   const { sections, warnings } = draft;
   const hasChanges = sections !== savedDraft.sections;
   const canSave = !wasConfirmed || hasChanges;
-  const showsConfirmedBar = !canSave && !saving.isPending;
+  // Whoever kept editing while it was being saved stays until that is saved too.
+  const isLeaving = afterSaveHref !== null && hasJustSaved && !hasChanges && !openDialog;
+  const isSaving = saving.isPending || isLeaving;
+  const showsConfirmedBar = !canSave && !isSaving;
   useLeaveWarning(hasChanges);
   const offerUndo = useUndoToasts();
 
@@ -103,6 +111,10 @@ export function ReviewPage({
     window.scrollTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({ preventScroll: true });
   }, [focusTitle]);
+
+  useEffect(() => {
+    if (isLeaving) router.replace(afterSaveHref);
+  }, [isLeaving, afterSaveHref, router]);
 
   // The button that had the focus gave its place to the next step.
   useEffect(() => {
@@ -203,7 +215,7 @@ export function ReviewPage({
 
   return (
     <div className="mx-auto max-w-3xl">
-      <BackLink href={backHref} label="Meus currículos" />
+      <BackLink {...back} />
 
       <h1
         ref={titleRef}
@@ -278,18 +290,14 @@ export function ReviewPage({
           </p>
           <Button
             size="lg"
-            onClick={canSave && !saving.isPending ? confirm : undefined}
-            aria-disabled={!canSave || saving.isPending}
+            onClick={canSave && !isSaving ? confirm : undefined}
+            aria-disabled={!canSave || isSaving}
             className="w-full sm:w-auto"
           >
-            {saving.isPending && (
+            {isSaving && (
               <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
             )}
-            {saving.isPending
-              ? "Salvando..."
-              : wasConfirmed
-                ? "Salvar alterações"
-                : "Confirmar dados"}
+            {isSaving ? "Salvando..." : wasConfirmed ? "Salvar alterações" : "Confirmar dados"}
           </Button>
         </div>
       )}

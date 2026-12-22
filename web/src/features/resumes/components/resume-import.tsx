@@ -20,9 +20,17 @@ type FollowedImportProps = {
   onRetry: () => void;
   isRetrying: boolean;
   onReview: () => void;
+  returnPath: string | null;
 };
 
-function FollowedImport({ resume, execution, onRetry, isRetrying, onReview }: FollowedImportProps) {
+function FollowedImport({
+  resume,
+  execution,
+  onRetry,
+  isRetrying,
+  onReview,
+  returnPath,
+}: FollowedImportProps) {
   const queryClient = useQueryClient();
   const { query, connection, reconnect } = useExecutionStream(execution.id);
   const current = query.data ?? execution;
@@ -41,6 +49,7 @@ function FollowedImport({ resume, execution, onRetry, isRetrying, onReview }: Fo
       onRetry={onRetry}
       isRetrying={isRetrying}
       onReview={onReview}
+      returnPath={returnPath}
     />
   );
 }
@@ -65,7 +74,14 @@ function ImportNotStarted({ onRetry, isRetrying }: { onRetry: () => void; isRetr
   );
 }
 
-export function ResumeImport({ resume, onReview }: { resume: ResumeDetail; onReview: () => void }) {
+type ResumeImportProps = {
+  resume: ResumeDetail;
+  onReview: () => void;
+  back: { href: string; label: string };
+  returnPath: string | null;
+};
+
+export function ResumeImport({ resume, onReview, back, returnPath }: ResumeImportProps) {
   const importAgain = useImportResumeAgain(resume.id);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const retry = () =>
@@ -77,7 +93,7 @@ export function ResumeImport({ resume, onReview }: { resume: ResumeDetail; onRev
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href="/curriculos" label="Meus currículos" />
+      <BackLink {...back} />
       <h1
         ref={titleRef}
         tabIndex={-1}
@@ -94,6 +110,7 @@ export function ResumeImport({ resume, onReview }: { resume: ResumeDetail; onRev
             onRetry={retry}
             isRetrying={importAgain.isPending}
             onReview={onReview}
+            returnPath={returnPath}
           />
         ) : (
           <ImportNotStarted onRetry={retry} isRetrying={importAgain.isPending} />
