@@ -1,0 +1,80 @@
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+
+import type { ResumeSummary } from "@/features/resumes/api";
+import {
+  confirmedResumes,
+  resumeObstacle,
+  type ResumeOption,
+} from "@/features/resumes/resume-choice";
+import { formatDay } from "@/shared/lib/format-day";
+import { Skeleton } from "@/shared/ui/skeleton";
+
+import { AtsResumeObstacle } from "./components/ats-resume-obstacle";
+
+type AtsChoicePageProps = {
+  /** Undefined while loading. */
+  resumes: ResumeSummary[] | undefined;
+};
+
+function ResumeOptions({ resumes }: { resumes: ResumeOption[] }) {
+  return (
+    <ul className="grid gap-2">
+      {resumes.map(({ id, title, confirmed_at }) => (
+        <li key={id}>
+          <Link
+            href={`/ats/${id}`}
+            className="flex min-h-18 items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 transition-colors outline-none hover:bg-brand-50 focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 leading-6 font-semibold [overflow-wrap:anywhere]">
+                {title}
+              </span>
+              <span className="block text-sm leading-5 text-muted-foreground">
+                Confirmado em {formatDay(confirmed_at)}
+              </span>
+            </span>
+            <ChevronRight
+              aria-hidden="true"
+              className="size-5 shrink-0 text-muted-foreground"
+              strokeWidth={1.75}
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ResumeOptionsSkeleton() {
+  return (
+    <div role="status" aria-label="Carregando seus currículos" className="grid gap-2">
+      {[0, 1, 2].map((row) => (
+        <Skeleton key={row} className="h-18 rounded-xl" />
+      ))}
+    </div>
+  );
+}
+
+export function AtsChoicePage({ resumes }: AtsChoicePageProps) {
+  const confirmed = resumes && confirmedResumes(resumes);
+  const hasObstacle = confirmed?.length === 0;
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <h1 className="text-3xl leading-10 font-extrabold">Currículo ATS</h1>
+      {!hasObstacle && (
+        <p className="mt-2 text-lg leading-7 text-pretty text-muted-foreground">
+          Escolha um currículo para baixar em um formato que os sistemas de triagem leem com mais
+          facilidade.
+        </p>
+      )}
+
+      <div className="mt-6">
+        {!confirmed && <ResumeOptionsSkeleton />}
+        {confirmed && !hasObstacle && <ResumeOptions resumes={confirmed} />}
+        {resumes && hasObstacle && <AtsResumeObstacle {...resumeObstacle(resumes)} />}
+      </div>
+    </div>
+  );
+}
