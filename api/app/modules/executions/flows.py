@@ -19,7 +19,8 @@ Notifier = Callable[[UUID], None]
 
 
 class ExecutionError(Exception):
-    """An error with a stable code the frontend can turn into a message."""
+    """An error with a stable code the frontend can turn into a message. Worth trying again,
+    unless it is permanent."""
 
     code = "unexpected_error"
 
@@ -27,10 +28,6 @@ class ExecutionError(Exception):
         super().__init__(detail or self.code)
         if code:
             self.code = code
-
-
-class RetryableExecutionError(ExecutionError):
-    """Temporary failure (provider timeout, connection drop): worth trying again."""
 
 
 class PermanentExecutionError(ExecutionError):
@@ -105,6 +102,8 @@ class ExecutionContext:
         try:
             yield
         except Exception as error:
+            # Saving the failure commits, and half of a result must not go along.
+            self._db.rollback()
             step.status = StepStatus.FAILED
             step.error_code = error_code_of(error)
             step.finished_at = utc_now()

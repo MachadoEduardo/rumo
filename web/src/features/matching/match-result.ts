@@ -40,6 +40,7 @@ export type ScorePart = { weight: number; earned: number; total: number };
 export type MatchResult = {
   id: string;
   job: { title: string | null; company: string | null };
+  resume_id: string;
   resume_title: string;
   created_at: string;
   score: number | null;

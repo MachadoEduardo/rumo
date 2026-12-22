@@ -9,10 +9,9 @@ type NextStepProps = {
   gaps: MatchItem[];
   hasResumeChanged: boolean;
   resumeHref: string;
-  newMatchHref: string;
 };
 
-export function NextStep({ gaps, hasResumeChanged, resumeHref, newMatchHref }: NextStepProps) {
+export function NextStep({ gaps, hasResumeChanged, resumeHref }: NextStepProps) {
   const toAdd = gaps.filter(({ gap_answer }) => gap_answer === "has_not_listed");
   const unanswered = gaps.filter(({ gap_answer }) => gap_answer === null).length;
 
@@ -64,7 +63,7 @@ export function NextStep({ gaps, hasResumeChanged, resumeHref, newMatchHref }: N
             Pelas suas respostas, o currículo já mostra o que você tem para esta vaga.
           </p>
           <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
-            <Link href={newMatchHref}>Analisar outra vaga</Link>
+            <Link href="/analises/nova">Analisar outra vaga</Link>
           </Button>
         </>
       )}

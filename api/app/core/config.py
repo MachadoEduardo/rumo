@@ -1,4 +1,3 @@
-from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
@@ -35,9 +34,6 @@ class Settings(BaseSettings):
 
     jwt_secret: SecretStr = Field(min_length=32)
     session_cookie_secure: bool = False
-
-    score_required_weight: Decimal = Field(default=Decimal(1), gt=0)
-    score_preferred_weight: Decimal = Field(default=Decimal("0.5"), gt=0)
 
     llm_mode: Literal["replay", "live", "record"] = "replay"
     llm_model: str = "gemini-3.5-flash-lite"

@@ -6,8 +6,6 @@ import { isSessionExpired } from "@/shared/lib/api-client";
 import { useJobs } from "../hooks/use-jobs";
 import { JobsPage } from "./jobs-page";
 
-const hrefs = { newMatch: "/analises/nova", job: (id: string) => `/vagas/${id}` };
-
 export function JobsScreen() {
   const query = useJobs();
 
@@ -21,5 +19,5 @@ export function JobsScreen() {
     );
   }
 
-  return <JobsPage jobs={query.data} hrefs={hrefs} />;
+  return <JobsPage jobs={query.data} />;
 }

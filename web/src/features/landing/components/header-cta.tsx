@@ -44,8 +44,9 @@ export function HeaderCta() {
   return (
     <Button
       asChild
+      data-phone-cta={isShownOnPhones || undefined}
       className={cn(
-        "sm:inline-flex",
+        "max-sm:px-4 sm:inline-flex",
         isShownOnPhones ? "animate-in duration-200 fade-in" : "hidden",
       )}
     >

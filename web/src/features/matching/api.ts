@@ -7,7 +7,6 @@ import type { JobDetail, JobNames, JobSummary, MatchStatus, MatchSummary } from 
 export type MatchDetail = MatchResult & {
   job_id: string;
   job_description: string;
-  resume_id: string;
   status: MatchStatus;
   /** Null when the queue refused the last try. */
   execution: Execution | null;
