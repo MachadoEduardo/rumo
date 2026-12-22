@@ -104,8 +104,7 @@ class ExecutionContext:
             step.status = StepStatus.SUCCEEDED
             step.finished_at = utc_now()
             # Also saves the result, which the database may refuse: that is a step failure too.
-            self._db.add(step)
-            self._db.commit()
+            self._save(step)
         except Exception as error:
             # Saving the failure commits, and half of a result must not go along.
             self._db.rollback()
@@ -116,7 +115,6 @@ class ExecutionContext:
             raise
         finally:
             self._current_step = None
-        self._notify(self._attempt.execution_id)
 
 
 @dataclass(frozen=True)
