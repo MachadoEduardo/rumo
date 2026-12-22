@@ -12,6 +12,8 @@ export function useDownloadAtsFile(resumeId: string) {
   const downloading = useMutation({
     mutationKey,
     mutationFn: () => downloadAtsDocx(resumeId),
+    // By default, being offline would pause the download in silence instead of failing.
+    networkMode: "always",
     // Here and not in the button, because the person may leave before the file arrives.
     onSuccess: (file) => {
       saveFile(file);
