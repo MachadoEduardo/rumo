@@ -211,7 +211,12 @@ Organização no backend: `app/modules/ats/`, com `router.py`, `schemas.py`, `co
 
 ## Interface
 
-Rotas: `/ats` (escolha) e `/ats/<id>` (prévia). Tela nova: duas opções no Figma antes do código (D-154). As duas precisam resolver o menu do topo, que passa a ter quatro itens e pode não caber no celular.
+Rotas: `/ats` (escolha) e `/ats/<id>` (prévia). A organização é a da opção escolhida (D-172).
+
+**Menu (D-173).** Muda em todas as telas de quem entrou na conta, com Painel, Currículos, Vagas e Currículo ATS, cada um com seu ícone.
+- **A partir de 1024 px:** barra lateral fixa à esquerda, com a marca no topo e, embaixo, "Recolher menu" e a conta. Recolhida, mostra só os ícones, e o nome aparece ao passar o mouse ou ao receber o foco. A escolha fica guardada no navegador.
+- **Abaixo de 1024 px:** topo com a marca, o botão "Menu" e a conta. O botão abre a lista por cima da página. Escolher um item, tocar fora ou apertar Esc fecha, e o Esc devolve o foco ao botão.
+- **Movimento:** o destaque desliza até o item escolhido, e a barra abre e fecha em cerca de 0,3 s. Com "reduzir movimento" ligado no sistema, a troca é imediata.
 
 **Escolha.** Os currículos confirmados, do confirmado mais recentemente ao mais antigo, e "Enviar outro currículo".
 
@@ -224,7 +229,7 @@ Rotas: `/ats` (escolha) e `/ats/<id>` (prévia). Tela nova: duas opções no Fig
 | Só leituras que falharam | A leitura do seu currículo não terminou | Tente ler o arquivo de novo ou envie outro currículo. | Ver currículos |
 | Nenhum enviado | Envie um currículo primeiro | O arquivo em formato ATS é feito com os dados que você conferir. | Enviar currículo |
 
-**Prévia.**
+**Prévia.** No computador, a folha fica à esquerda e as ações e os avisos, à direita. No celular, os botões de baixar ficam fixos embaixo, os avisos começam recolhidos em uma linha ("2 avisos antes de baixar") e a dica do DOCX vem acima da folha.
 - Nome do currículo, "Trocar currículo" e "Editar dados".
 - "Baixar DOCX", como ação principal, e "Baixar PDF". Abaixo: "A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF."
 - Avisos, quando houver: edições não salvas, contato faltando ("Falta seu telefone.") e formatação ("O arquivo que você enviou tem tabelas e colunas. Alguns sistemas de triagem leem esse conteúdo fora de ordem.").
@@ -246,6 +251,8 @@ A partir do resultado, o arquivo usa os dados confirmados atuais, e não a cópi
 
 ## Critérios de aceite
 
+- [ ] A barra lateral recolhe, expande e continua como a pessoa deixou ao recarregar a página. Recolhida, cada ícone mantém um nome para leitor de tela.
+- [ ] No celular, o botão "Menu" abre os quatro itens e fecha com Esc, com toque fora e ao escolher um item. Não há rolagem lateral em 320 px.
 - [ ] O menu tem "Currículo ATS", que lista os currículos confirmados; os atalhos abrem direto na prévia do currículo certo.
 - [ ] Sem currículo confirmado, cada uma das quatro situações mostra o texto e a ação da tabela.
 - [ ] A prévia, o DOCX e o PDF têm os mesmos textos, na mesma ordem. O teste extrai o texto dos dois arquivos e compara, com acentos e com palavras que têm "fi" e "fl".

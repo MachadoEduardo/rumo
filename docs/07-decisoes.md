@@ -181,6 +181,8 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-169 | No Currículo ATS, o DOCX usa Arial e o PDF incorpora a Liberation Sans, livre (SIL OFL) e com as mesmas larguras. O arquivo da Arial não pode ser distribuído no repositório |
 | D-170 | Os títulos de seção do Currículo ATS são só em português no MVP 1, porque o Rumo não guarda o idioma do currículo |
 | D-171 | Tabelas, colunas e caixas de texto do DOCX enviado são detectadas ao abrir o Currículo ATS, sem gravar o resultado. Funciona para os currículos já enviados e dispensa migration |
+| D-172 | A tela do Currículo ATS segue a opção "a folha é a tela": escolha em uma página e, na seguinte, a folha ao lado das ações no computador, com os botões de baixar fixos embaixo no celular. A opção que abria direto no último currículo foi descartada. As propostas foram feitas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
+| D-173 | O menu do topo dá lugar a uma barra lateral com ícones no computador, que pode ser recolhida e mostrar só os ícones. No celular, um botão "Menu" abre a mesma lista abaixo do topo. Vale para todas as telas de quem entrou na conta. As abas fixas na parte de baixo foram descartadas porque ocupariam espaço em todas as telas |
 
 ## Pendentes
 
