@@ -8,6 +8,7 @@ from app.modules.resumes.service import (
     ResumeAlreadyImportedError,
     ResumeBeingImportedError,
     ResumeNotImportedError,
+    UploadedFileUnavailableError,
 )
 
 REJECTED_FILE_ANSWERS = {
@@ -41,6 +42,11 @@ ERROR_HANDLERS = {
         status.HTTP_503_SERVICE_UNAVAILABLE,
         "storage_unavailable",
         "Não deu para guardar o arquivo agora. Tente de novo em instantes.",
+    ),
+    UploadedFileUnavailableError: answer_with(
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        "storage_unavailable",
+        "Não deu para buscar o arquivo agora. Tente de novo em instantes.",
     ),
     ResumeNotImportedError: answer_with(
         status.HTTP_409_CONFLICT,

@@ -1,5 +1,5 @@
 import type { Execution } from "@/shared/executions/api";
-import { apiRequest } from "@/shared/lib/api-client";
+import { apiDownload, apiRequest, type DownloadedFile } from "@/shared/lib/api-client";
 
 import type { ResumeContent } from "./resume-content";
 
@@ -36,6 +36,10 @@ export function fetchResumes(): Promise<ResumeSummary[]> {
 
 export function fetchResume(resumeId: string): Promise<ResumeDetail> {
   return apiRequest<ResumeDetail>(`/resumes/${encodeURIComponent(resumeId)}`);
+}
+
+export function downloadUploadedFile(resumeId: string): Promise<DownloadedFile> {
+  return apiDownload(`/resumes/${encodeURIComponent(resumeId)}/file`);
 }
 
 export function uploadResume(file: File): Promise<ResumeDetail> {

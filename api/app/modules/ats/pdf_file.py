@@ -15,8 +15,6 @@ from reportlab.platypus import Flowable, HRFlowable, Paragraph, SimpleDocTemplat
 
 from app.modules.ats.schemas import AtsEntry, AtsResume
 
-PDF_MEDIA_TYPE = "application/pdf"
-
 FONTS_FOLDER = Path(__file__).parent / "fonts"
 REGULAR_FONT = TTFont("LiberationSans", FONTS_FOLDER / "LiberationSans-Regular.ttf")
 BOLD_FONT = TTFont("LiberationSans-Bold", FONTS_FOLDER / "LiberationSans-Bold.ttf")

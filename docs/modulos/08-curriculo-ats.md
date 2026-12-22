@@ -207,7 +207,7 @@ class AtsResume(BaseModel):
     missing_contact: list[Literal["name", "phone", "email"]]
 ```
 
-Organização no backend: `app/modules/ats/`, com `router.py`, `schemas.py`, `content.py` (dados confirmados para `AtsResume`), `docx_file.py`, `pdf_file.py`, `file_name.py` (nome do arquivo e cabeçalho do download) e `formatting.py` (checagem do DOCX enviado). O módulo usa `resumes`, que não o conhece. O download do arquivo enviado fica em `resumes`.
+Organização no backend: `app/modules/ats/`, com `router.py`, `schemas.py`, `content.py` (dados confirmados para `AtsResume`), `docx_file.py`, `pdf_file.py` e `formatting.py` (checagem do DOCX enviado). Cada módulo define o nome do próprio arquivo; os caracteres proibidos e os cabeçalhos do download ficam em `app/shared/file_download.py`. O módulo usa `resumes`, que não o conhece. O download do arquivo enviado fica em `resumes`.
 
 ## Interface
 

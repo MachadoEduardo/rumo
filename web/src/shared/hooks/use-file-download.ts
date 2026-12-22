@@ -1,17 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { isSessionExpired } from "@/shared/lib/api-client";
+import { type DownloadedFile, isSessionExpired } from "@/shared/lib/api-client";
+import { saveFile } from "@/shared/lib/save-file";
 
-import { type AtsFileFormat, downloadAtsFile } from "../api";
-import { saveFile } from "../save-file";
-
-export function useDownloadAtsFile(resumeId: string, format: AtsFileFormat) {
+/** `mutationKey` identifies the file, so a second click on it while it downloads is ignored. */
+export function useFileDownload(mutationKey: string[], fetchFile: () => Promise<DownloadedFile>) {
   const queryClient = useQueryClient();
-  const mutationKey = ["download-ats-file", resumeId, format];
   const downloading = useMutation({
     mutationKey,
-    mutationFn: () => downloadAtsFile(resumeId, format),
+    mutationFn: fetchFile,
     // By default, being offline would pause the download in silence instead of failing.
     networkMode: "always",
     // Here and not in the button, because the person may leave before the file arrives.

@@ -2,14 +2,14 @@ from typing import Literal
 
 from fastapi import APIRouter, Response
 
-from app.modules.ats.content import build_ats_resume
+from app.modules.ats.content import ats_file_name, build_ats_resume
 from app.modules.ats.dependencies import ConfirmedContent
-from app.modules.ats.docx_file import DOCX_MEDIA_TYPE, build_docx
-from app.modules.ats.file_name import ats_file_name, attachment_header
+from app.modules.ats.docx_file import build_docx
 from app.modules.ats.formatting import check_uploaded_file
-from app.modules.ats.pdf_file import PDF_MEDIA_TYPE, build_pdf
+from app.modules.ats.pdf_file import build_pdf
 from app.modules.ats.schemas import AtsResume, FormattingReport
 from app.modules.resumes.dependencies import FileStorageDependency, OwnedResume
+from app.shared.file_download import build_download_response
 
 router = APIRouter(prefix="/resumes/{resume_id}", tags=["ats"])
 
@@ -24,19 +24,8 @@ def download(
     format: Literal["docx", "pdf"], resume: OwnedResume, content: ConfirmedContent
 ) -> Response:
     ats_resume = build_ats_resume(content)
-    if format == "docx":
-        file, media_type = build_docx(ats_resume), DOCX_MEDIA_TYPE
-    else:
-        file, media_type = build_pdf(ats_resume), PDF_MEDIA_TYPE
-    file_name = ats_file_name(ats_resume.name, resume.title, format)
-    return Response(
-        file,
-        media_type=media_type,
-        headers={
-            "Content-Disposition": attachment_header(file_name),
-            "Cache-Control": "no-store",
-        },
-    )
+    file = build_docx(ats_resume) if format == "docx" else build_pdf(ats_resume)
+    return build_download_response(file, ats_file_name(ats_resume, resume.title), format)
 
 
 @router.get("/formatting")

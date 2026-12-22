@@ -12,8 +12,6 @@ from docx.styles.style import ParagraphStyle
 from app.modules.ats.schemas import AtsEntry, AtsResume
 from app.shared.clock import utc_now
 
-DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-
 FONT = "Arial"
 TITLE_COLOR = RGBColor(0x0B, 0x1B, 0x5C)
 LINE_COLOR = "D8E0EC"

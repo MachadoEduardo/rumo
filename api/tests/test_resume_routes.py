@@ -1,17 +1,20 @@
 from typing import Any
+from urllib.parse import unquote
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from app.integrations.storage.build import get_file_storage
 from app.main import app
 from app.modules.executions.dependencies import get_job_queue
 from app.modules.executions.models import AgentCall, AgentExecution
 from app.modules.resumes.models import Resume
 from tests.resume_helpers import BrokenQueue, run_import, upload
-from tests.storage_fakes import InMemoryFileStorage
+from tests.storage_fakes import InMemoryFileStorage, UnavailableFileStorage
 from tests.test_extraction_checks import job, parsed_resume, project, skill
+from tests.test_resume_documents import sample
 
 EXTRACTED = parsed_resume(
     experiences=[job("2022-03", "2021-12") | {"description": ["Criei telas em React."]}],
@@ -185,6 +188,65 @@ def test_queue_failure_still_lets_the_person_try_again(signed_in: TestClient, db
     assert signed_in.post(f"/resumes/{resume_id}/imports").status_code == 201
 
 
+# Downloading the uploaded file
+
+
+@pytest.mark.parametrize(
+    ("sample_name", "uploaded_as", "downloaded_as", "media_type"),
+    [
+        ("one_column.pdf", "Currículo João.pdf", "Currículo João.pdf", "application/pdf"),
+        (
+            "word.docx",
+            "cv.docx",
+            "cv.docx",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ),
+        ("one_column.pdf", "Ana Dev?.pdf", "Ana Dev.pdf", "application/pdf"),
+        ("one_column.pdf", "???.pdf", "Currículo.pdf", "application/pdf"),
+    ],
+)
+def test_uploaded_file_comes_back_unchanged(
+    signed_in: TestClient,
+    sample_name: str,
+    uploaded_as: str,
+    downloaded_as: str,
+    media_type: str,
+) -> None:
+    resume_id = upload(signed_in, sample_name, uploaded_as).json()["id"]
+
+    response = signed_in.get(f"/resumes/{resume_id}/file")
+
+    assert response.status_code == 200
+    assert response.content == sample(sample_name)
+    assert response.headers["content-type"] == media_type
+    assert response.headers["cache-control"] == "no-store"
+    disposition, name = response.headers["content-disposition"].split("; filename*=UTF-8''")
+    assert (disposition, unquote(name)) == ("attachment", downloaded_as)
+
+
+def test_uploaded_file_can_be_downloaded_after_a_failed_import(
+    signed_in: TestClient, db: Session
+) -> None:
+    resume_id = import_scanned(signed_in, db)
+
+    response = signed_in.get(f"/resumes/{resume_id}/file")
+
+    assert (response.status_code, response.content) == (200, sample("scanned.pdf"))
+
+
+def test_storage_failure_during_the_download_asks_to_try_again(signed_in: TestClient) -> None:
+    resume_id = upload(signed_in).json()["id"]
+    app.dependency_overrides[get_file_storage] = UnavailableFileStorage
+
+    response = signed_in.get(f"/resumes/{resume_id}/file")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == {
+        "code": "storage_unavailable",
+        "message": "Não deu para buscar o arquivo agora. Tente de novo em instantes.",
+    }
+
+
 # Deleting
 
 
@@ -220,6 +282,7 @@ def test_resume_cannot_be_deleted_during_the_import(
 
 ROUTES = [
     ("GET", "", None),
+    ("GET", "/file", None),
     ("PUT", "/confirmed-content", EXTRACTED.model_dump()),
     ("POST", "/imports", None),
     ("DELETE", "", None),

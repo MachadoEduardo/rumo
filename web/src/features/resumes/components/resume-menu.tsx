@@ -1,8 +1,9 @@
 "use client";
 
-import { EllipsisVertical, Trash2 } from "lucide-react";
+import { Download, EllipsisVertical, LoaderCircle, Trash2 } from "lucide-react";
 import { useRef } from "react";
 
+import { useFileDownload } from "@/shared/hooks/use-file-download";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
 
-import type { ResumeSummary } from "../api";
+import { downloadUploadedFile, type ResumeSummary } from "../api";
 
 type ResumeMenuProps = {
   resume: ResumeSummary;
@@ -20,18 +21,33 @@ type ResumeMenuProps = {
 
 export function ResumeMenu({ resume, onDelete }: ResumeMenuProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const { download, isDownloading } = useFileDownload(["download-uploaded-file", resume.id], () =>
+    downloadUploadedFile(resume.id),
+  );
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         ref={triggerRef}
-        aria-label={`Opções de ${resume.title}`}
+        aria-label={`Opções de ${resume.title}${isDownloading ? ", baixando o arquivo" : ""}`}
         className="relative z-10 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted"
       >
-        <EllipsisVertical aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        {/* The menu closes on the click, so its button is what shows the download going on. */}
+        {isDownloading ? (
+          <LoaderCircle
+            aria-hidden="true"
+            className="size-5 animate-spin motion-reduce:animate-none"
+          />
+        ) : (
+          <EllipsisVertical aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        )}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-64">
+        <DropdownMenuItem disabled={isDownloading} onSelect={download}>
+          <Download aria-hidden="true" strokeWidth={1.75} />
+          {isDownloading ? "Baixando..." : "Baixar arquivo enviado"}
+        </DropdownMenuItem>
         {resume.status === "importing" ? (
           <DropdownMenuLabel className="leading-6 text-muted-foreground">
             Espere a leitura terminar para excluir.
