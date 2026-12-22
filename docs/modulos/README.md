@@ -4,15 +4,16 @@ Cada módulo do roadmap ([01](../01-escopo-e-roadmap.md#ordem-de-construção-do
 
 ## Fluxo de trabalho por módulo
 
-1. **Especificar.** Criar `NN-nome-do-modulo.md` a partir do modelo abaixo. Para cada fluxo, mapear concorrência, transações e idempotência (ver a seção do modelo) antes de fechar dados e API.
-2. **Aprovar a especificação.** Fechar as questões em aberto com o responsável pelo projeto, que aprova o documento. Decisões relevantes vão para [07 — Decisões](../07-decisoes.md).
-3. **Prototipar.** Desenhar cada tela com dados fictícios até ser aprovada: duas opções no Figma ([como funciona](../05-ux-ui.md#protótipos-no-figma), D-154).
-4. **Implementar.** Codificar seguindo a especificação, com explicação de cada conceito novo. Cada situação tratada em "Concorrência, transações e idempotência" ganha um teste. Uma tela só é construída com o protótipo dela aprovado.
-5. **Comparar com o protótipo.** Conferir a tela pronta contra o desenho aprovado e corrigir as diferenças.
-6. **Testar à mão.** O responsável pelo projeto usa a tela no navegador, como usuário, antes de o módulo ser concluído.
-7. **Enxugar.** Completar "Como funciona" com o que o código não deixa claro e os limites conhecidos, e apagar o que só servia à construção: critérios de aceite, lista de testes, questões em aberto, protótipos e relatos de verificação. O módulo concluído ganha uma tag do git (D-157).
+Cada etapa tem uma skill em `.claude/skills/`, que guarda o passo a passo (D-163).
 
-Módulo sem tela pula as etapas 3, 5 e 6. No módulo 6, o backend pode começar quando o protótipo da tela de Resultado for aprovado.
+1. **Especificar** (`/especificar`). Entrevista e documento `NN-nome-do-modulo.md`, com o modelo abaixo. Para cada fluxo, mapear concorrência, transações e idempotência antes de fechar dados e API. O responsável pelo projeto aprova.
+2. **Prototipar.** Para cada tela nova, duas opções no Figma com dados fictícios ([como funciona](../05-ux-ui.md#protótipos-no-figma), D-154). O responsável escolhe, e só então a tela é construída.
+3. **Dividir** (`/tarefas`). Issues pequenas no GitHub, uma milestone por módulo, com critérios de aceite e dependências (D-164). O responsável aprova a lista antes da publicação.
+4. **Implementar** (`/implementar`). Uma tarefa por branch: teste, código, verificação no navegador, revisão e explicação. Cada situação tratada em "Concorrência, transações e idempotência" ganha um teste. A tela pronta é comparada com o protótipo.
+5. **Entregar.** Um PR por tarefa, com o CI verde. O responsável aprova e faz o merge (D-165).
+6. **Fechar** (`/fechar-modulo`). Teste manual do responsável, revisão do conjunto e documento enxuto: completar "Como funciona" e apagar critérios de aceite, lista de testes, questões em aberto e relatos de verificação. O módulo ganha uma tag do git (D-157).
+
+Módulo sem tela pula a etapa 2.
 
 ## Modelo de documento
 

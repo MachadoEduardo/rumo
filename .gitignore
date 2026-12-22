@@ -29,3 +29,8 @@ evals/private/
 Thumbs.db
 .vscode/
 .idea/
+
+# Claude Code: personal settings and local state
+.claude/settings.local.json
+.claude/launch.json
+.claude/worktrees/
