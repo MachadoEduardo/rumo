@@ -32,12 +32,14 @@ export function AtsPage({
   editHref,
   hasUnsavedEdits,
 }: AtsPageProps) {
-  const notices = [
-    ...(hasUnsavedEdits
-      ? [{ message: "Há alterações que você ainda não salvou.", action: "Continuar a edição" }]
-      : []),
-    ...(resume.missing_contact.length > 0 ? [contactNoticeText(resume.missing_contact)] : []),
-  ];
+  const notices: { message: string; action: string }[] = [];
+  if (hasUnsavedEdits) {
+    notices.push({
+      message: "Há alterações que você ainda não salvou.",
+      action: "Continuar a edição",
+    });
+  }
+  if (resume.missing_contact.length > 0) notices.push(contactNoticeText(resume.missing_contact));
   const formatTip = (
     <p className="text-sm leading-5 text-muted-foreground">
       A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF.

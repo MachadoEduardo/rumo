@@ -11,7 +11,7 @@ import { ResumeImport } from "./components/resume-import";
 import { ReviewPreview } from "./components/review-preview";
 import { useConfirmResume, useResume } from "./hooks/use-resumes";
 import type { ResumeContent } from "./resume-content";
-import { resumeReturnPath } from "./return-path";
+import { backLinkTo, resumeReturnPath } from "./return-path";
 import { keepReview, type KeptReview, keptReviewOf } from "./review/kept-reviews";
 import { ReviewPage } from "./review/review-page";
 import { forgetSentResume, wasJustSent } from "./sent-resume";
@@ -75,10 +75,7 @@ export function ResumePage({ resumeId, returnPath, confirmedBar }: ResumePagePro
   const content = resume.confirmed_content ?? resume.extraction;
   const afterSaveHref = resumeReturnPath(returnPath, resumeId);
   const isConfirmed = resume.status === "confirmed";
-  const returnHref = isConfirmed ? afterSaveHref : returnPath;
-  const back = returnHref
-    ? { href: returnHref, label: "Voltar" }
-    : { href: "/curriculos", label: "Meus currículos" };
+  const back = backLinkTo(isConfirmed ? afterSaveHref : returnPath);
 
   async function openReview() {
     setWantsReview(true);

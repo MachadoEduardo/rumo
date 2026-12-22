@@ -3,13 +3,15 @@ import { describe, expect, it } from "vitest";
 import { resumeReturnPath, returnPathFrom, withReturnPath } from "./return-path";
 
 describe("returnPathFrom", () => {
-  it("accepts a page of the site", () => {
+  it("accepts the section that shows each resume", () => {
     expect(returnPathFrom({ volta: "/ats" })).toBe("/ats");
   });
 
   it.each([
     undefined,
     "",
+    "/",
+    "/painel",
     ["/ats", "/ats"],
     "https://outro-site.com",
     "//outro-site.com",
@@ -32,9 +34,5 @@ describe("resumeReturnPath", () => {
   it("leads to the resume in the section the person came from", () => {
     expect(resumeReturnPath("/ats", "resume-1")).toBe("/ats/resume-1");
     expect(resumeReturnPath(null, "resume-1")).toBeNull();
-  });
-
-  it("does not become another site's address when joined with the id", () => {
-    expect(resumeReturnPath("/", "outro-site.com")).toBeNull();
   });
 });

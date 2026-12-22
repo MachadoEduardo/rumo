@@ -84,13 +84,13 @@ describe("coming back to a review with unsaved edits", () => {
   });
 });
 
-describe("the way back", () => {
+describe("the back link", () => {
   it("is the list of resumes, unless the person came from another section", () => {
     expect(openPage(alreadyRead)).toContain('href="/curriculos"');
     expect(openPage(alreadyRead, "/ats")).toContain('href="/ats"');
   });
 
-  it("leads to the resume in that section once it is confirmed", () => {
+  it("leads to the resume in that section when it is confirmed", () => {
     const confirmed: ResumeDetail = {
       ...alreadyRead,
       status: "confirmed",

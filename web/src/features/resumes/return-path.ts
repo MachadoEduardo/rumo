@@ -1,16 +1,17 @@
-import { internalPath } from "@/shared/lib/safe-next-path";
-
 const PARAM = "volta";
+
+/** Sections with a page for each resume. Any other address is ignored. */
+const RETURN_SECTIONS = ["/ats"];
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 /**
- * The section to go back to after a review or an upload, such as "/ats". It stays in the
- * address, so it survives a reload and a new sign-in.
+ * The section to go back to after a review or an upload. It stays in the address, so it
+ * survives a reload and a new sign-in.
  */
 export function returnPathFrom(searchParams: SearchParams): string | null {
   const value = searchParams[PARAM];
-  return typeof value === "string" ? internalPath(value) : null;
+  return typeof value === "string" && RETURN_SECTIONS.includes(value) ? value : null;
 }
 
 export function withReturnPath(href: string, returnPath: string | null): string {
@@ -19,6 +20,11 @@ export function withReturnPath(href: string, returnPath: string | null): string 
 
 /** The page of the resume in that section: "/ats" leads to "/ats/<id>". */
 export function resumeReturnPath(returnPath: string | null, resumeId: string): string | null {
-  // Checked again because "/" joined with the id would be an address on another site.
-  return returnPath && internalPath(`${returnPath}/${resumeId}`);
+  return returnPath && `${returnPath}/${resumeId}`;
+}
+
+export function backLinkTo(returnHref: string | null): { href: string; label: string } {
+  return returnHref
+    ? { href: returnHref, label: "Voltar" }
+    : { href: "/curriculos", label: "Meus currículos" };
 }
