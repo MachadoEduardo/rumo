@@ -257,6 +257,17 @@ def test_lists_show_state_order_and_filter(
     assert signed_in.get("/resumes").json()[0]["match_count"] == 3
 
 
+def test_list_has_a_score_only_for_finished_analyses(
+    signed_in: TestClient, db: Session, resume_id: str
+) -> None:
+    done = analyzed(signed_in, db, resume_id)
+    running = create(signed_in, resume_id).json()
+
+    matches = signed_in.get("/matches").json()
+
+    assert [(m["id"], m["score"]) for m in matches] == [(running["id"], None), (done["id"], 83)]
+
+
 @pytest.mark.parametrize("owner", ["jobs", "resumes"])
 def test_deleting_removes_the_analyses_and_their_model_calls(
     signed_in: TestClient, db: Session, resume_id: str, owner: str
