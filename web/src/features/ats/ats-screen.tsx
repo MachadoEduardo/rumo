@@ -46,6 +46,11 @@ export function AtsScreen({ resumeId }: { resumeId: string }) {
   if (resumeQuery.isPending) return <AtsPageSkeleton />;
 
   return (
-    <AtsPage resume={query.data} resumeTitle={resumeQuery.data?.title} editHref={resumeHref} />
+    <AtsPage
+      resumeId={resumeId}
+      resume={query.data}
+      resumeTitle={resumeQuery.data?.title}
+      editHref={resumeHref}
+    />
   );
 }

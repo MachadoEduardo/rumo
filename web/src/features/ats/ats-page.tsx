@@ -7,6 +7,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { AtsResume } from "./api";
 import { ContactNotice } from "./components/contact-notice";
+import { DownloadButton } from "./components/download-button";
 import { ResumeSheet } from "./components/resume-sheet";
 
 const layoutClasses =
@@ -15,9 +16,14 @@ const trayClasses = "-mx-2 rounded-2xl border border-border bg-surface p-2.5 sm:
 
 const changeResumeLink = <BackLink href="/ats" label="Trocar currículo" />;
 
-type AtsPageProps = { resume: AtsResume; resumeTitle: string | undefined; editHref: string };
+type AtsPageProps = {
+  resumeId: string;
+  resume: AtsResume;
+  resumeTitle: string | undefined;
+  editHref: string;
+};
 
-export function AtsPage({ resume, resumeTitle, editHref }: AtsPageProps) {
+export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProps) {
   const notice = resume.missing_contact.length > 0 && (
     <ContactNotice missing={resume.missing_contact} editHref={editHref} />
   );
@@ -64,6 +70,7 @@ export function AtsPage({ resume, resumeTitle, editHref }: AtsPageProps) {
         </div>
 
         <aside aria-label="Ações e avisos" className="sticky top-8 grid gap-3 max-lg:hidden">
+          <DownloadButton resumeId={resumeId} />
           {notice && (
             <div className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-warning">
               <TriangleAlert aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
@@ -72,6 +79,10 @@ export function AtsPage({ resume, resumeTitle, editHref }: AtsPageProps) {
           )}
           {editButton}
         </aside>
+      </div>
+
+      <div className="sticky bottom-0 z-30 -mx-5 mt-6 border-t border-border bg-background/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:mx-0 sm:px-0 lg:hidden">
+        <DownloadButton resumeId={resumeId} />
       </div>
     </>
   );

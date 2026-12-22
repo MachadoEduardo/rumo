@@ -15,6 +15,11 @@ class AtsEntry(BaseModel):
     bullets: list[str] = []
     paragraphs: list[str] = []
 
+    @property
+    def heading(self) -> str:
+        period = f"({self.period})" if self.period else None
+        return " ".join(text for text in (self.title, period) if text)
+
 
 class AtsSection(BaseModel):
     title: str
