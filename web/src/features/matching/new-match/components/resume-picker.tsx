@@ -2,10 +2,9 @@ import { Upload } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import type { ResumeOption } from "@/features/resumes/resume-choice";
+import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
-
-import { formatDay } from "../../result/result-text";
-import type { ResumeOption } from "../new-match";
 
 const VISIBLE_COUNT = 3;
 

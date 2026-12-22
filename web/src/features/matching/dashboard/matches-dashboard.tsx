@@ -2,15 +2,15 @@ import { ArrowRight, CircleAlert, LoaderCircle, ScanSearch } from "lucide-react"
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import type { ResumeObstacle as Obstacle } from "@/features/resumes/resume-choice";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { OutcomeList } from "../components/outcome-list";
 import { jobTitle, type MatchSummary, outcomeText } from "../match-summary";
 import { ResumeObstacle } from "../new-match/components/resume-obstacle";
-import type { ResumeObstacle as Obstacle } from "../new-match/new-match";
-import { formatDay } from "../result/result-text";
 
 const RECENT_MATCHES = 5;
 

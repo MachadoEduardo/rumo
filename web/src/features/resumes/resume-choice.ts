@@ -1,6 +1,9 @@
-import type { ResumeSummary } from "@/features/resumes/api";
+import type { ResumeSummary } from "./api";
 
-import type { ResumeObstacle, ResumeOption } from "./new-match";
+export type ResumeOption = { id: string; title: string; confirmed_at: string };
+
+/** What keeps the person from choosing a resume, when none is confirmed. */
+export type ResumeObstacle = "none-sent" | "to-review" | "importing" | "import-failed";
 
 /** From the latest confirmation to the oldest. */
 export function confirmedResumes(resumes: ResumeSummary[]): ResumeOption[] {

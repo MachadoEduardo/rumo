@@ -1,6 +1,5 @@
+import type { ResumeObstacle as Obstacle } from "@/features/resumes/resume-choice";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
-
-import type { ResumeObstacle as Obstacle } from "../new-match";
 
 const texts: Record<Obstacle, { title: string; description: string; action: string }> = {
   "none-sent": {

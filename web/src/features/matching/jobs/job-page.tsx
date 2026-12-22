@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
+import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { JobText } from "../components/job-text";
 import { OutcomeList, OutcomeListSkeleton } from "../components/outcome-list";
 import { type JobDetail, type JobNames, jobTitle, outcomeText } from "../match-summary";
-import { formatDay, formatMoment } from "../result/result-text";
+import { formatMoment } from "../result/result-text";
 import { DeleteJobDialog } from "./components/delete-job-dialog";
 import { EditJobDialog } from "./components/edit-job-dialog";
 

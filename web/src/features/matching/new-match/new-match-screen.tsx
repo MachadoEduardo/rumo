@@ -6,6 +6,11 @@ import { useEffect, useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { useResumes } from "@/features/resumes/hooks/use-resumes";
+import {
+  confirmedResumes,
+  resumeObstacle,
+  type ResumeOption,
+} from "@/features/resumes/resume-choice";
 import { BackLink } from "@/shared/components/back-link";
 import { LoadError } from "@/shared/components/load-error";
 import { isSessionExpired } from "@/shared/lib/api-client";
@@ -15,9 +20,8 @@ import { fetchJob, jobQueryKey } from "../api";
 import { useStartMatch } from "../hooks/use-match";
 import { ResumeObstacle } from "./components/resume-obstacle";
 import { dropJobDraft, keepJobDraft, readJobDraft } from "./job-draft";
-import type { NewMatch, ResumeOption, SavedJob } from "./new-match";
+import type { NewMatch, SavedJob } from "./new-match";
 import { NewMatchPage } from "./new-match-page";
-import { confirmedResumes, resumeObstacle } from "./resume-choice";
 
 type NewMatchScreenProps = { resumeId?: string; jobId?: string };
 
