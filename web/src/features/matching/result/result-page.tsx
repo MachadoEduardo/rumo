@@ -177,7 +177,7 @@ export function ResultPage({
       )}
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <div className="lg:sticky lg:top-24">
+        <div className="lg:sticky lg:top-8">
           <ScoreCard result={result} ref={scoreCardRef} />
         </div>
 
