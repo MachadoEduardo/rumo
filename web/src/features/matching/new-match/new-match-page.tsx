@@ -23,7 +23,7 @@ type NewMatchPageProps = {
   initialDescription?: string;
   /** Coming from the page of a job, whose text is already saved. */
   savedJob?: SavedJob;
-  /** Back from sending a resume in the middle of the analysis. */
+  /** Back with a resume in the middle of the analysis. */
   isContinuing?: boolean;
   /** Settles when the analysis was created and the next screen is on its way. */
   analyze: (match: NewMatch) => Promise<unknown>;
@@ -94,7 +94,7 @@ export function NewMatchPage({
           className="mt-4 flex items-start gap-2 rounded-xl bg-success-bg px-4 py-3 leading-6 font-medium text-success"
         >
           <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} />O
-          currículo novo já está escolhido e o texto da vaga continua aqui.
+          currículo já está escolhido e o texto da vaga continua aqui.
         </p>
       )}
 
