@@ -18,6 +18,7 @@ function openPage(missing_contact: ContactField[], hasUnsavedEdits: boolean): st
         editHref: "/curriculos/resume-1?volta=%2Fats",
         hasUnsavedEdits,
         formattingIssues: [],
+        analyzeJobButton: createElement("a", { href: "/analises/nova" }, "Analisar uma vaga"),
       }),
     ),
   );
@@ -41,5 +42,11 @@ describe("notices of the preview", () => {
 
   it("shows none when there is nothing to tell", () => {
     expect(openPage([], false)).not.toContain("antes de baixar");
+  });
+});
+
+describe("the next step of the preview", () => {
+  it("is offered in both layouts, of small and of large screens", () => {
+    expect(openPage([], false).split("Analisar uma vaga")).toHaveLength(3);
   });
 });

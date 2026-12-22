@@ -1,6 +1,7 @@
 "use client";
 
-import { Download, EllipsisVertical, LoaderCircle, Trash2 } from "lucide-react";
+import { Download, EllipsisVertical, FileCheck, LoaderCircle, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRef } from "react";
 
 import { useFileDownload } from "@/shared/hooks/use-file-download";
@@ -44,6 +45,14 @@ export function ResumeMenu({ resume, onDelete }: ResumeMenuProps) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-64">
+        {resume.status === "confirmed" && (
+          <DropdownMenuItem asChild>
+            <Link href={`/ats/${resume.id}`}>
+              <FileCheck aria-hidden="true" strokeWidth={1.75} />
+              Baixar em formato ATS
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem disabled={isDownloading} onSelect={download}>
           <Download aria-hidden="true" strokeWidth={1.75} />
           {isDownloading ? "Baixando..." : "Baixar arquivo enviado"}

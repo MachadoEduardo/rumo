@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { CircleCheck, Loader2, TriangleAlert } from "lucide-react";
+import { CircleCheck, FileCheck, Loader2, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -45,6 +46,8 @@ type ReviewPageProps = {
   title: string;
   content: ResumeContent;
   isConfirmed: boolean;
+  /** Offered once the data is confirmed, which is what the file is made of. */
+  atsHref: string;
   /** Resolves with the content as it was saved. */
   save: (content: ResumeContent) => Promise<ResumeContent>;
   /** Where to go once everything is saved. Without it, the person stays here. */
@@ -73,6 +76,7 @@ export function ReviewPage({
   title,
   content,
   isConfirmed,
+  atsHref,
   save,
   afterSaveHref,
   back,
@@ -228,6 +232,14 @@ export function ReviewPage({
       <p className="mt-4 text-lg leading-7 text-pretty">
         {foundSummary(content)} A comparação com a vaga usa o que você confirmar aqui.
       </p>
+      {wasConfirmed && (
+        <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
+          <Link href={atsHref}>
+            <FileCheck aria-hidden="true" />
+            Baixar em formato ATS
+          </Link>
+        </Button>
+      )}
 
       {warnings.length > 0 && (
         <section

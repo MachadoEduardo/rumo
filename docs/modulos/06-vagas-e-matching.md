@@ -319,7 +319,7 @@ Protótipo aprovado em 2026-12-16.
 - **Texto da vaga.** Campo grande e o botão "Analisar vaga". O contador aparece a partir de 14 mil caracteres e ignora espaços nas pontas, como a regra 2. Texto longo demais mostra o aviso na hora, ao lado do contador. Texto curto demais só avisa ao clicar em "Analisar vaga", nunca enquanto a pessoa digita, e o foco vai para o campo.
 - Vindo da página de uma vaga, o texto já está salvo e só o currículo é pedido.
 - **Sem currículo confirmado:** estado guiado, conforme o caso ([situações](#sem-currículo-confirmado)).
-- **Enviar outro currículo** guarda o texto colado (D-137). Depois de confirmar os dados, a pessoa volta com o texto e o currículo novo preenchidos, e a tela diz "O currículo novo já está escolhido e o texto da vaga continua aqui."
+- **Enviar outro currículo** guarda o texto colado (D-137). Depois de confirmar os dados, a pessoa volta com o texto e o currículo novo preenchidos, e a tela diz "O currículo já está escolhido e o texto da vaga continua aqui."
 
 #### Depois de confirmar o currículo
 

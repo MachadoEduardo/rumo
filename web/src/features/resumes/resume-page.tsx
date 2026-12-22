@@ -107,6 +107,7 @@ export function ResumePage({ resumeId, returnPath, confirmedBar }: ResumePagePro
       title={resume.title}
       content={content}
       isConfirmed={isConfirmed}
+      atsHref={`/ats/${resumeId}`}
       save={save}
       afterSaveHref={afterSaveHref}
       back={back}

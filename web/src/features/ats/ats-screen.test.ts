@@ -29,7 +29,7 @@ function openPreview({ missing = [], issues }: Answers = {}): string {
     createElement(
       QueryClientProvider,
       { client },
-      createElement(AtsScreen, { resumeId: "resume-1" }),
+      createElement(AtsScreen, { resumeId: "resume-1", analyzeJobButton: null }),
     ),
   );
 }
