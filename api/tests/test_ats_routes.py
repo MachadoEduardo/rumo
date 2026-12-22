@@ -9,6 +9,10 @@ from fastapi.testclient import TestClient
 from pypdf import PdfReader
 from sqlmodel import Session
 
+from app.integrations.storage.build import get_file_storage
+from app.main import app
+from tests.resume_helpers import run_import, upload
+from tests.storage_fakes import UnavailableFileStorage
 from tests.test_resume_routes import EXTRACTED, confirm, error_code, import_resume
 
 
@@ -99,12 +103,40 @@ def test_unknown_format_answers_422(signed_in: TestClient, db: Session) -> None:
     assert signed_in.get(f"/resumes/{resume_id}/ats/file?format=exe").status_code == 422
 
 
-on_every_route = pytest.mark.parametrize(
-    "route", ["ats", "ats/file?format=docx", "ats/file?format=pdf"]
-)
+def test_formatting_of_a_docx_tells_what_was_found(signed_in: TestClient) -> None:
+    resume_id = upload(signed_in, "word.docx", "cv.docx").json()["id"]
+
+    response = signed_in.get(f"/resumes/{resume_id}/formatting")
+
+    assert (response.status_code, response.json()) == (200, {"issues": ["tables"]})
 
 
-@on_every_route
+def test_formatting_of_a_pdf_is_not_checked(signed_in: TestClient) -> None:
+    resume_id = upload(signed_in, "two_columns.pdf").json()["id"]
+
+    response = signed_in.get(f"/resumes/{resume_id}/formatting")
+
+    assert (response.status_code, response.json()) == (200, {"issues": []})
+
+
+def test_without_the_storage_only_the_formatting_fails(signed_in: TestClient, db: Session) -> None:
+    resume_id = upload(signed_in, "word.docx", "cv.docx").json()["id"]
+    run_import(db, EXTRACTED.model_dump_json())
+    confirm(signed_in, resume_id, EXTRACTED.model_dump())
+    app.dependency_overrides[get_file_storage] = UnavailableFileStorage
+
+    formatting = signed_in.get(f"/resumes/{resume_id}/formatting")
+
+    assert (formatting.status_code, error_code(formatting)) == (503, "storage_unavailable")
+    assert signed_in.get(f"/resumes/{resume_id}/ats").status_code == 200
+    assert signed_in.get(f"/resumes/{resume_id}/ats/file?format=docx").status_code == 200
+
+
+CONFIRMED_ONLY_ROUTES = ["ats", "ats/file?format=docx", "ats/file?format=pdf"]
+on_every_route = pytest.mark.parametrize("route", [*CONFIRMED_ONLY_ROUTES, "formatting"])
+
+
+@pytest.mark.parametrize("route", CONFIRMED_ONLY_ROUTES)
 def test_resume_not_confirmed_answers_409(signed_in: TestClient, db: Session, route: str) -> None:
     resume_id = import_resume(signed_in, db)
 

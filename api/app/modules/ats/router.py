@@ -6,19 +6,21 @@ from app.modules.ats.content import build_ats_resume
 from app.modules.ats.dependencies import ConfirmedContent
 from app.modules.ats.docx_file import DOCX_MEDIA_TYPE, build_docx
 from app.modules.ats.file_name import ats_file_name, attachment_header
+from app.modules.ats.formatting import find_formatting_issues
 from app.modules.ats.pdf_file import PDF_MEDIA_TYPE, build_pdf
-from app.modules.ats.schemas import AtsResume
-from app.modules.resumes.dependencies import OwnedResume
+from app.modules.ats.schemas import AtsResume, FormattingReport
+from app.modules.resumes.dependencies import FileStorageDependency, OwnedResume
+from app.modules.resumes.models import ResumeFileType
 
-router = APIRouter(prefix="/resumes/{resume_id}/ats", tags=["ats"])
+router = APIRouter(prefix="/resumes/{resume_id}", tags=["ats"])
 
 
-@router.get("")
+@router.get("/ats")
 def preview(content: ConfirmedContent) -> AtsResume:
     return build_ats_resume(content)
 
 
-@router.get("/file", response_class=Response)
+@router.get("/ats/file", response_class=Response)
 def download(
     format: Literal["docx", "pdf"], resume: OwnedResume, content: ConfirmedContent
 ) -> Response:
@@ -36,3 +38,10 @@ def download(
             "Cache-Control": "no-store",
         },
     )
+
+
+@router.get("/formatting")
+def check_formatting(resume: OwnedResume, storage: FileStorageDependency) -> FormattingReport:
+    if resume.file_type != ResumeFileType.DOCX:
+        return FormattingReport(issues=[])
+    return FormattingReport(issues=find_formatting_issues(storage.get(resume.file_key)))
