@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
@@ -39,6 +39,7 @@ type ResumePageProps = {
 export function ResumePage({ resumeId, returnPath, confirmedBar }: ResumePageProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const [isReturning, startReturning] = useTransition();
   const query = useResume(resumeId);
   const confirming = useConfirmResume(resumeId);
   const [hasFollowedImport, setHasFollowedImport] = useState(() => wasJustSent(resumeId));
@@ -96,7 +97,9 @@ export function ResumePage({ resumeId, returnPath, confirmedBar }: ResumePagePro
   async function save(reviewed: ResumeContent): Promise<ResumeContent> {
     const saved = await confirming.mutateAsync(reviewed);
     // Whoever left while it was being saved is not pulled back.
-    if (afterSaveHref && window.location.pathname === pathname) router.replace(afterSaveHref);
+    if (afterSaveHref && window.location.pathname === pathname) {
+      startReturning(() => router.replace(afterSaveHref));
+    }
     return saved.confirmed_content ?? reviewed;
   }
 
@@ -116,6 +119,7 @@ export function ResumePage({ resumeId, returnPath, confirmedBar }: ResumePagePro
       content={content}
       isConfirmed={isConfirmed}
       save={save}
+      isLeaving={isReturning}
       back={back}
       keptReview={keptReviewOf(resumeId)}
       onUnsavedChange={keepUnsaved}

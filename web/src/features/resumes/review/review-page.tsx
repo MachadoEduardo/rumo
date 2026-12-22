@@ -46,6 +46,8 @@ type ReviewPageProps = {
   isConfirmed: boolean;
   /** Resolves with the content as it was saved. */
   save: (content: ResumeContent) => Promise<ResumeContent>;
+  /** Keeps the save button busy while the page after saving opens. */
+  isLeaving?: boolean;
   back: { href: string; label: string };
   /** Edits left unsaved in an earlier visit. */
   keptReview?: KeptReview;
@@ -71,6 +73,7 @@ export function ReviewPage({
   content,
   isConfirmed,
   save,
+  isLeaving = false,
   back,
   keptReview,
   onUnsavedChange,
@@ -84,13 +87,14 @@ export function ReviewPage({
   const addedItems = useRef(keptReview?.addedItems ?? 0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const saving = useMutation({ mutationFn: save });
+  const isSaving = saving.isPending || isLeaving;
   const [hasJustSaved, setHasJustSaved] = useState(false);
   const confirmedBarRef = useRef<HTMLDivElement>(null);
 
   const { sections, warnings } = draft;
   const hasChanges = sections !== savedDraft.sections;
   const canSave = !wasConfirmed || hasChanges;
-  const showsConfirmedBar = !canSave && !saving.isPending;
+  const showsConfirmedBar = !canSave && !isSaving;
   useLeaveWarning(hasChanges);
   const offerUndo = useUndoToasts();
 
@@ -278,18 +282,14 @@ export function ReviewPage({
           </p>
           <Button
             size="lg"
-            onClick={canSave && !saving.isPending ? confirm : undefined}
-            aria-disabled={!canSave || saving.isPending}
+            onClick={canSave && !isSaving ? confirm : undefined}
+            aria-disabled={!canSave || isSaving}
             className="w-full sm:w-auto"
           >
-            {saving.isPending && (
+            {isSaving && (
               <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
             )}
-            {saving.isPending
-              ? "Salvando..."
-              : wasConfirmed
-                ? "Salvar alterações"
-                : "Confirmar dados"}
+            {isSaving ? "Salvando..." : wasConfirmed ? "Salvar alterações" : "Confirmar dados"}
           </Button>
         </div>
       )}

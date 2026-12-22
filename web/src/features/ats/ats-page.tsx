@@ -6,10 +6,10 @@ import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { ATS_PATH, type AtsResume } from "./api";
-import { contactNoticeText } from "./contact-notice-text";
 import { AtsNotice } from "./components/ats-notice";
 import { DownloadButtons } from "./components/download-buttons";
 import { ResumeSheet } from "./components/resume-sheet";
+import { contactNoticeText } from "./contact-notice-text";
 
 const layoutClasses =
   "mt-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8";
