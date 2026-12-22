@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, status
+from fastapi import APIRouter, Response, UploadFile, status
 
 from app.core.database import DatabaseSession
 from app.modules.auth.dependencies import CurrentUser
@@ -12,8 +12,11 @@ from app.modules.resumes.service import (
     describe_resume,
     import_again,
     list_resumes,
+    read_uploaded_file,
     upload_resume,
+    uploaded_file_name,
 )
+from app.shared.file_download import file_download
 
 router = APIRouter(prefix="/resumes", tags=["resumes"])
 
@@ -39,6 +42,12 @@ def list_all(current_user: CurrentUser, db: DatabaseSession) -> list[ResumeSumma
 @router.get("/{resume_id}")
 def read(resume: OwnedResume, db: DatabaseSession) -> ResumeDetail:
     return describe_resume(db, resume)
+
+
+@router.get("/{resume_id}/file", response_class=Response)
+def download_uploaded_file(resume: OwnedResume, storage: FileStorageDependency) -> Response:
+    content = read_uploaded_file(storage, resume)
+    return file_download(content, uploaded_file_name(resume), resume.file_type)
 
 
 @router.put("/{resume_id}/confirmed-content")

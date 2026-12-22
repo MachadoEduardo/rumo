@@ -34,6 +34,7 @@ from app.modules.resumes.schemas import (
     ReviewedResume,
 )
 from app.shared.clock import utc_now
+from app.shared.file_download import remove_forbidden_characters
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +52,10 @@ class ResumeBeingImportedError(Exception):
 
 class ResumeAlreadyImportedError(Exception):
     """Importing again would replace an extraction that worked."""
+
+
+class UploadedFileUnavailableError(Exception):
+    """The storage did not return the file the person uploaded."""
 
 
 def title_from(file_name: str | None) -> str:
@@ -109,6 +114,18 @@ def find_user_resume(db: Session, user_id: uuid.UUID, resume_id: uuid.UUID) -> R
     if resume is None or resume.user_id != user_id:
         return None
     return resume
+
+
+def read_uploaded_file(storage: FileStorage, resume: Resume) -> bytes:
+    try:
+        return storage.get(resume.file_key)
+    except StorageError as error:
+        logger.exception("The file of resume %s could not be read", resume.id)
+        raise UploadedFileUnavailableError from error
+
+
+def uploaded_file_name(resume: Resume) -> str:
+    return remove_forbidden_characters(resume.title) or DEFAULT_TITLE
 
 
 def import_execution(db: Session, resume: Resume) -> AgentExecution | None:
