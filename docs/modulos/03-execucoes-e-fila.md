@@ -171,6 +171,7 @@ Organização (o acompanhamento subiu para `shared/` com o segundo uso, D-045): 
 ## Como funciona
 
 - **Ordem das gravações.** Uma nova tentativa entra em `delayed` antes de o job ser confirmado. Numa queda entre os dois passos, o job fica duplicado em vez de perdido. A cópia é inofensiva: execução terminada é ignorada, e uma que espera nova tentativa só começa antes da hora.
+- **Resultado recusado pelo banco.** O resultado e a conclusão da etapa são gravados no mesmo commit. Se o banco recusar, tudo é desfeito, a etapa falha com o erro real e a nova tentativa segue as esperas normais.
 - **Tentativa abandonada.** Uma tentativa ainda `running` quando o job volta significa worker morto. Ela é fechada como `worker_lost`.
 - **Execução sem job (D-088).** Se a API cair entre o commit e o `LPUSH`, a execução ficaria `pending` e impediria a pessoa de começar outra. A cada 15 s, `recover_jobs` reenfileira as que estão assim há mais de 1 minuto. O mesmo vale para uma nova tentativa vencida há mais de 1 minuto, que se perde se o Redis cair enquanto ela passa de `delayed` para `ready`.
 - **Redis fora ao agendar a nova tentativa.** O job não é confirmado e fica na lista do worker, que continua vivo. O próprio worker o devolve à fila na recuperação seguinte.
