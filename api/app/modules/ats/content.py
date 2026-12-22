@@ -15,6 +15,7 @@ from app.agents.resume_parser.contract import (
     Skill,
 )
 from app.modules.ats.schemas import AtsEntry, AtsResume, AtsSection, ContactField
+from app.shared.file_download import remove_forbidden_characters
 
 LEVEL_NAMES = {
     "high_school": "Ensino médio",
@@ -69,6 +70,10 @@ def build_ats_resume(resume: ParsedResume) -> AtsResume:
         sections=[section for section in sections if section.entries],
         missing_contact=missing_contact(personal_information),
     )
+
+
+def ats_file_name(resume: AtsResume, resume_title: str) -> str:
+    return f"Curriculo - {remove_forbidden_characters(resume.name or resume_title)}"
 
 
 def filled(text: str | None) -> str | None:

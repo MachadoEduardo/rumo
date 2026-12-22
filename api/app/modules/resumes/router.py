@@ -16,7 +16,7 @@ from app.modules.resumes.service import (
     upload_resume,
     uploaded_file_name,
 )
-from app.shared.file_download import file_download
+from app.shared.file_download import build_download_response
 
 router = APIRouter(prefix="/resumes", tags=["resumes"])
 
@@ -47,7 +47,7 @@ def read(resume: OwnedResume, db: DatabaseSession) -> ResumeDetail:
 @router.get("/{resume_id}/file", response_class=Response)
 def download_uploaded_file(resume: OwnedResume, storage: FileStorageDependency) -> Response:
     content = read_uploaded_file(storage, resume)
-    return file_download(content, uploaded_file_name(resume), resume.file_type)
+    return build_download_response(content, uploaded_file_name(resume), resume.file_type)
 
 
 @router.put("/{resume_id}/confirmed-content")

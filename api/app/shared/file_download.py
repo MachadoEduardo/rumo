@@ -16,9 +16,9 @@ def remove_forbidden_characters(name: str) -> str:
     return re.sub(FORBIDDEN_CHARACTERS, "", name).strip()
 
 
-def file_download(content: bytes, name: str, extension: str) -> Response:
-    """Tells the browser to save the file with this name. Headers only carry ASCII, so the
-    accents go percent-encoded, as in RFC 5987."""
+def build_download_response(content: bytes, name: str, extension: str) -> Response:
+    """An answer that the browser saves as a file. `name` comes without the forbidden characters.
+    Headers only carry ASCII, so the accents go percent-encoded, as in RFC 5987."""
     encoded_name = quote(f"{name}.{extension}")
     return Response(
         content,
