@@ -3,10 +3,11 @@
 import { usePathname, useRouter } from "next/navigation";
 
 import { useUploadResume } from "./hooks/use-resumes";
+import { withReturnPath } from "./return-path";
 import { rememberSentResume } from "./sent-resume";
 import { UploadPage } from "./upload-page";
 
-export function NewResumePage() {
+export function NewResumePage({ returnPath }: { returnPath: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const uploading = useUploadResume();
@@ -17,8 +18,17 @@ export function NewResumePage() {
     if (window.location.pathname !== pathname) return;
     rememberSentResume(resume.id);
     // Going back from the resume should not land on an upload that is already done.
-    router.replace(`/curriculos/${resume.id}`);
+    router.replace(withReturnPath(`/curriculos/${resume.id}`, returnPath));
   }
 
-  return <UploadPage upload={upload} backHref="/curriculos" />;
+  return (
+    <UploadPage
+      upload={upload}
+      back={
+        returnPath
+          ? { href: returnPath, label: "Voltar" }
+          : { href: "/curriculos", label: "Meus currículos" }
+      }
+    />
+  );
 }

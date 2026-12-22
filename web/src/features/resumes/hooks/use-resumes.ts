@@ -58,14 +58,16 @@ export function useImportResumeAgain(resumeId: string) {
 }
 
 export function useConfirmResume(resumeId: string) {
-  const keepResume = useKeepResume();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (content: ResumeContent) => confirmResumeContent(resumeId, content),
     // Here and not in the page, because the person may leave before the answer arrives.
     onSuccess: (resume) => {
       forgetReview(resumeId);
-      keepResume(resume);
+      queryClient.setQueryData(resumeQueryKey(resumeId), resume);
+      // Every page made from this data, because one of them may already be open.
+      void queryClient.invalidateQueries({ queryKey: resumesQueryKey });
     },
   });
 }

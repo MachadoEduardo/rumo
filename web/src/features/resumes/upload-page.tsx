@@ -9,6 +9,7 @@ import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { FollowLink } from "@/shared/executions/components/follow-link";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 import { ChosenFile } from "./components/chosen-file";
 import { ACCEPTED_FILES, fileProblem, formatFileSize, needsAnotherFile } from "./upload-file";
@@ -16,7 +17,7 @@ import { ACCEPTED_FILES, fileProblem, formatFileSize, needsAnotherFile } from ".
 type UploadPageProps = {
   /** Settles when the resume was accepted and the next screen is on its way. */
   upload: (file: File) => Promise<unknown>;
-  backHref: string;
+  back: { href: string; label: string };
 };
 
 /** A file dropped beside the area would otherwise replace the page in the browser. */
@@ -32,7 +33,7 @@ function useIgnoreDropsOutside() {
   }, []);
 }
 
-export function UploadPage({ upload, backHref }: UploadPageProps) {
+export function UploadPage({ upload, back }: UploadPageProps) {
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -78,7 +79,7 @@ export function UploadPage({ upload, backHref }: UploadPageProps) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href={backHref} label="Meus currículos" />
+      <BackLink {...back} />
 
       <h1 className="mt-2 text-3xl leading-10 font-extrabold">Envie seu currículo</h1>
       <p className="mt-2 text-lg leading-7 text-pretty text-muted-foreground">
@@ -188,6 +189,17 @@ export function UploadPage({ upload, backHref }: UploadPageProps) {
               : ""}
         </p>
       </section>
+    </div>
+  );
+}
+
+export function UploadPageSkeleton() {
+  return (
+    <div role="status" aria-label="Carregando o envio do currículo" className="mx-auto max-w-2xl">
+      <Skeleton className="h-11 w-40" />
+      <Skeleton className="mt-2 h-10 w-72 max-w-full" />
+      <Skeleton className="mt-2 h-14 w-full" />
+      <Skeleton className="mt-8 h-96 w-full rounded-3xl" />
     </div>
   );
 }

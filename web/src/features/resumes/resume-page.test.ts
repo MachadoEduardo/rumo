@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type ResumeDetail, resumeQueryKey } from "./api";
 import { resumeWithoutWarnings } from "./resume-samples.test-data";
@@ -9,6 +9,8 @@ import { ResumePage } from "./resume-page";
 import { forgetReview, keepReview } from "./review/kept-reviews";
 import { createDraft, removeItem } from "./review/review-draft";
 import { forgetSentResume, rememberSentResume } from "./sent-resume";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({}), usePathname: () => "" }));
 
 const alreadyRead: ResumeDetail = {
   id: "resume-1",
@@ -33,14 +35,14 @@ const alreadyRead: ResumeDetail = {
   match_count: 0,
 };
 
-function openPage(resume: ResumeDetail): string {
+function openPage(resume: ResumeDetail, returnPath: string | null = null): string {
   const client = new QueryClient();
   client.setQueryData(resumeQueryKey(resume.id), resume);
   return renderToString(
     createElement(
       QueryClientProvider,
       { client },
-      createElement(ResumePage, { resumeId: resume.id, confirmedBar: null }),
+      createElement(ResumePage, { resumeId: resume.id, returnPath, confirmedBar: null }),
     ),
   );
 }
@@ -79,5 +81,32 @@ describe("coming back to a review with unsaved edits", () => {
     const afterwards = openPage(alreadyRead);
     expect(afterwards).toContain("Nada é salvo até você confirmar.");
     expect(afterwards).toContain(removedRole);
+  });
+});
+
+describe("the way back", () => {
+  it("is the list of resumes, unless the person came from another section", () => {
+    expect(openPage(alreadyRead)).toContain('href="/curriculos"');
+    expect(openPage(alreadyRead, "/ats")).toContain('href="/ats"');
+  });
+
+  it("leads to the resume in that section once it is confirmed", () => {
+    const confirmed: ResumeDetail = {
+      ...alreadyRead,
+      status: "confirmed",
+      confirmed_content: resumeWithoutWarnings,
+      confirmed_at: "2026-12-16T13:00:00Z",
+    };
+    expect(openPage(confirmed, "/ats")).toContain('href="/ats/resume-1"');
+  });
+
+  it("goes along to another upload when the file has no text", () => {
+    const failed: ResumeDetail = {
+      ...alreadyRead,
+      status: "import_failed",
+      extraction: null,
+      execution: { ...alreadyRead.execution!, status: "failed", error_code: "resume_no_text" },
+    };
+    expect(openPage(failed, "/ats")).toContain('href="/curriculos/novo?volta=%2Fats"');
   });
 });

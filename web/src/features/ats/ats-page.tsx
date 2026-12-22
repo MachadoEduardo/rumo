@@ -5,8 +5,9 @@ import { BackLink } from "@/shared/components/back-link";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import type { AtsResume } from "./api";
-import { ContactNotice } from "./components/contact-notice";
+import { ATS_PATH, type AtsResume } from "./api";
+import { contactNoticeText } from "./contact-notice-text";
+import { AtsNotice } from "./components/ats-notice";
 import { DownloadButtons } from "./components/download-buttons";
 import { ResumeSheet } from "./components/resume-sheet";
 
@@ -14,19 +15,29 @@ const layoutClasses =
   "mt-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8";
 const trayClasses = "-mx-2 rounded-2xl border border-border bg-surface p-2.5 sm:mx-0 sm:p-4 xl:p-8";
 
-const changeResumeLink = <BackLink href="/ats" label="Trocar currículo" />;
+const changeResumeLink = <BackLink href={ATS_PATH} label="Trocar currículo" />;
 
 type AtsPageProps = {
   resumeId: string;
   resume: AtsResume;
   resumeTitle: string | undefined;
   editHref: string;
+  hasUnsavedEdits: boolean;
 };
 
-export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProps) {
-  const notice = resume.missing_contact.length > 0 && (
-    <ContactNotice missing={resume.missing_contact} editHref={editHref} />
-  );
+export function AtsPage({
+  resumeId,
+  resume,
+  resumeTitle,
+  editHref,
+  hasUnsavedEdits,
+}: AtsPageProps) {
+  const notices = [
+    ...(hasUnsavedEdits
+      ? [{ message: "Há alterações que você ainda não salvou.", action: "Continuar a edição" }]
+      : []),
+    ...(resume.missing_contact.length > 0 ? [contactNoticeText(resume.missing_contact)] : []),
+  ];
   const formatTip = (
     <p className="text-sm leading-5 text-muted-foreground">
       A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF.
@@ -51,18 +62,24 @@ export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProp
 
       <div className={layoutClasses}>
         <div>
-          {notice && (
+          {notices.length > 0 && (
             <details className="group mb-3 rounded-xl bg-warning-bg text-warning lg:hidden">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
-                <TriangleAlert aria-hidden="true" className="size-5" strokeWidth={1.75} />1 aviso
-                antes de baixar
+                <TriangleAlert aria-hidden="true" className="size-5" strokeWidth={1.75} />
+                {notices.length === 1
+                  ? "1 aviso antes de baixar"
+                  : `${notices.length} avisos antes de baixar`}
                 <ChevronDown
                   aria-hidden="true"
                   className="ml-auto size-5 transition-transform duration-200 group-open:rotate-180"
                   strokeWidth={1.75}
                 />
               </summary>
-              <div className="px-3 pt-1 pb-2.5">{notice}</div>
+              <div className="grid gap-3 px-3 pt-1 pb-2.5">
+                {notices.map((notice) => (
+                  <AtsNotice key={notice.message} {...notice} href={editHref} />
+                ))}
+              </div>
             </details>
           )}
           <div className="mb-3 lg:hidden">{formatTip}</div>
@@ -78,12 +95,15 @@ export function AtsPage({ resumeId, resume, resumeTitle, editHref }: AtsPageProp
         <aside aria-label="Ações e avisos" className="sticky top-8 grid gap-3 max-lg:hidden">
           <DownloadButtons resumeId={resumeId} />
           {formatTip}
-          {notice && (
-            <div className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-warning">
+          {notices.map((notice) => (
+            <div
+              key={notice.message}
+              className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-warning"
+            >
               <TriangleAlert aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
-              {notice}
+              <AtsNotice {...notice} href={editHref} />
             </div>
-          )}
+          ))}
           {editButton}
         </aside>
       </div>

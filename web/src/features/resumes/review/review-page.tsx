@@ -46,7 +46,7 @@ type ReviewPageProps = {
   isConfirmed: boolean;
   /** Resolves with the content as it was saved. */
   save: (content: ResumeContent) => Promise<ResumeContent>;
-  backHref: string;
+  back: { href: string; label: string };
   /** Edits left unsaved in an earlier visit. */
   keptReview?: KeptReview;
   /** Receives every unsaved edit, so leaving the page does not lose it. */
@@ -71,7 +71,7 @@ export function ReviewPage({
   content,
   isConfirmed,
   save,
-  backHref,
+  back,
   keptReview,
   onUnsavedChange,
   focusTitle = false,
@@ -203,7 +203,7 @@ export function ReviewPage({
 
   return (
     <div className="mx-auto max-w-3xl">
-      <BackLink href={backHref} label="Meus currículos" />
+      <BackLink {...back} />
 
       <h1
         ref={titleRef}
