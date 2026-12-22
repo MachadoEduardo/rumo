@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { AccountMenu } from "@/features/auth/components/account-menu";
 import { Logo } from "@/shared/components/brand/logo";
 import { DEFAULT_SIGNED_IN_PATH } from "@/shared/lib/safe-next-path";
 
+import { AccountMenu } from "./account-menu";
 import { MobileMenu } from "./mobile-menu";
 import { Sidebar } from "./sidebar";
 
@@ -20,6 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Sidebar />
 
+      {/* The padding matches the two widths of the sidebar. */}
       <div className="flex flex-1 flex-col transition-[padding] duration-300 ease-out lg:pl-62 lg:peer-data-collapsed:pl-18">
         <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md lg:hidden">
           <div className="flex h-16 items-center gap-2 px-5 md:px-8">

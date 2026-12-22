@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { currentLinkIndex } from "./nav-links";
+import { currentLinkIndex, navLinks } from "./nav-links";
+
+const currentLabel = (pathname: string) => navLinks[currentLinkIndex(pathname)]?.label;
 
 describe("currentLinkIndex", () => {
   it("finds the link of the open page", () => {
-    expect(currentLinkIndex("/painel")).toBe(0);
-    expect(currentLinkIndex("/vagas")).toBe(2);
+    expect(currentLabel("/painel")).toBe("Painel");
+    expect(currentLabel("/vagas")).toBe("Vagas");
   });
 
   it("keeps the area marked inside its pages", () => {
-    expect(currentLinkIndex("/curriculos/novo")).toBe(1);
+    expect(currentLabel("/curriculos/novo")).toBe("Currículos");
   });
 
   it("marks nothing outside the areas of the menu", () => {

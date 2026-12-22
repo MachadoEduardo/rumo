@@ -4,6 +4,10 @@ import { ChevronDown, LogOut, MonitorSmartphone } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { SignOutEverywhereDialog } from "@/features/auth/components/sign-out-everywhere-dialog";
+import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
+import { useSignOut } from "@/features/auth/hooks/use-session-actions";
+import { cn } from "@/shared/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,12 +16,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import { cn } from "@/shared/lib/utils";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { useCurrentUser } from "../hooks/use-current-user";
-import { useSignOut } from "../hooks/use-session-actions";
-import { SignOutEverywhereDialog } from "./sign-out-everywhere-dialog";
+import { SidebarLabel } from "./sidebar-text";
 
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -52,7 +53,7 @@ export function AccountMenu({ placement }: { placement: "header" | "sidebar" }) 
           aria-label={`Conta de ${user.name}`}
           className={cn(
             "inline-flex h-11 items-center gap-2 rounded-full p-1 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40 data-[state=open]:bg-muted",
-            isInSidebar ? "w-full overflow-hidden pl-1.5" : "sm:pr-3",
+            isInSidebar ? "w-full overflow-hidden pl-1.5 font-medium" : "sm:pr-3",
           )}
         >
           <span
@@ -61,21 +62,16 @@ export function AccountMenu({ placement }: { placement: "header" | "sidebar" }) 
           >
             {initialsOf(user.name)}
           </span>
-          <span
-            className={cn(
-              "truncate font-medium",
-              isInSidebar
-                ? "transition-opacity duration-200 group-data-collapsed/sidebar:opacity-0"
-                : "hidden max-w-40 sm:block",
-            )}
-          >
-            {user.name}
-          </span>
-          {!isInSidebar && (
-            <ChevronDown
-              aria-hidden="true"
-              className="hidden size-4 text-muted-foreground sm:block"
-            />
+          {isInSidebar ? (
+            <SidebarLabel>{user.name}</SidebarLabel>
+          ) : (
+            <>
+              <span className="hidden max-w-40 truncate font-medium sm:block">{user.name}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="hidden size-4 text-muted-foreground sm:block"
+              />
+            </>
           )}
         </DropdownMenuTrigger>
 

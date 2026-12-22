@@ -3,10 +3,10 @@
 import { PanelLeftClose } from "lucide-react";
 import Link from "next/link";
 
-import { AccountMenu } from "@/features/auth/components/account-menu";
 import { LogoMark } from "@/shared/components/brand/logo";
 import { DEFAULT_SIGNED_IN_PATH } from "@/shared/lib/safe-next-path";
 
+import { AccountMenu } from "./account-menu";
 import { MainNav } from "./main-nav";
 import {
   collapseBeforePaint,
