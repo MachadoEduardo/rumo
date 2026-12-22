@@ -176,6 +176,11 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-164 | A fila de trabalho fica nas issues do GitHub, com uma milestone por módulo. Cada tarefa atravessa as camadas de que precisa e pode ser testada sozinha |
 | D-165 | Cada tarefa tem uma branch, com commits livres. Push, PR e merge dependem do responsável pelo projeto. Trabalho em paralelo usa worktrees |
 | D-166 | A revisão tem duas partes: `/code-review` procura erros de funcionamento, e o agente `revisor` confere especificação, arquitetura e clareza, com critérios escritos e evidência no código. No máximo duas rodadas por tarefa |
+| D-167 | O PDF do Currículo ATS é gerado com o ReportLab: licença BSD, parágrafos e quebras de página automáticos e nenhuma instalação no sistema. Descartados o fpdf2 (LGPL e mais controle manual da posição do texto) e o WeasyPrint (exige o Pango) |
+| D-168 | A prévia do Currículo ATS é desenhada na tela, e não o PDF incorporado, que costuma funcionar mal no celular. Prévia, DOCX e PDF saem da mesma lista de seções e linhas montada pela API. A tela abre direto na prévia, sem botão de gerar |
+| D-169 | No Currículo ATS, o DOCX usa Arial e o PDF incorpora a Liberation Sans, livre (SIL OFL) e com as mesmas larguras. O arquivo da Arial não pode ser distribuído no repositório |
+| D-170 | Os títulos de seção do Currículo ATS são só em português no MVP 1, porque o Rumo não guarda o idioma do currículo |
+| D-171 | Tabelas, colunas e caixas de texto do DOCX enviado são detectadas ao abrir o Currículo ATS, sem gravar o resultado. Funciona para os currículos já enviados e dispensa migration |
 
 ## Pendentes
 
