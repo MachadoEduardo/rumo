@@ -32,6 +32,7 @@ export const config = {
     "/cadastro",
     "/painel/:path*",
     "/curriculos/:path*",
+    "/vagas/:path*",
     "/analises/:path*",
     "/ats/:path*",
   ],

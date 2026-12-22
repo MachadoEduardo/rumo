@@ -75,7 +75,7 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 
 ### Arquivo e avisos
 
-16. Nome: `Curriculo - Ana Souza.docx`. Sem nome confirmado, entra o título do currículo. Caracteres que não podem estar em nome de arquivo são removidos.
+16. Nome: `Curriculo - Ana Souza.docx`. Sem nome confirmado, entra o título do currículo. Caracteres que não podem estar em nome de arquivo são removidos. Se não sobrar nenhum, entra "Currículo".
 17. O arquivo enviado sai com o título do currículo e a extensão dele, porque o nome exato do envio não é guardado.
 18. Sem nome, telefone ou e-mail, a tela avisa o que falta, com link para editar. O download continua liberado.
 19. O aviso de formatação aparece quando o DOCX enviado tem tabela, mais de uma coluna ou caixa de texto. Sem detecção, nada aparece, nem "está tudo certo", porque a checagem não prova isso.

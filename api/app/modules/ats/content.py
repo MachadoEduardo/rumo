@@ -72,8 +72,9 @@ def build_ats_resume(resume: ParsedResume) -> AtsResume:
     )
 
 
-def ats_file_name(resume: AtsResume, resume_title: str) -> str:
-    return f"Curriculo - {remove_forbidden_characters(resume.name or resume_title)}"
+def ats_file_name(resume: AtsResume, uploaded_name: str) -> str:
+    name = remove_forbidden_characters(resume.name or "") or uploaded_name
+    return f"Curriculo - {name}"
 
 
 def filled(text: str | None) -> str | None:

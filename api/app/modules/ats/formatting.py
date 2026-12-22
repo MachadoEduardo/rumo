@@ -9,6 +9,7 @@ from docx.parts.hdrftr import FooterPart, HeaderPart
 from app.integrations.storage.file_storage import FileStorage
 from app.modules.ats.schemas import FormattingIssue
 from app.modules.resumes.models import Resume, ResumeFileType
+from app.modules.resumes.service import read_uploaded_file
 
 # Word declares columns either by their number or by listing the width of each one. The page
 # settings kept in the history of changes (`sectPrChange`) are no longer in use.
@@ -23,7 +24,7 @@ def check_uploaded_file(resume: Resume, storage: FileStorage) -> list[Formatting
     """Only Word files are checked: a PDF does not declare its tables and columns."""
     if resume.file_type != ResumeFileType.DOCX:
         return []
-    return find_formatting_issues(storage.get(resume.file_key))
+    return find_formatting_issues(read_uploaded_file(storage, resume))
 
 
 def find_formatting_issues(content: bytes) -> list[FormattingIssue]:

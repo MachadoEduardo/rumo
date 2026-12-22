@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { type DownloadedFile, isSessionExpired } from "@/shared/lib/api-client";
@@ -22,10 +22,13 @@ export function useFileDownload(mutationKey: string[], fetchFile: () => Promise<
     },
   });
 
+  // Not `downloading.isPending`, which forgets the download when the person leaves and comes back.
+  const isDownloading = useIsMutating({ mutationKey }) > 0;
+
   function download() {
-    // `isPending` only changes on the next render, too late for a double click.
+    // `isDownloading` only changes on the next render, too late for a double click.
     if (queryClient.isMutating({ mutationKey }) === 0) downloading.mutate();
   }
 
-  return { download, isDownloading: downloading.isPending };
+  return { download, isDownloading };
 }

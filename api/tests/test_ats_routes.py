@@ -97,6 +97,18 @@ def test_file_name(signed_in: TestClient, db: Session, name: str | None, file_na
     assert file_name_of(response) == file_name
 
 
+def test_file_name_without_any_allowed_character(signed_in: TestClient, db: Session) -> None:
+    resume_id = upload(signed_in, file_name="???.pdf").json()["id"]
+    run_import(db, EXTRACTED.model_dump_json())
+    content = EXTRACTED.model_dump()
+    content["personal_information"]["name"] = "???"
+    confirm(signed_in, resume_id, content)
+
+    response = signed_in.get(f"/resumes/{resume_id}/ats/file?format=docx")
+
+    assert file_name_of(response) == "Curriculo - Currículo.docx"
+
+
 def test_unknown_format_answers_422(signed_in: TestClient, db: Session) -> None:
     resume_id = confirmed_with_name(signed_in, db, "Ana")
 
@@ -128,6 +140,7 @@ def test_without_the_storage_only_the_formatting_fails(signed_in: TestClient, db
     formatting = signed_in.get(f"/resumes/{resume_id}/formatting")
 
     assert (formatting.status_code, error_code(formatting)) == (503, "storage_unavailable")
+    assert formatting.json()["detail"]["message"].startswith("Não deu para buscar o arquivo agora.")
     assert signed_in.get(f"/resumes/{resume_id}/ats").status_code == 200
     assert signed_in.get(f"/resumes/{resume_id}/ats/file?format=docx").status_code == 200
 
