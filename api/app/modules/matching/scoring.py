@@ -46,19 +46,21 @@ class ScorePart:
 def score_parts(requirements: list[ScoredRequirement]) -> dict[RequirementType, ScorePart]:
     parts = {}
     for requirement_type, weight in WEIGHTS.items():
-        values = [
-            CLASSIFICATION_VALUES[r.classification]
-            for r in requirements
-            if r.type == requirement_type and r.counts
-        ]
-        parts[requirement_type] = ScorePart(
-            weight, weight * sum(values, Decimal(0)), weight * len(values)
-        )
+        earned = Decimal(0)
+        total = Decimal(0)
+        for requirement in requirements:
+            if requirement.type == requirement_type and requirement.counts:
+                earned += weight * CLASSIFICATION_VALUES[requirement.classification]
+                total += weight
+        parts[requirement_type] = ScorePart(weight, earned, total)
     return parts
 
 
 def possible_total(parts: Mapping[RequirementType, ScorePart]) -> Decimal:
-    return sum((part.total for part in parts.values()), Decimal(0))
+    total = Decimal(0)
+    for part in parts.values():
+        total += part.total
+    return total
 
 
 def total_score(parts: Mapping[RequirementType, ScorePart]) -> int | None:
@@ -66,7 +68,9 @@ def total_score(parts: Mapping[RequirementType, ScorePart]) -> int | None:
     total = possible_total(parts)
     if total == 0:
         return None
-    earned = sum((part.earned for part in parts.values()), Decimal(0))
+    earned = Decimal(0)
+    for part in parts.values():
+        earned += part.earned
     return int((100 * earned / total).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
