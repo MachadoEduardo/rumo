@@ -12,7 +12,7 @@ from app.modules.ats.schemas import FormattingIssue
 # settings kept in the history of changes (`sectPrChange`) are no longer in use.
 ISSUE_PATHS: dict[FormattingIssue, str] = {
     "tables": ".//w:tbl",
-    "columns": (".//w:sectPr[not(parent::w:sectPrChange)]/w:cols[@w:num > 1 or count(w:col) > 1]"),
+    "columns": ".//w:sectPr[not(parent::w:sectPrChange)]/w:cols[@w:num > 1 or count(w:col) > 1]",
     "text_boxes": ".//w:txbxContent",
 }
 
