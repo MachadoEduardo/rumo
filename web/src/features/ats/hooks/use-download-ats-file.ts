@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { isSessionExpired } from "@/shared/lib/api-client";
@@ -7,7 +7,10 @@ import { saveFile } from "@/shared/lib/save-file";
 import { downloadAtsDocx } from "../api";
 
 export function useDownloadAtsFile(resumeId: string) {
-  return useMutation({
+  const queryClient = useQueryClient();
+  const mutationKey = ["download-ats-file", resumeId];
+  const downloading = useMutation({
+    mutationKey,
     mutationFn: () => downloadAtsDocx(resumeId),
     // Here and not in the button, because the person may leave before the file arrives.
     onSuccess: (file) => {
@@ -18,4 +21,11 @@ export function useDownloadAtsFile(resumeId: string) {
       if (!isSessionExpired(error)) toast.error(error.message);
     },
   });
+
+  function download() {
+    // `isPending` only changes on the next render, too late for a double click.
+    if (queryClient.isMutating({ mutationKey }) === 0) downloading.mutate();
+  }
+
+  return { download, isDownloading: downloading.isPending };
 }
