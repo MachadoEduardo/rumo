@@ -1,6 +1,6 @@
 # 08 — Currículo ATS
 
-Status: especificação aprovada em 2026-12-22.
+Status: concluído.
 
 ## Objetivo
 
@@ -75,7 +75,7 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 
 ### Arquivo e avisos
 
-16. Nome: `Curriculo - Ana Souza.docx`. Sem nome confirmado, entra o título do currículo. Caracteres que não podem estar em nome de arquivo são removidos.
+16. Nome: `Curriculo - Ana Souza.docx`. Sem nome confirmado, entra o título do currículo. Caracteres que não podem estar em nome de arquivo são removidos. Se não sobrar nenhum, entra "Currículo".
 17. O arquivo enviado sai com o título do currículo e a extensão dele, porque o nome exato do envio não é guardado.
 18. Sem nome, telefone ou e-mail, a tela avisa o que falta, com link para editar. O download continua liberado.
 19. O aviso de formatação aparece quando o DOCX enviado tem tabela, mais de uma coluna ou caixa de texto. Sem detecção, nada aparece, nem "está tudo certo", porque a checagem não prova isso.
@@ -156,15 +156,9 @@ Onde as fontes divergem:
 - **Seção de habilidades.** A Textkernel sugere citar habilidades dentro da experiência, como observação leve; a Gupy usa o campo. A seção fica.
 - **Data na formação.** A Textkernel desaconselha; os modelos brasileiros pedem. A data fica.
 
-Os modelos conhecidos também mostram o que evitar. No [exemplo de Harvard](https://cdn-careerservices.fas.harvard.edu/wp-content/uploads/sites/161/2026/07/resume-sample.pdf), com a data alinhada à direita, a extração com o `pypdf` separou a data do cargo em vários itens. No [do MIT](https://cdn.uconnectlabs.com/wp-content/uploads/sites/123/2021/08/sampe-resumes-capd.pdf), com os títulos em uma coluna lateral, "Leadership" e "Experience" caíram no meio das linhas. No [guia da Univates](https://univates.br/media/servicos/central-de-carreiras/dicas_curriculo.pdf), "profissional" saiu como "pro/f_issional".
+Uma data alinhada à direita ou uma coluna lateral quebra a extração: nos modelos públicos de Harvard e do MIT, o `pypdf` separou a data do cargo e misturou os títulos com o texto. Por isso o período fica na linha do cargo e tudo fica em uma coluna.
 
-### Repositório de modelos
-
-O repositório [modelos-curriculo-ats-brasil](https://github.com/genildoburgos/modelos-curriculo-ats-brasil) (MIT), lido em 2026-12-22, serviu de referência. Nenhum código foi copiado.
-
-- **Aproveitado:** contato em uma linha, período na linha do cargo, linha embaixo dos títulos, uma cor escura, "Resumo Profissional", habilidades em grupos, troca de caractere sem suporte por espaço e o cuidado com "fi" e "fl" no texto do PDF.
-- **Descartado:** papel Carta, margens de cerca de 1,3 cm e corpo abaixo de 11 pt, que apertam a leitura; período alinhado à direita, usado no PDF de lá; limite de uma ou duas páginas, porque cortaria dados confirmados.
-- **Guardado para a otimização (MVP 2):** tecnologia citada na experiência e ausente das habilidades, frases genéricas, períodos sobrepostos e datas dentro da descrição, que a Gupy pode ler como outra experiência.
+O repositório [modelos-curriculo-ats-brasil](https://github.com/genildoburgos/modelos-curriculo-ats-brasil) (MIT) serviu de referência, sem código copiado. Dele fica guardado para a otimização (MVP 2): apontar tecnologia citada na experiência e ausente das habilidades, frases genéricas, períodos sobrepostos e datas dentro da descrição, que a Gupy pode ler como outra experiência.
 
 ## Concorrência, transações e idempotência
 
@@ -186,28 +180,7 @@ Nenhuma tabela ou coluna nova.
 | `GET /resumes/{id}/formatting` | `{"issues": ["tables", "columns", "text_boxes"]}`, só com o que foi detectado. Em PDF, lista vazia |
 | `GET /resumes/{id}/file` | O arquivo enviado |
 
-Formato da prévia. Cada entrada é desenhada nesta ordem: título com o período, subtítulo, itens e texto corrido.
-
-```python
-class AtsEntry(BaseModel):
-    title: str | None      # "Desenvolvedora"
-    subtitle: str | None   # "Loja Exemplo"
-    period: str | None     # "03/2022 – Atual"
-    bullets: list[str]     # um item por atividade
-    paragraphs: list[str]  # texto corrido
-
-class AtsSection(BaseModel):
-    title: str
-    entries: list[AtsEntry]
-
-class AtsResume(BaseModel):
-    name: str | None
-    contact: list[str]
-    sections: list[AtsSection]
-    missing_contact: list[Literal["name", "phone", "email"]]
-```
-
-Organização no backend: `app/modules/ats/`, com `router.py`, `schemas.py`, `content.py` (dados confirmados para `AtsResume`), `docx_file.py`, `pdf_file.py` e `formatting.py` (checagem do DOCX enviado). Cada módulo define o nome do próprio arquivo; os caracteres proibidos e os cabeçalhos do download ficam em `app/shared/file_download.py`. O módulo usa `resumes`, que não o conhece. O download do arquivo enviado fica em `resumes`.
+A prévia é uma lista de seções. Cada entrada é desenhada nesta ordem: título com o período, subtítulo, itens e texto corrido (`AtsResume`, em `api/app/modules/ats/schemas.py`).
 
 ## Interface
 
@@ -249,29 +222,28 @@ Rotas: `/ats` (escolha) e `/ats/<id>` (prévia). A organização é a da opção
 
 A partir do resultado, o arquivo usa os dados confirmados atuais, e não a cópia guardada na análise.
 
-## Critérios de aceite
+## Como funciona
 
-- [ ] A barra lateral recolhe, expande e continua como a pessoa deixou ao recarregar a página. Recolhida, cada ícone mantém um nome para leitor de tela.
-- [ ] No celular, o botão "Menu" abre os quatro itens e fecha com Esc, com toque fora e ao escolher um item. Não há rolagem lateral em 320 px.
-- [ ] O menu tem "Currículo ATS", que lista os currículos confirmados; os atalhos abrem direto na prévia do currículo certo.
-- [ ] Sem currículo confirmado, cada uma das quatro situações mostra o texto e a ação da tabela.
-- [ ] A prévia, o DOCX e o PDF têm os mesmos textos, na mesma ordem. O teste extrai o texto dos dois arquivos e compara, com acentos e com palavras que têm "fi" e "fl".
-- [ ] Nos dois arquivos, cada cargo e seu período são extraídos na mesma linha, e cada título de seção, sozinho na dele.
-- [ ] Um currículo sem experiência mostra projetos no lugar dela, e seções vazias não aparecem.
-- [ ] Experiência e formação seguem a regra 5, inclusive com datas incompletas e ausentes.
-- [ ] O DOCX gerado não tem tabela, coluna nem caixa de texto.
-- [ ] Um currículo com `<b>`, `&` ou `<img src="...">` no texto gera os dois arquivos com esses caracteres escritos, sem abrir nada.
-- [ ] Um currículo de várias páginas sai inteiro, sem título sozinho no fim da página.
-- [ ] O arquivo baixado tem o nome da pessoa, com acentos, e usa o título quando não há nome.
-- [ ] Contato faltando gera aviso e não impede o download.
-- [ ] DOCX enviado com tabela, colunas ou caixa de texto mostra o aviso com o que foi detectado; PDF e DOCX simples não mostram nada.
-- [ ] Com o storage fora, a prévia e os downloads do formato ATS funcionam.
-- [ ] Salvar a revisão aberta por esta tela volta para a prévia atualizada; aberta por Currículos, continua na revisão.
-- [ ] Um currículo enviado por esta tela volta a ela depois de confirmado, e a vaga guardada continua disponível.
-- [ ] Edições não salvas mostram o aviso na prévia.
-- [ ] "Baixar arquivo enviado" devolve exatamente o arquivo do envio.
-- [ ] Todas as rotas respondem 404 para o currículo de outra pessoa e 401 sem sessão.
-- [ ] A tela funciona no celular, no teclado e com leitor de tela.
+A rota confere o dono e a confirmação, `build_ats_resume` transforma os dados confirmados em seções prontas, e cada formato só desenha essa lista. Tudo acontece na própria requisição, sem fila nem gravação.
+
+| Parte | Onde está |
+|---|---|
+| Ordem, datas, títulos e nome do arquivo | `api/app/modules/ats/content.py` |
+| Desenho do DOCX e do PDF | `docx_file.py` e `pdf_file.py`, em `api/app/modules/ats/` |
+| Checagem do DOCX enviado | `api/app/modules/ats/formatting.py` |
+| Download do arquivo enviado | `api/app/modules/resumes/` |
+| Cabeçalhos do download e caracteres proibidos | `api/app/shared/file_download.py` |
+| Escolha e prévia | `web/src/features/ats/` |
+| Caminho de volta depois da revisão ou do envio | `web/src/features/resumes/return-path.ts` |
+| Barra lateral e menu do celular | `web/src/features/app-shell/` |
+
+O que o código não deixa óbvio:
+
+- O ReportLab não usa a mesma fonte em dois documentos ao mesmo tempo. Uma trava faz os PDFs serem montados um por vez em cada processo da API.
+- `ats` usa `resumes`, que não o conhece. No site, o botão "Analisar uma vaga" é passado pela rota, para `ats` não depender de `matching`.
+- A junção "Cargo (período)" existe duas vezes: em `schemas.py`, para os arquivos, e em `resume-sheet.tsx`, para a prévia. Quem mudar uma precisa mudar a outra.
+- A volta fica no endereço (`?volta=/ats`) e só aceita destinos de uma lista fechada.
+- Em `replay`, o arquivo `word.docx` de `api/tests/fixtures/resumes/` é o que mostra o aviso de tabelas.
 
 ## Limites conhecidos
 

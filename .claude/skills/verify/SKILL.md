@@ -16,6 +16,16 @@ Se faltar o `.claude/launch.json` (ele é local), crie: `api` com `uv run uvicor
 
 Com `LLM_MODE=replay`, só funcionam os currículos de `api/tests/fixtures/resumes` e as vagas que têm gravação. Crie uma conta `@example.com` para o teste. `record` e `live` gastam a cota do Gemini: peça antes.
 
+### Em uma worktree
+
+O usuário pode estar usando a pasta principal. Suba tudo à parte, sem copiar o `.env` dele:
+
+1. Copie `.env.example` para `.env` na worktree e troque as portas: `POSTGRES_PORT=55432`, `REDIS_PORT=56379` e `STORAGE_ENDPOINT_URL=http://127.0.0.1:58333`.
+2. Fora do repositório, crie um arquivo do Compose que troque as portas publicadas dos três serviços, com `ports: !override ["127.0.0.1:55432:5432"]` e as equivalentes. Suba com `docker compose -p rumo-<assunto> -f docker-compose.yml -f <arquivo> up -d --wait`.
+3. O `preview_start` lê o `.claude/launch.json` da pasta principal. Acrescente entradas temporárias, com `cwd` na worktree e as portas 8020 e 3030.
+4. Abra o site por `127.0.0.1`, e não por `localhost`: o cookie vale para todas as portas do mesmo endereço, e entrar em uma conta derrubaria a sessão do usuário.
+5. No fim, `docker compose -p rumo-<assunto> -f docker-compose.yml -f <arquivo> down -v` e retire as entradas do `launch.json`.
+
 ## Conferir
 
 Só o que a mudança afeta, uma vez cada:

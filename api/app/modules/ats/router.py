@@ -9,6 +9,7 @@ from app.modules.ats.formatting import check_uploaded_file
 from app.modules.ats.pdf_file import build_pdf
 from app.modules.ats.schemas import AtsResume, FormattingReport
 from app.modules.resumes.dependencies import FileStorageDependency, OwnedResume
+from app.modules.resumes.service import uploaded_file_name
 from app.shared.file_download import build_download_response
 
 router = APIRouter(prefix="/resumes/{resume_id}", tags=["ats"])
@@ -25,7 +26,8 @@ def download(
 ) -> Response:
     ats_resume = build_ats_resume(content)
     file = build_docx(ats_resume) if format == "docx" else build_pdf(ats_resume)
-    return build_download_response(file, ats_file_name(ats_resume, resume.title), format)
+    file_name = ats_file_name(ats_resume, uploaded_file_name(resume))
+    return build_download_response(file, file_name, format)
 
 
 @router.get("/formatting")

@@ -21,7 +21,7 @@ Compare com `git diff <base>...HEAD`. Relate os dois eixos em separado, para um 
 
 **Especificação.** Critério de aceite que falta ou está pela metade; comportamento que ninguém pediu; regra implementada de um jeito diferente do escrito. Cite a frase da issue ou da especificação.
 
-**Código.** Só o que o diff cria ou piora, pelos critérios abaixo.
+**Código.** Só o que o diff cria ou piora, pelos critérios abaixo. Para cada função nova, procure se outro módulo já faz o mesmo trabalho: tarefas em paralelo costumam resolver a mesma coisa de dois jeitos.
 
 Erros de funcionamento são procurados por outra revisão. Se encontrar um, relate, mas não é o seu foco.
 

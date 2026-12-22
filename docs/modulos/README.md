@@ -75,6 +75,6 @@ Preenchido após a implementação: onde está cada parte, decisões pouco óbvi
 | 5 | Currículos | [05-curriculos.md](05-curriculos.md) (concluído) |
 | 6 | Vagas e matching | [06-vagas-e-matching.md](06-vagas-e-matching.md) (concluído) |
 | 7 | Avaliação | a criar |
-| 8 | Currículo ATS | [08-curriculo-ats.md](08-curriculo-ats.md) (especificado) |
+| 8 | Currículo ATS | [08-curriculo-ats.md](08-curriculo-ats.md) (concluído) |
 
 O [onboarding](onboarding.md) foi adiado para a fase de carreira (D-100).
