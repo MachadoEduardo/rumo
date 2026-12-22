@@ -47,7 +47,7 @@ def save_posting_analysis(
     requirements: list[ExtractedRequirement],
     unfound_quotes: set[str],
 ) -> None:
-    """What was read from the posting. The caller commits."""
+    """What was read from the posting, for a job without requirements yet. The caller commits."""
     job.title, job.company = title, company
     db.add(job)
     for position, requirement in enumerate(requirements):
