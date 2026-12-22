@@ -1,3 +1,5 @@
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from typing import Any
 
@@ -52,7 +54,7 @@ def test_letters_that_fonts_usually_join_come_out_whole() -> None:
     assert summary in text_of(opened(summary=summary))
 
 
-def test_page_is_a4_with_the_margins_of_the_specification() -> None:
+def test_page_is_a4_with_the_left_margin_of_the_specification() -> None:
     page = full_pdf().pages[0]
     points_per_cm = 72 / 2.54
     starts: list[float] = []
@@ -142,6 +144,48 @@ def test_title_never_ends_a_page_alone(summary_lines: int) -> None:
     for page in pdf.pages:
         last_line = [line for line in lines_of(page) if line][-1]
         assert last_line not in [*SECTION_TITLES, "Cargo (2022 – Atual)", "Empresa"]
+
+
+def test_cases_above_cross_the_end_of_the_page() -> None:
+    """Otherwise they would pass without testing anything."""
+    pages = []
+    for summary_lines in (30, 47):
+        pdf = opened(
+            summary="\n".join(f"Linha {number}." for number in range(summary_lines)),
+            experiences=[job("2022", None)],
+        )
+        [page] = [
+            number
+            for number, page in enumerate(pdf.pages, start=1)
+            if "Experiência Profissional" in lines_of(page)
+        ]
+        pages.append(page)
+
+    assert pages == [1, 2]
+
+
+def embedded_fonts(file: bytes) -> dict[str, bytes]:
+    fonts = PdfReader(BytesIO(file)).pages[0]["/Resources"]["/Font"].values()
+    return {
+        font["/BaseFont"]: font["/FontDescriptor"]["/FontFile2"].get_data()
+        for font in (reference.get_object() for reference in fonts)
+        if "/FontDescriptor" in font
+    }
+
+
+def test_downloads_at_the_same_time_do_not_mix_their_fonts() -> None:
+    resume = build_ats_resume(FULL_RESUME)
+    alone = embedded_fonts(build_pdf(resume))
+    normal_interval = sys.getswitchinterval()
+    # Threads take turns far more often than usual, so that a mix shows up in a few files.
+    sys.setswitchinterval(1e-6)
+    try:
+        with ThreadPoolExecutor(8) as threads:
+            files = list(threads.map(build_pdf, [resume] * 24))
+    finally:
+        sys.setswitchinterval(normal_interval)
+
+    assert all(embedded_fonts(file) == alone for file in files)
 
 
 def test_text_longer_than_a_page_and_word_longer_than_a_line_are_complete() -> None:

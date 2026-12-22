@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from pathlib import Path
+from threading import Lock
 from xml.sax.saxutils import escape
 
 from reportlab.lib.colors import HexColor
@@ -21,6 +22,8 @@ REGULAR_FONT = TTFont("LiberationSans", FONTS_FOLDER / "LiberationSans-Regular.t
 BOLD_FONT = TTFont("LiberationSans-Bold", FONTS_FOLDER / "LiberationSans-Bold.ttf")
 registerFont(REGULAR_FONT)
 registerFont(BOLD_FONT)
+# The downloads share the fonts, and the library cannot use a font in two files at the same time.
+FONTS_IN_USE = Lock()
 
 TITLE_COLOR = HexColor("#0B1B5C")
 LINE_COLOR = HexColor("#D8E0EC")
@@ -29,6 +32,7 @@ LINE_COLOR = HexColor("#D8E0EC")
 FRAME_PADDING = 6
 MARGIN = 2.5 * cm - FRAME_PADDING
 
+# The leading is the 1.15 of Word, which multiplies the height of the font and not its size.
 BODY = ParagraphStyle(
     "Body",
     fontName=REGULAR_FONT.fontName,
@@ -78,7 +82,8 @@ def build_pdf(resume: AtsResume) -> bytes:
         subject="",
         lang="pt-BR",
     )
-    document.build(blocks)
+    with FONTS_IN_USE:
+        document.build(blocks)
     return file.getvalue()
 
 
