@@ -198,6 +198,30 @@ def test_permanent_error_fails_without_retrying(
     assert len(attempts_of(db, execution)) == 1
 
 
+def test_log_of_a_refused_write_identifies_the_failure_without_its_values(
+    db: Session, user: User, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def commit_a_repeated_email(context: ExecutionContext) -> None:
+        with context.step("only_step"):
+            context.db.add(
+                User(name="Trecho do currículo", email="ana@example.com", password_hash="unused")
+            )
+            context.db.commit()
+
+    flow = Flow(flow_type="test.refused", step_keys=("only_step",), run=commit_a_repeated_email)
+    monkeypatch.setitem(registry.FLOWS, flow.flow_type, flow)
+    execution = start(db, user, flow.flow_type)
+
+    run(db, execution)
+
+    assert "Trecho do currículo" not in caplog.text
+    assert "ana@example.com" not in caplog.text
+    assert f"Attempt 1 of execution {execution.id} failed (unexpected_error)" in caplog.text
+    assert "IntegrityError, UniqueViolation 23505, constraint users_email_key" in caplog.text
+    assert "in commit_a_repeated_email" in caplog.text
+    assert "Trecho do currículo" in attempts_of(db, execution)[0].error_detail
+
+
 def test_unexpected_exception_is_retried_with_a_generic_code(
     db: Session, user: User, monkeypatch: pytest.MonkeyPatch
 ) -> None:

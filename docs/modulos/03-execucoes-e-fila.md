@@ -68,7 +68,7 @@ sequenceDiagram
 5. Erros são retentáveis por padrão. Um `PermanentExecutionError` (por exemplo, entrada inválida ou currículo apagado) falha na hora, sem nova tentativa.
 6. O job carrega só o `execution_id`. O worker sempre relê o banco; se a execução já estiver em estado final, confirma o job e não faz nada (processar duas vezes não causa efeito duplicado).
 7. A pessoa só vê as próprias execuções. A de outra pessoa responde 404, inclusive no SSE.
-8. Para a pessoa, o erro aparece por `error_code` com texto definido no frontend. O detalhe técnico (`error_detail`, com a exceção) fica só no banco e no log, nunca na resposta.
+8. Para a pessoa, o erro aparece por `error_code` com texto definido no frontend. O detalhe técnico (`error_detail`, com a exceção inteira) fica só no banco, nunca na resposta nem no log, porque a mensagem pode citar o currículo ou a vaga. O log do worker traz o id da execução, o tipo do erro, o ponto do código e, numa recusa do Postgres, o código e a restrição; numa tentativa que falhou, também o número dela e o `error_code`.
 
 ## Dados
 
@@ -150,7 +150,7 @@ Toda rota que cria uma execução usa os mesmos textos, que servem para leitura 
 
 Organização no backend:
 - `app/integrations/queue/`: `job_queue.py` (interface `JobQueue` e o tipo `Job`) e `redis_job_queue.py` (implementação). É a fronteira externa trocável.
-- `app/modules/executions/`: `models.py`, `schemas.py`, `service.py` (ler e iniciar, usado pela API), `processing.py` (tentativas e recuperação, usado pelo worker), `flows.py` (`Flow`, `ExecutionContext` com `with context.step("reading_resume"):` e os tipos de erro), `registry.py` (catálogo `flow_type` -> fluxo), `notifier.py` (pub/sub), `job_handler.py` (trata um job: processa, agenda a nova tentativa, confirma), `events.py` (gerador do SSE), `dependencies.py` (fila e posse da execução) e `router.py`.
+- `app/modules/executions/`: `models.py`, `schemas.py`, `service.py` (ler e iniciar, usado pela API), `processing.py` (tentativas e recuperação, usado pelo worker), `flows.py` (`Flow`, `ExecutionContext` com `with context.step("reading_resume"):` e os tipos de erro), `registry.py` (catálogo `flow_type` -> fluxo), `notifier.py` (pub/sub), `error_logging.py` (o que do erro vai para o log), `job_handler.py` (trata um job: processa, agenda a nova tentativa, confirma), `events.py` (gerador do SSE), `dependencies.py` (fila e posse da execução) e `router.py`.
 - `app/worker.py`: o laço do worker, o heartbeat numa thread e o encerramento com Ctrl+C esperando o job atual terminar.
 
 ## Interface
