@@ -74,8 +74,8 @@ A tela de resultado mostra:
 ```mermaid
 flowchart LR
     A[Currículo ATS] --> B[Escolher um currículo<br/>confirmado ou enviar outro]
-    B --> C[Conferir os dados<br/>na revisão do módulo 5]
-    C --> E[Prévia]
+    B --> E[Prévia]
+    E <-.opcional.-> C[Editar os dados<br/>na revisão do módulo 5]
     E --> F[Baixar DOCX ou PDF]
     F -.opcional.-> G[Analisar uma vaga]
 ```
