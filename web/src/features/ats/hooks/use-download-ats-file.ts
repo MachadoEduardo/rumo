@@ -1,0 +1,21 @@
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { isSessionExpired } from "@/shared/lib/api-client";
+import { saveFile } from "@/shared/lib/save-file";
+
+import { downloadAtsDocx } from "../api";
+
+export function useDownloadAtsFile(resumeId: string) {
+  return useMutation({
+    mutationFn: () => downloadAtsDocx(resumeId),
+    // Here and not in the button, because the person may leave before the file arrives.
+    onSuccess: (file) => {
+      saveFile(file);
+      toast.success("Arquivo baixado.");
+    },
+    onError: (error) => {
+      if (!isSessionExpired(error)) toast.error(error.message);
+    },
+  });
+}

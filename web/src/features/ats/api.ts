@@ -1,5 +1,5 @@
 import { resumesQueryKey } from "@/features/resumes/api";
-import { apiRequest } from "@/shared/lib/api-client";
+import { apiDownload, apiRequest, type DownloadedFile } from "@/shared/lib/api-client";
 
 export type ContactField = "name" | "phone" | "email";
 
@@ -27,4 +27,8 @@ export function atsResumeQueryKey(resumeId: string) {
 
 export function fetchAtsResume(resumeId: string): Promise<AtsResume> {
   return apiRequest<AtsResume>(`/resumes/${encodeURIComponent(resumeId)}/ats`);
+}
+
+export function downloadAtsDocx(resumeId: string): Promise<DownloadedFile> {
+  return apiDownload(`/resumes/${encodeURIComponent(resumeId)}/ats/file?format=docx`);
 }

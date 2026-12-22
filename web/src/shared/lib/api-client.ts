@@ -49,7 +49,7 @@ type ApiRequestOptions = {
   body?: unknown;
 };
 
-export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+async function send(path: string, options: ApiRequestOptions = {}): Promise<Response> {
   const { body } = options;
   // The browser sets the content type of a form itself, with the boundary between its parts.
   const isJson = body !== undefined && !(body instanceof FormData);
@@ -68,10 +68,29 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   if (!response.ok) {
     throw await toApiError(response);
   }
+  return response;
+}
+
+export async function apiRequest<T>(path: string, options?: ApiRequestOptions): Promise<T> {
+  const response = await send(path, options);
   if (response.status === 204) {
     return undefined as T;
   }
   return (await response.json()) as T;
+}
+
+export type DownloadedFile = { name: string; content: Blob };
+
+export async function apiDownload(path: string): Promise<DownloadedFile> {
+  const response = await send(path);
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const encodedName = disposition.split("filename*=UTF-8''")[1] ?? "";
+  try {
+    return { name: decodeURIComponent(encodedName), content: await response.blob() };
+  } catch {
+    // The connection fell in the middle of the file.
+    throw new NetworkError();
+  }
 }
 
 /** The app is already on its way to the sign-in page, so this is not an error to show. */
