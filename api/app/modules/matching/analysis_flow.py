@@ -22,6 +22,7 @@ from app.core.config import get_settings
 from app.integrations.llm.llm_client import LlmInvalidResponseError
 from app.modules.executions.flows import ExecutionContext, Flow, PermanentExecutionError
 from app.modules.jobs.models import JobOpportunity, JobRequirement, RequirementUncertainty
+from app.modules.jobs.service import list_requirements, save_posting_analysis
 from app.modules.matching.models import (
     Classification,
     GapAnswer,
@@ -42,12 +43,12 @@ GAPS = (Classification.PARTIAL, Classification.MISSING)
 def analyze_match(context: ExecutionContext) -> None:
     with context.step("analyzing_job"):
         match = find_match(context)
-        if not job_requirements(context.db, match.job_id):
+        if not list_requirements(context.db, match.job_id):
             analyze_posting(context, match.job_id)
 
     with context.step("comparing_requirements"):
         match = find_match(context)
-        requirements = job_requirements(context.db, match.job_id)
+        requirements = list_requirements(context.db, match.job_id)
         resume = ParsedResume.model_validate(match.resume_content)
         assessment, problems = compare(context, requirements, resume)
 
@@ -62,16 +63,6 @@ def find_match(context: ExecutionContext) -> JobMatch:
     if match is None:
         raise PermanentExecutionError("The match was deleted", code="match_not_found")
     return match
-
-
-def job_requirements(db: Session, job_id: UUID) -> list[JobRequirement]:
-    """Removed ones included: the person can restore them, and the item has to exist."""
-    query = (
-        select(JobRequirement)
-        .where(JobRequirement.job_id == job_id)
-        .order_by(col(JobRequirement.position))
-    )
-    return list(db.exec(query))
 
 
 def analyze_posting(context: ExecutionContext, job_id: UUID) -> None:
@@ -93,20 +84,13 @@ def analyze_posting(context: ExecutionContext, job_id: UUID) -> None:
         for problem in problems
         if problem.code == RequirementUncertainty.JOB_QUOTE_NOT_FOUND
     }
-    job.title, job.company = analysis.title, analysis.company
-    context.db.add(job)
-    context.db.add_all(
-        JobRequirement(
-            job_id=job_id,
-            position=position,
-            uncertain_reason=(
-                RequirementUncertainty.JOB_QUOTE_NOT_FOUND
-                if requirement.source_quote in unfound_quotes
-                else None
-            ),
-            **requirement.model_dump(),
-        )
-        for position, requirement in enumerate(requirements)
+    save_posting_analysis(
+        context.db,
+        job,
+        title=analysis.title,
+        company=analysis.company,
+        requirements=requirements,
+        unfound_quotes=unfound_quotes,
     )
 
 

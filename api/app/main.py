@@ -7,6 +7,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.executions.error_handlers import ERROR_HANDLERS as EXECUTION_ERRORS
 from app.modules.executions.router import router as executions_router
 from app.modules.health.router import router as health_router
+from app.modules.jobs.error_handlers import ERROR_HANDLERS as JOB_ERRORS
 from app.modules.jobs.router import router as jobs_router
 from app.modules.matching.error_handlers import ERROR_HANDLERS as MATCHING_ERRORS
 from app.modules.matching.router import job_list_router
@@ -23,6 +24,7 @@ def create_app() -> FastAPI:
             **AUTH_ERRORS,
             **EXECUTION_ERRORS,
             **RESUME_ERRORS,
+            **JOB_ERRORS,
             **MATCHING_ERRORS,
         },
     )

@@ -109,6 +109,16 @@ def test_job_text_out_of_bounds_saves_nothing(
     assert count(db, JobOpportunity) == 0
 
 
+@pytest.mark.parametrize("length", [200, 15_000])
+def test_job_text_limits_do_not_count_the_spaces_around_it(
+    signed_in: TestClient, db: Session, resume_id: str, length: int
+) -> None:
+    response = create(signed_in, resume_id, job_description=f"  {'a' * length}\n")
+
+    assert response.status_code == 201
+    assert db.exec(select(JobOpportunity)).one().description == "a" * length
+
+
 def test_resume_has_to_be_confirmed(signed_in: TestClient, db: Session, resume_id: str) -> None:
     resume = db.get_one(Resume, uuid.UUID(resume_id))
     resume.confirmed_content = resume.confirmed_at = None
@@ -141,6 +151,18 @@ def test_queue_failure_leaves_no_row(signed_in: TestClient, db: Session, resume_
 
     assert (response.status_code, code(response)) == (503, "queue_unavailable")
     assert [count(db, model) for model in (JobOpportunity, JobMatch, AgentExecution)] == [0, 0, 0]
+
+
+def test_queue_failure_keeps_a_job_that_was_already_saved(
+    signed_in: TestClient, db: Session, resume_id: str
+) -> None:
+    first = analyzed(signed_in, db, resume_id)
+    app.dependency_overrides[get_job_queue] = BrokenQueue
+
+    response = create(signed_in, resume_id, job_id=first["job_id"])
+
+    assert (response.status_code, code(response)) == (503, "queue_unavailable")
+    assert [count(db, model) for model in (JobOpportunity, JobMatch, AgentExecution)] == [1, 1, 1]
 
 
 def test_only_a_failed_analysis_can_be_retried(
