@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import type { AtsFileFormat } from "../api";
 import { useDownloadAtsFile } from "../hooks/use-download-ats-file";
 
-/** Side by side at the bottom of small screens, where only the main one has room to say it all. */
+/** Side by side on small screens, where the second one shows only "PDF" for lack of room. */
 export function DownloadButtons({ resumeId }: { resumeId: string }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 lg:grid-cols-1 lg:gap-3">
@@ -20,6 +20,7 @@ export function DownloadButtons({ resumeId }: { resumeId: string }) {
 function DownloadButton({ resumeId, format }: { resumeId: string; format: AtsFileFormat }) {
   const { download, isDownloading } = useDownloadAtsFile(resumeId, format);
   const isMain = format === "docx";
+  const label = isDownloading ? "Baixando..." : `Baixar ${format.toUpperCase()}`;
 
   return (
     <Button
@@ -35,12 +36,10 @@ function DownloadButton({ resumeId, format }: { resumeId: string; format: AtsFil
       ) : (
         <Download aria-hidden="true" />
       )}
-      {isDownloading ? (
-        "Baixando..."
-      ) : (
-        <span>
-          <span className={isMain ? undefined : "max-lg:sr-only"}>Baixar </span>
-          {format.toUpperCase()}
+      <span className={isMain ? undefined : "max-lg:sr-only"}>{label}</span>
+      {!isMain && (
+        <span aria-hidden="true" className="lg:hidden">
+          PDF
         </span>
       )}
     </Button>
