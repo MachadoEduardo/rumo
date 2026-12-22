@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Logo } from "@/shared/components/brand/logo";
+import { Logo, LogoMark } from "@/shared/components/brand/logo";
 import { Button } from "@/shared/ui/button";
 
 import { Container } from "../components/container";
@@ -12,7 +12,7 @@ const focusRing = "focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible
 
 export function HeaderSection() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <header className="group/header sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <a
         href="#conteudo"
         className="sr-only rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
@@ -20,9 +20,15 @@ export function HeaderSection() {
         Pular para o conteúdo
       </a>
 
-      <Container className="flex h-16 items-center justify-between gap-4 xl:gap-6">
-        <Link href="/" className={`flex h-11 items-center rounded-lg ${focusRing}`}>
-          <Logo />
+      <Container className="flex h-16 items-center justify-between gap-2 sm:gap-4 xl:gap-6">
+        <Link
+          href="/"
+          aria-label="Rumo"
+          className={`flex h-11 items-center rounded-lg ${focusRing}`}
+        >
+          {/* On phones the name does not fit next to the button. */}
+          <LogoMark className="hidden max-sm:group-has-data-phone-cta/header:block" />
+          <Logo className="max-sm:group-has-data-phone-cta/header:hidden" />
         </Link>
 
         <nav aria-label="Seções" className="hidden lg:block">
