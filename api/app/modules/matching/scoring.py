@@ -14,6 +14,7 @@ CLASSIFICATION_VALUES = {
     Classification.PARTIAL: Decimal("0.5"),
     Classification.MISSING: Decimal(0),
 }
+WEIGHTS = {RequirementType.REQUIRED: Decimal(1), RequirementType.PREFERRED: Decimal("0.5")}
 GOOD_SCORE = 75
 AVERAGE_SCORE = 50
 
@@ -42,15 +43,9 @@ class ScorePart:
     total: Decimal
 
 
-Weights = Mapping[RequirementType, Decimal]
-
-
-def score_parts(
-    requirements: list[ScoredRequirement], weights: Weights
-) -> dict[RequirementType, ScorePart]:
+def score_parts(requirements: list[ScoredRequirement]) -> dict[RequirementType, ScorePart]:
     parts = {}
-    for requirement_type in RequirementType:
-        weight = weights[requirement_type]
+    for requirement_type, weight in WEIGHTS.items():
         values = [
             CLASSIFICATION_VALUES[r.classification]
             for r in requirements

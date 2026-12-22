@@ -7,14 +7,13 @@ from uuid import UUID
 from sqlmodel import Session, col, func, select
 
 from app.agents.resume_parser.contract import ParsedResume
-from app.core.config import get_settings
 from app.modules.executions.models import (
     ACTIVE_EXECUTION_STATUSES,
     AgentExecution,
     ExecutionStatus,
 )
 from app.modules.executions.service import describe_execution
-from app.modules.jobs.models import JobOpportunity, JobRequirement, RequirementType
+from app.modules.jobs.models import JobOpportunity, JobRequirement
 from app.modules.matching.evidence_source import evidence_source
 from app.modules.matching.models import JobMatch, JobMatchItem
 from app.modules.matching.schemas import (
@@ -30,7 +29,6 @@ from app.modules.matching.schemas import (
 )
 from app.modules.matching.scoring import (
     ScoredRequirement,
-    Weights,
     points_left,
     score_band,
     score_parts,
@@ -39,14 +37,6 @@ from app.modules.matching.scoring import (
 from app.modules.resumes.models import Resume
 
 Items = list[tuple[JobMatchItem, JobRequirement]]
-
-
-def score_weights() -> Weights:
-    settings = get_settings()
-    return {
-        RequirementType.REQUIRED: settings.score_required_weight,
-        RequirementType.PREFERRED: settings.score_preferred_weight,
-    }
 
 
 def status_of(execution_status: ExecutionStatus | None) -> MatchStatus:
@@ -86,7 +76,7 @@ def scored(item: JobMatchItem, requirement: JobRequirement) -> ScoredRequirement
 
 
 def score_of(items: Items) -> int | None:
-    return total_score(score_parts([scored(*pair) for pair in items], score_weights()))
+    return total_score(score_parts([scored(*pair) for pair in items]))
 
 
 def summaries(
@@ -182,7 +172,7 @@ def describe_match(db: Session, match: JobMatch) -> MatchDetail:
     )
     status = status_of(execution.status if execution else None)
     items = items_of(db, [match.id])[match.id]
-    parts = score_parts([scored(*pair) for pair in items], score_weights())
+    parts = score_parts([scored(*pair) for pair in items])
     score = total_score(parts)
     others = finished_matches_of_the_pair(db, match) if status == MatchStatus.DONE else []
     previous = next((other for other in others if other.created_at < match.created_at), None)
