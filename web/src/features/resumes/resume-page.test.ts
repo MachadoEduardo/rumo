@@ -10,7 +10,7 @@ import { forgetReview, keepReview } from "./review/kept-reviews";
 import { createDraft, removeItem } from "./review/review-draft";
 import { forgetSentResume, rememberSentResume } from "./sent-resume";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({}), usePathname: () => "" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 
 const alreadyRead: ResumeDetail = {
   id: "resume-1",

@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { CircleCheck, Loader2, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -46,8 +47,8 @@ type ReviewPageProps = {
   isConfirmed: boolean;
   /** Resolves with the content as it was saved. */
   save: (content: ResumeContent) => Promise<ResumeContent>;
-  /** Keeps the save button busy while the page after saving opens. */
-  isLeaving?: boolean;
+  /** Where to go once everything is saved. Without it, the person stays here. */
+  afterSaveHref: string | null;
   back: { href: string; label: string };
   /** Edits left unsaved in an earlier visit. */
   keptReview?: KeptReview;
@@ -73,13 +74,14 @@ export function ReviewPage({
   content,
   isConfirmed,
   save,
-  isLeaving = false,
+  afterSaveHref,
   back,
   keptReview,
   onUnsavedChange,
   focusTitle = false,
   confirmedBar,
 }: ReviewPageProps) {
+  const router = useRouter();
   const [draft, setDraft] = useState(() => keptReview?.draft ?? createDraft(content));
   const [savedDraft, setSavedDraft] = useState(keptReview?.savedDraft ?? draft);
   const [wasConfirmed, setWasConfirmed] = useState(isConfirmed);
@@ -87,13 +89,15 @@ export function ReviewPage({
   const addedItems = useRef(keptReview?.addedItems ?? 0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const saving = useMutation({ mutationFn: save });
-  const isSaving = saving.isPending || isLeaving;
   const [hasJustSaved, setHasJustSaved] = useState(false);
   const confirmedBarRef = useRef<HTMLDivElement>(null);
 
   const { sections, warnings } = draft;
   const hasChanges = sections !== savedDraft.sections;
   const canSave = !wasConfirmed || hasChanges;
+  // Whoever kept editing while it was being saved stays until that is saved too.
+  const isLeaving = afterSaveHref !== null && hasJustSaved && !hasChanges && !openDialog;
+  const isSaving = saving.isPending || isLeaving;
   const showsConfirmedBar = !canSave && !isSaving;
   useLeaveWarning(hasChanges);
   const offerUndo = useUndoToasts();
@@ -107,6 +111,10 @@ export function ReviewPage({
     window.scrollTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({ preventScroll: true });
   }, [focusTitle]);
+
+  useEffect(() => {
+    if (isLeaving) router.replace(afterSaveHref);
+  }, [isLeaving, afterSaveHref, router]);
 
   // The button that had the focus gave its place to the next step.
   useEffect(() => {
