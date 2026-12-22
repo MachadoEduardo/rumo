@@ -65,9 +65,49 @@ FULL_RESUME = parsed_resume(
     ],
 )
 
+# The text of the files, line by line.
+FULL_RESUME_LINES = [
+    "Ana Souza",
+    "Recife, PE | (81) 90000-0000 | ana.souza@example.com | https://linkedin.com/in/ana-exemplo",
+    "Resumo Profissional",
+    "Desenvolvedora backend com quatro anos de experiência em APIs e dados.",
+    "Habilidades",
+    "Técnicas: Python, FastAPI",
+    "Comportamentais: Comunicação, Organização",
+    "Experiência Profissional",
+    "Desenvolvedora Backend (03/2022 – Atual)",
+    "Loja Exemplo",
+    "Criou a API de pedidos usada por três sistemas internos.",
+    "Reduziu o tempo de geração dos relatórios de vendas.",
+    "Estagiária de Desenvolvimento (01/2021 – 02/2022)",
+    "Empresa Fictícia",
+    "Automatizou a conferência diária de cadastros.",
+    "Projetos",
+    "Agenda Aberta",
+    "Aplicação web para marcar consultas.",
+    "Tecnologias: TypeScript, Next.js",
+    "https://github.com/ana-exemplo/agenda",
+    "Formação Acadêmica",
+    "Bacharelado em Ciência da Computação (2018 – 2022)",
+    "Universidade Exemplo",
+    "Certificações",
+    "Fundamentos de Nuvem – Instituto Exemplo (2023)",
+    "Scrum",
+    "Idiomas",
+    "Inglês: avançado",
+    "Espanhol",
+]
+
 
 def sections_of(**content: Any) -> list[AtsSection]:
     return build_ats_resume(parsed_resume(**content)).sections
+
+
+def test_letter_and_accent_written_apart_become_one_character() -> None:
+    """Texts copied from some PDFs come like this, and the fonts misplace the accent."""
+    [section] = sections_of(summary="Estagia\u0301ria em operac\u0327o\u0303es")
+
+    assert section.entries[0].paragraphs == ["Estagi\u00e1ria em opera\u00e7\u00f5es"]
 
 
 def test_full_resume_follows_the_example_of_the_specification() -> None:
