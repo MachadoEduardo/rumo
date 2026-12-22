@@ -1,10 +1,13 @@
 import pytest
 from sqlmodel import Session
 
+from app.agents.matching.contract import RequirementAssessment
 from app.modules.executions.models import AgentExecution, ExecutionStatus
 from app.modules.executions.processing import process_execution
 from app.modules.executions.service import describe_execution
 from app.modules.jobs.models import JobOpportunity
+from app.modules.matching import analysis_flow
+from app.modules.matching.result_rules import ItemResult, apply_rules
 from tests.match_helpers import ScriptedLlmClient, new_match, run_match, saved_items
 
 JOB_TEXT = "Vaga de desenvolvimento. Python é essencial. Docker é um diferencial."
@@ -195,3 +198,19 @@ def test_match_deleted_before_the_worker_takes_it(db: Session) -> None:
     execution = db.get_one(AgentExecution, execution_id)
     assert describe_execution(db, execution).error_code == "match_not_found"
     assert llm.requests == []
+
+
+def test_failure_while_saving_leaves_no_items(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail_on_docker(assessment: RequirementAssessment, *rest: object) -> ItemResult:
+        if assessment.position == 1:
+            raise RuntimeError("Unexpected")
+        return apply_rules(assessment, *rest)
+
+    monkeypatch.setattr(analysis_flow, "apply_rules", fail_on_docker)
+    match = new_match(db, RESUME, JOB_TEXT)
+
+    execution = run_match(db, match, ScriptedLlmClient(ANALYSIS, ASSESSMENT))
+
+    assert execution.status == ExecutionStatus.RETRY_SCHEDULED
+    assert describe_execution(db, execution).steps[-1].status == "failed"
+    assert saved_items(db, match) == []

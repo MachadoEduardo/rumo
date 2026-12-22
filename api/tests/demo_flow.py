@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 
 from app.core.config import get_settings
-from app.modules.executions.flows import ExecutionContext, Flow, RetryableExecutionError
+from app.modules.executions.flows import ExecutionContext, ExecutionError, Flow
 from tests.demo_llm import extract_demo_requirements
 
 logger = logging.getLogger(__name__)
@@ -18,7 +18,7 @@ def analyze_demo_job(context: ExecutionContext, should_fail: Callable[[int], boo
     result = extract_demo_requirements(context.llm, get_settings().llm_model)
     logger.info("Demo job has %d requirements", len(result.requirements))
     if should_fail(context.attempt_number):
-        raise RetryableExecutionError("Simulated temporary failure", code="demo_simulated_failure")
+        raise ExecutionError("Simulated temporary failure", code="demo_simulated_failure")
 
 
 def run_demo_steps(context: ExecutionContext, should_fail: Callable[[int], bool]) -> None:
