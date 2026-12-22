@@ -279,4 +279,5 @@ A partir do resultado, o arquivo usa os dados confirmados atuais, e não a cópi
 - Caractere que a Liberation Sans não tem, como emoji ou ideograma, vira um espaço no PDF, para não juntar as palavras vizinhas, e fica fora da comparação do teste. No DOCX ele permanece.
 - Sem Arial no computador, o editor de texto troca a fonte do DOCX por outra parecida.
 - As edições não salvas só são percebidas na mesma aba, porque ficam em memória (módulo 5).
+- Se o envio é recusado porque outra leitura está em andamento, o link "Acompanhar" abre essa leitura sem o caminho de volta: depois de confirmar, a pessoa fica na revisão.
 - A leitura correta por um ATS de verdade não é testada: a conferência é a extração do texto.

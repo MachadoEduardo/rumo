@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 ContactField = Literal["name", "phone", "email"]
+FormattingIssue = Literal["tables", "columns", "text_boxes"]
 
 
 class AtsEntry(BaseModel):
@@ -31,3 +32,9 @@ class AtsResume(BaseModel):
     contact: list[str]
     sections: list[AtsSection]
     missing_contact: list[ContactField]
+
+
+class FormattingReport(BaseModel):
+    """Only what was found. An empty list does not prove that the file is easy to read."""
+
+    issues: list[FormattingIssue]

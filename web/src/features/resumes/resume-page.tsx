@@ -11,6 +11,7 @@ import { ResumeImport } from "./components/resume-import";
 import { ReviewPreview } from "./components/review-preview";
 import { useConfirmResume, useResume } from "./hooks/use-resumes";
 import type { ResumeContent } from "./resume-content";
+import { backLinkTo, resumeReturnPath } from "./return-path";
 import { keepReview, type KeptReview, keptReviewOf } from "./review/kept-reviews";
 import { ReviewPage } from "./review/review-page";
 import { forgetSentResume, wasJustSent } from "./sent-resume";
@@ -28,11 +29,13 @@ export function ResumePageSkeleton() {
 
 type ResumePageProps = {
   resumeId: string;
+  /** The section the person came from, which gets them back after saving. */
+  returnPath: string | null;
   /** Takes the place of the save bar once the data is confirmed. */
   confirmedBar: ReactNode;
 };
 
-export function ResumePage({ resumeId, confirmedBar }: ResumePageProps) {
+export function ResumePage({ resumeId, returnPath, confirmedBar }: ResumePageProps) {
   const query = useResume(resumeId);
   const confirming = useConfirmResume(resumeId);
   const [hasFollowedImport, setHasFollowedImport] = useState(() => wasJustSent(resumeId));
@@ -70,6 +73,9 @@ export function ResumePage({ resumeId, confirmedBar }: ResumePageProps) {
 
   const isRead = resume.status === "ready_for_review" || resume.status === "confirmed";
   const content = resume.confirmed_content ?? resume.extraction;
+  const afterSaveHref = resumeReturnPath(returnPath, resumeId);
+  const isConfirmed = resume.status === "confirmed";
+  const back = backLinkTo(isConfirmed ? afterSaveHref : returnPath);
 
   async function openReview() {
     setWantsReview(true);
@@ -87,15 +93,23 @@ export function ResumePage({ resumeId, confirmedBar }: ResumePageProps) {
   }
 
   if (!isRead || !content || (hasFollowedImport && !wantsReview)) {
-    return <ResumeImport resume={resume} onReview={() => void openReview()} />;
+    return (
+      <ResumeImport
+        resume={resume}
+        onReview={() => void openReview()}
+        back={back}
+        returnPath={returnPath}
+      />
+    );
   }
   return (
     <ReviewPage
       title={resume.title}
       content={content}
-      isConfirmed={resume.status === "confirmed"}
+      isConfirmed={isConfirmed}
       save={save}
-      backHref="/curriculos"
+      afterSaveHref={afterSaveHref}
+      back={back}
       keptReview={keptReviewOf(resumeId)}
       onUnsavedChange={keepUnsaved}
       focusTitle={wantsReview}

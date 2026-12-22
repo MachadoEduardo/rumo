@@ -30,11 +30,11 @@ describe("AtsChoicePage", () => {
       resume("new", "confirmed", "2026-02-01T12:00:00Z"),
     ]);
 
-    expect(links).toEqual(["/ats/new", "/ats/old"]);
+    expect(links).toEqual(["/ats/new", "/ats/old", "/curriculos/novo?volta=%2Fats"]);
   });
 
   it("asks for the choice even with a single one", () => {
-    expect(linksOf([resume("only", "confirmed", "2026-01-01T12:00:00Z")])).toEqual(["/ats/only"]);
+    expect(linksOf([resume("only", "confirmed", "2026-01-01T12:00:00Z")])).toContain("/ats/only");
   });
 
   it.each([
@@ -43,14 +43,14 @@ describe("AtsChoicePage", () => {
       title: "Falta conferir seu currículo",
       text: "Confirme os dados que o Rumo leu. O arquivo em formato ATS é feito com eles.",
       action: "Revisar dados",
-      href: "/curriculos/a",
+      href: "/curriculos/a?volta=%2Fats",
     },
     {
       resumes: [resume("a", "importing")],
       title: "Seu currículo ainda está sendo lido",
       text: "Quando a leitura terminar, confira os dados para baixar o arquivo.",
       action: "Acompanhar a leitura",
-      href: "/curriculos/a",
+      href: "/curriculos/a?volta=%2Fats",
     },
     {
       resumes: [resume("a", "import_failed")],
@@ -64,7 +64,7 @@ describe("AtsChoicePage", () => {
       title: "Envie um currículo primeiro",
       text: "O arquivo em formato ATS é feito com os dados que você conferir.",
       action: "Enviar currículo",
-      href: "/curriculos/novo",
+      href: "/curriculos/novo?volta=%2Fats",
     },
   ])("without a confirmed one, shows: $title", ({ resumes, title, text, action, href }) => {
     const markup = markupOf(resumes);
