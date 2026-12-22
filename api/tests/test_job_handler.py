@@ -29,6 +29,7 @@ WORKER = "worker-a"
 READY_KEY = "rumo:queue:test:ready"
 DELAYED_KEY = "rumo:queue:test:delayed"
 PROCESSING_KEY = f"rumo:queue:test:processing:{WORKER}"
+RESUME_EXCERPT = "Trecho do currículo"
 
 
 def ignore(execution_id: UUID) -> None:
@@ -115,6 +116,33 @@ def test_infrastructure_failure_puts_the_job_back_shortly(
 
     assert redis_client.llen(PROCESSING_KEY) == 0
     assert scheduled_in_seconds(redis_client) == [pytest.approx(5, abs=1)]
+
+
+@contextmanager
+def database_failing_with_values() -> Iterator[Session]:
+    values = {"text": RESUME_EXCERPT}
+    raise OperationalError("UPDATE", values, Exception(RESUME_EXCERPT))
+    yield
+
+
+def test_log_of_an_infrastructure_failure_has_no_values(
+    db: Session, queue: RedisJobQueue, user: User, caplog: pytest.LogCaptureFixture
+) -> None:
+    execution, reserved = start_and_reserve(db, queue, user, "demo.success")
+
+    handle_job(queue, WORKER, reserved, database_failing_with_values, ignore, FakeLlmClient())
+
+    assert RESUME_EXCERPT not in caplog.text
+    assert f"Infrastructure failure on execution {execution.id}: OperationalError" in caplog.text
+
+
+def test_log_of_a_failed_recovery_has_no_values(
+    queue: RedisJobQueue, caplog: pytest.LogCaptureFixture
+) -> None:
+    recover_jobs(queue, WORKER, database_failing_with_values)
+
+    assert RESUME_EXCERPT not in caplog.text
+    assert "Could not look for executions without a job: OperationalError" in caplog.text
 
 
 def test_job_survives_redis_failing_while_the_retry_is_scheduled(

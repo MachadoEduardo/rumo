@@ -12,6 +12,7 @@ from sqlmodel import Session, col, select
 
 from app.integrations.llm.llm_client import LlmClient
 from app.integrations.queue.job_queue import Job, JobQueue
+from app.modules.executions.error_logging import describe_error
 from app.modules.executions.flows import (
     ExecutionContext,
     Flow,
@@ -120,7 +121,11 @@ def record_failure(
     notify: Notifier,
 ) -> ProcessResult:
     logger.warning(
-        "Attempt %s of execution %s failed", attempt.number, execution.id, exc_info=error
+        "Attempt %s of execution %s failed (%s): %s",
+        attempt.number,
+        execution.id,
+        error_code_of(error),
+        describe_error(error),
     )
     attempt.status = AttemptStatus.FAILED
     attempt.error_code = error_code_of(error)

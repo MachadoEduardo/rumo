@@ -23,6 +23,7 @@ from app.core.redis import create_redis_client
 from app.integrations.llm.build import build_llm_client
 from app.integrations.queue.job_queue import JobQueue
 from app.integrations.queue.redis_job_queue import RedisJobQueue
+from app.modules.executions.error_logging import describe_error
 from app.modules.executions.job_handler import handle_job, recover_jobs
 from app.modules.executions.notifier import redis_notifier
 
@@ -92,8 +93,9 @@ def run_worker() -> None:
                     continue
                 logger.info("Running execution %s", reserved.job.execution_id)
                 handle_job(queue, worker_id, reserved, open_session, notify, llm)
-            except RedisError:
-                logger.exception("Redis unavailable, trying again shortly")
+            except RedisError as error:
+                # The full exception would also bring the database error it may have interrupted.
+                logger.error("Redis unavailable, trying again shortly: %s", describe_error(error))
                 stopping.wait(REDIS_DOWN_PAUSE.total_seconds())
     finally:
         stopping.set()
