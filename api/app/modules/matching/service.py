@@ -8,23 +8,13 @@ from app.integrations.queue.job_queue import JobQueue
 from app.modules.executions.models import AgentExecution, ExecutionStatus
 from app.modules.executions.service import QueueUnavailableError, start_execution
 from app.modules.jobs.models import JobOpportunity
+from app.modules.jobs.service import add_job, delete_job
 from app.modules.matching.analysis_flow import GAPS, MATCH_ANALYZE
 from app.modules.matching.models import GapAnswer, JobMatch, JobMatchItem
 from app.modules.resumes.models import Resume
 
-MIN_JOB_TEXT_LENGTH = 200
-MAX_JOB_TEXT_LENGTH = 15_000
-
 
 class ResumeNotConfirmedError(Exception):
-    pass
-
-
-class JobTextTooShortError(Exception):
-    pass
-
-
-class JobTextTooLongError(Exception):
     pass
 
 
@@ -34,15 +24,6 @@ class MatchNotFailedError(Exception):
 
 class NotAGapError(Exception):
     """Only a partial or missing requirement takes an answer."""
-
-
-def check_job_text(text: str) -> str:
-    trimmed = text.strip()
-    if len(trimmed) < MIN_JOB_TEXT_LENGTH:
-        raise JobTextTooShortError
-    if len(trimmed) > MAX_JOB_TEXT_LENGTH:
-        raise JobTextTooLongError
-    return trimmed
 
 
 def find_user_match(db: Session, user_id: UUID, match_id: UUID) -> JobMatch | None:
@@ -64,10 +45,9 @@ def create_match(
     after it. If the queue fails, what was created here is removed."""
     if resume.confirmed_content is None or resume.confirmed_at is None:
         raise ResumeNotConfirmedError
-    new_job = None
+    is_new_job = job is None
     if job is None:
-        description = check_job_text(job_text or "")
-        job = new_job = JobOpportunity(user_id=resume.user_id, description=description)
+        job = add_job(db, resume.user_id, job_text or "")
     execution = AgentExecution(user_id=resume.user_id, flow_type=MATCH_ANALYZE)
     match = JobMatch(
         job_id=job.id,
@@ -76,13 +56,16 @@ def create_match(
         resume_content=resume.confirmed_content,
         resume_confirmed_at=resume.confirmed_at,
     )
-    db.add_all([row for row in (new_job, match) if row is not None])
+    db.add(match)
     try:
         start_execution(db, queue, execution)
     except QueueUnavailableError:
         # A new job takes its match along; deleting both would race the database's cascade.
-        db.delete(new_job or match)
-        db.commit()
+        if is_new_job:
+            delete_job(db, job)
+        else:
+            db.delete(match)
+            db.commit()
         raise
     return match
 

@@ -260,12 +260,12 @@ Em `GET /matches/{id}`:
 O achado da D-122 não muda o contrato da execução: quando a etapa `analyzing_job` termina, a tela busca `GET /matches/{id}`, que já traz cargo, empresa e `requirement_count`.
 
 Organização no backend:
-- `app/modules/jobs/`: `router.py`, `service.py`, `models.py`, `schemas.py`.
+- `app/modules/jobs/`: `router.py`, `service.py` (valida o texto, cria a vaga, grava e lista os requisitos), `models.py`, `schemas.py`.
 - `app/modules/matching/`: os mesmos quatro, `analysis_flow.py` (o fluxo), `scoring.py` (nota, faixa e pontos), `experience_time.py` (soma de períodos) e `result_rules.py` (regras 11, 12 e 20).
 - `app/agents/orchestrator.py`: `run_checked`.
 - `app/agents/job_analyst/` e `app/agents/matching/`: `agent.py`, `prompts.py`, `contract.py` e `checks.py`.
 
-`matching` lê as tabelas de `resumes` e `jobs`. No sentido contrário, os services de `resumes` e `jobs` só usam `matching/links.py`, que conta as análises ligadas e apaga as execuções delas, sem importar os outros módulos. `GET /jobs` é respondida por `matching`, porque mostra o estado e a nota da análise.
+`matching` lê as tabelas de `resumes` e `jobs`, e cria ou altera vagas e requisitos só pelas funções de `jobs/service.py`. No sentido contrário, os services de `resumes` e `jobs` só usam `matching/links.py`, que conta as análises ligadas e apaga as execuções delas, sem importar os outros módulos. `GET /jobs` é respondida por `matching`, porque mostra o estado e a nota da análise.
 
 ## Agentes e contratos
 
