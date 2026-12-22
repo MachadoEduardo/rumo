@@ -5,6 +5,9 @@ export const ATS_PATH = "/ats";
 
 export type AtsFileFormat = "docx" | "pdf";
 
+/** What some screening systems read out of order in the uploaded file. */
+export type FormattingIssue = "tables" | "columns" | "text_boxes";
+
 export type ContactField = "name" | "phone" | "email";
 
 /** Always drawn in the same order: title with period, subtitle, bullets and paragraphs. */
@@ -31,6 +34,16 @@ export function atsResumeQueryKey(resumeId: string) {
 
 export function fetchAtsResume(resumeId: string): Promise<AtsResume> {
   return apiRequest<AtsResume>(`/resumes/${encodeURIComponent(resumeId)}/ats`);
+}
+
+export function formattingIssuesQueryKey(resumeId: string) {
+  return [...resumesQueryKey, "formatting", resumeId] as const;
+}
+
+export async function fetchFormattingIssues(resumeId: string): Promise<FormattingIssue[]> {
+  const path = `/resumes/${encodeURIComponent(resumeId)}/formatting`;
+  const report = await apiRequest<{ issues: FormattingIssue[] }>(path);
+  return report.issues;
 }
 
 export function downloadAtsFile(resumeId: string, format: AtsFileFormat): Promise<DownloadedFile> {

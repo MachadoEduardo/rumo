@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
-import { renderToString } from "react-dom/server";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { resumeQueryKey } from "@/features/resumes/api";
@@ -8,16 +8,24 @@ import { resumeWithoutWarnings } from "@/features/resumes/resume-samples.test-da
 import { forgetReview, keepReview } from "@/features/resumes/review/kept-reviews";
 import { createDraft, removeItem } from "@/features/resumes/review/review-draft";
 
-import { atsResumeQueryKey, type AtsResume } from "./api";
+import {
+  type AtsResume,
+  atsResumeQueryKey,
+  type FormattingIssue,
+  formattingIssuesQueryKey,
+} from "./api";
 import { AtsScreen } from "./ats-screen";
 
 const preview: AtsResume = { name: "Ana Souza", contact: [], sections: [], missing_contact: [] };
 
-function openPreview(): string {
+type Answers = { missing?: AtsResume["missing_contact"]; issues?: FormattingIssue[] };
+
+function openPreview({ missing = [], issues }: Answers = {}): string {
   const client = new QueryClient();
-  client.setQueryData(atsResumeQueryKey("resume-1"), preview);
+  client.setQueryData(atsResumeQueryKey("resume-1"), { ...preview, missing_contact: missing });
   client.setQueryData(resumeQueryKey("resume-1"), { title: "curriculo-ana" });
-  return renderToString(
+  if (issues) client.setQueryData(formattingIssuesQueryKey("resume-1"), issues);
+  return renderToStaticMarkup(
     createElement(
       QueryClientProvider,
       { client },
@@ -50,5 +58,37 @@ describe("opening the preview after leaving a review", () => {
     leaveUnsavedReview("resume-2");
 
     expect(openPreview()).not.toContain("Há alterações que você ainda não salvou.");
+  });
+});
+
+describe("formatting notice of the preview", () => {
+  it("tells what was found in the uploaded file", () => {
+    const screen = openPreview({ issues: ["tables", "columns"] });
+
+    expect(screen).toContain("O arquivo que você enviou tem tabelas e colunas.");
+    expect(screen).toContain("1 aviso antes de baixar");
+  });
+
+  it("is counted together with the missing contact", () => {
+    const screen = openPreview({ missing: ["phone"], issues: ["tables"] });
+
+    expect(screen).toContain("Falta seu telefone.");
+    expect(screen).toContain("O arquivo que você enviou tem tabelas.");
+    expect(screen).toContain("2 avisos antes de baixar");
+  });
+
+  it("says nothing when nothing was found", () => {
+    const screen = openPreview({ issues: [] });
+
+    expect(screen).toContain("Ana Souza");
+    expect(screen).not.toContain("antes de baixar");
+    expect(screen).not.toContain("O arquivo que você enviou");
+  });
+
+  it("does not hold the preview while there is no answer", () => {
+    const screen = openPreview({});
+
+    expect(screen).toContain("Ana Souza");
+    expect(screen).not.toContain("antes de baixar");
   });
 });

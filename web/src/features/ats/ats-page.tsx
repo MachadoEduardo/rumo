@@ -5,11 +5,12 @@ import { BackLink } from "@/shared/components/back-link";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { ATS_PATH, type AtsResume } from "./api";
-import { AtsNotice } from "./components/ats-notice";
+import { ATS_PATH, type AtsResume, type FormattingIssue } from "./api";
+import { AtsNotice, type Notice } from "./components/ats-notice";
 import { DownloadButtons } from "./components/download-buttons";
 import { ResumeSheet } from "./components/resume-sheet";
 import { contactNoticeText } from "./contact-notice-text";
+import { formattingNoticeText } from "./formatting-notice-text";
 
 const layoutClasses =
   "mt-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8";
@@ -23,6 +24,7 @@ type AtsPageProps = {
   resumeTitle: string | undefined;
   editHref: string;
   hasUnsavedEdits: boolean;
+  formattingIssues: FormattingIssue[];
 };
 
 export function AtsPage({
@@ -31,8 +33,9 @@ export function AtsPage({
   resumeTitle,
   editHref,
   hasUnsavedEdits,
+  formattingIssues,
 }: AtsPageProps) {
-  const notices: { message: string; action: string }[] = [];
+  const notices: Notice[] = [];
   if (hasUnsavedEdits) {
     notices.push({
       message: "Há alterações que você ainda não salvou.",
@@ -40,6 +43,9 @@ export function AtsPage({
     });
   }
   if (resume.missing_contact.length > 0) notices.push(contactNoticeText(resume.missing_contact));
+  if (formattingIssues.length > 0) {
+    notices.push({ message: formattingNoticeText(formattingIssues) });
+  }
   const formatTip = (
     <p className="text-sm leading-5 text-muted-foreground">
       A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF.
