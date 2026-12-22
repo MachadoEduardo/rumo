@@ -5,6 +5,7 @@ import { ExecutionProgress } from "@/shared/executions/components/execution-prog
 import type { StreamConnection } from "@/shared/executions/hooks/use-execution-stream";
 
 import { resumeImportCopy } from "../import-copy";
+import { withReturnPath } from "../return-path";
 import { ReviewPreview } from "./review-preview";
 
 type ResumeImportProgressProps = {
@@ -15,6 +16,7 @@ type ResumeImportProgressProps = {
   onRetry: () => void;
   isRetrying?: boolean;
   onReview: () => void;
+  returnPath: string | null;
 };
 
 export function ResumeImportProgress({
@@ -25,6 +27,7 @@ export function ResumeImportProgress({
   onRetry,
   isRetrying,
   onReview,
+  returnPath,
 }: ResumeImportProgressProps) {
   return (
     <div className="grid gap-8">
@@ -37,7 +40,10 @@ export function ResumeImportProgress({
         isRetrying={isRetrying}
         failureAction={
           execution.error_code === "resume_no_text"
-            ? { label: "Enviar outro arquivo", href: "/curriculos/novo" }
+            ? {
+                label: "Enviar outro arquivo",
+                href: withReturnPath("/curriculos/novo", returnPath),
+              }
             : undefined
         }
         successAction={{ label: "Revisar dados", onClick: onReview }}

@@ -1,6 +1,8 @@
 import { resumesQueryKey } from "@/features/resumes/api";
 import { apiDownload, apiRequest, type DownloadedFile } from "@/shared/lib/api-client";
 
+export const ATS_PATH = "/ats";
+
 export type AtsFileFormat = "docx" | "pdf";
 
 export type ContactField = "name" | "phone" | "email";

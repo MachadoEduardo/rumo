@@ -1,18 +1,13 @@
 import Link from "next/link";
 
-import type { ContactField } from "../api";
-import { contactNoticeText } from "../contact-notice-text";
+type AtsNoticeProps = { message: string; action: string; href: string };
 
-type ContactNoticeProps = { missing: ContactField[]; editHref: string };
-
-export function ContactNotice({ missing, editHref }: ContactNoticeProps) {
-  const { message, action } = contactNoticeText(missing);
-
+export function AtsNotice({ message, action, href }: AtsNoticeProps) {
   return (
     <div className="text-sm leading-5 font-medium">
       <p>{message}</p>
       <Link
-        href={editHref}
+        href={href}
         className="-mb-2 inline-flex min-h-11 items-center rounded-lg font-semibold underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
       >
         {action}
