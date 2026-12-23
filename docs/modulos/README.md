@@ -74,7 +74,7 @@ Preenchido após a implementação: onde está cada parte, decisões pouco óbvi
 | 4 | Provedor de LLM | [04-provedor-de-llm.md](04-provedor-de-llm.md) (concluído) |
 | 5 | Currículos | [05-curriculos.md](05-curriculos.md) (concluído) |
 | 6 | Vagas e matching | [06-vagas-e-matching.md](06-vagas-e-matching.md) (concluído) |
-| 7 | Avaliação | a criar |
+| 7 | Avaliação | [07-avaliacao.md](07-avaliacao.md) (aprovado) |
 | 8 | Currículo ATS | [08-curriculo-ats.md](08-curriculo-ats.md) (concluído) |
 
 O [onboarding](onboarding.md) foi adiado para a fase de carreira (D-100).

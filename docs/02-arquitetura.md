@@ -134,9 +134,9 @@ Não há uma camada de repositório genérica. Se uma consulta ficar complexa ou
 
 Escopo mínimo da fila manual (D-023): listas do Redis no padrão produtor/consumidor, worker em espera bloqueante, lista de "em processamento" para não perder jobs se o worker cair, e o status oficial sempre no banco. Uma biblioteca pronta só substitui a implementação se trouxer ganho real (D-016).
 
-## Provedor de LLM sem custo
+## Provedor de LLM
 
-O projeto não usa serviço pago no desenvolvimento (D-040). O dia a dia e os testes usam respostas gravadas; execuções reais usam o plano gratuito do Gemini (D-036, D-071). Detalhes em [04 — Provedor de LLM](modulos/04-provedor-de-llm.md).
+O dia a dia e os testes usam respostas gravadas; execuções reais usam o plano gratuito do Gemini (D-036, D-071). O módulo 7 compara o Gemini com dois modelos pagos de custo muito baixo, dentro do limite da D-040, e adota o vencedor (D-175). A interface serve para qualquer provedor (D-179), e toda chamada paga passa por limites de uso (D-180). Detalhes em [04 — Provedor de LLM](modulos/04-provedor-de-llm.md).
 
 **Regra de dados:** planos gratuitos podem usar o conteúdo enviado para treinar modelos. Só currículos **fictícios ou anonimizados** vão para provedores externos.
 
