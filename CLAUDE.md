@@ -32,7 +32,7 @@ A documentação está em `docs/` e começa por `docs/README.md`; as decisões, 
 
 ## Restrição de custo
 
-Nenhum serviço pago durante o desenvolvimento. A infraestrutura roda no Docker Compose (Postgres, Redis, SeaweedFS). Testes nunca chamam um provedor real de LLM, e só currículos fictícios ou anonimizados vão para provedores externos.
+Nenhum serviço pago durante o desenvolvimento, exceto a API do modelo de linguagem, com crédito pré-pago de até US$ 5 por provedor (D-040). A infraestrutura roda no Docker Compose (Postgres, Redis, SeaweedFS). Testes nunca chamam um provedor real de LLM, e só currículos fictícios ou anonimizados vão para provedores externos.
 
 ## Arquitetura
 

@@ -34,7 +34,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-029 | Ordem de construção do MVP 1: infraestrutura primeiro |
 | D-038 | Código e nomes em inglês; documentação, interface e mensagens de commit em português do Brasil |
 | D-039 | Trabalho por módulo: a especificação é aprovada antes do código, e cada tela nova passa por protótipo aprovado, comparação com o protótipo e teste manual ([fluxo](modulos/README.md#fluxo-de-trabalho-por-módulo)) |
-| D-040 | Custo zero no desenvolvimento: nenhum serviço pago |
+| D-040 | Custo próximo de zero no desenvolvimento: nenhum serviço pago. A exceção é a API do modelo de linguagem, com crédito pré-pago de até US$ 5 por provedor e sem recarga automática. Motivo: há modelos pagos que custam centavos por mil análises e não treinam com o conteúdo, ao contrário do plano gratuito do Gemini |
 | D-041 | Sem emojis no projeto (código, documentação e interface); comentários só quando o código não se explica sozinho |
 | D-087 | Simplicidade de MVP: uma corrida ou falha só ganha código se acontecer no uso real ou se causar perda de dados ou bloqueio da pessoa. As demais ficam anotadas no documento do módulo como limite conhecido |
 | D-097 | `docs/` contém só o que orienta o trabalho. Serve a agentes de IA e a quem clona ou avalia o projeto, sem informação pessoal |
@@ -104,15 +104,15 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-018 | Quality Validator devolve o resultado para correção |
 | D-021 | Pesos do score por tipo e, se a avaliação justificar, por categoria do requisito. Os valores estão na D-108 |
 | D-022 | No máximo uma tentativa de correção por agente |
-| D-024 | Modelo de cada agente escolhido por benchmark, entre os disponíveis sem custo |
-| D-025 | Conjunto de avaliação com currículos fictícios, reais anonimizados, vagas fictícias baseadas em vagas reais e datasets públicos |
+| D-024 | Modelo escolhido por benchmark, entre os gratuitos e os de custo muito baixo (D-175) |
+| D-025 | Conjunto de avaliação com currículos e vagas fictícios, estas baseadas em vagas reais. Currículos reais anonimizados e bases públicas ficam fora do MVP 1: anonimizar sem estragar o layout é trabalhoso, e as bases costumam estar em inglês |
 | D-026 | Leitura de documentos: comparar extração de texto com envio direto do arquivo |
 | D-089 | No módulo Currículos, só a leitura por texto (`pypdf` e `python-docx`) estruturado pelo LLM. O envio direto do arquivo ao modelo vai para o módulo Avaliação, onde as duas são comparadas (D-026) |
 | D-094 | Datas do currículo aceitam `AAAA-MM` ou só `AAAA`. Muitos currículos trazem só o ano na formação, e o Parser não pode inventar o mês. Na revisão, o mês é opcional; no cálculo de tempo de experiência (módulo 6), o ano sem mês é aproximado |
 | D-095 | A evidência de cada competência (experiência, projeto, formação ou só listada, nesta prioridade) é calculada em código, procurando o nome no texto. Nas gravações, o modelo marcou a mais com um prompt e a menos com outro. Precisa ser recalculada quando a revisão mudar o conteúdo |
 | D-096 | O contrato do Resume Parser ganha `projects`: nome, descrição, tecnologias e link. Para júnior e transição de carreira, projetos são a principal evidência. Um currículo fictício de júnior com projetos entra nos exemplos |
 | D-101 | Quarta classe de requisito, `not_assessable` ("não dá para avaliar pelo currículo"), fora do cálculo da nota e mostrada à parte. Só para requisitos comportamentais e de disponibilidade, nunca para técnicos, de formação ou de idioma |
-| D-102 | Os 6 primeiros pares de currículo e vaga (3 de Tecnologia e 3 de Dados), com gabarito humano, ficam prontos antes de o Matching Agent ser escrito |
+| D-102 | Os 6 primeiros pares de currículo e vaga (3 de Tecnologia e 3 de Dados), com gabarito humano, ficam prontos antes de o Matching Agent ser escrito. O gabarito dos pares seguintes segue a D-177 |
 | D-103 | Uma tela única, "Nova análise": escolher o currículo e colar o texto da vaga. O Rumo extrai cargo e empresa, editáveis depois, e a vaga fica salva para novas análises. Sem link de vaga, porque muitos sites bloqueiam leitura automática |
 | D-104 | Os requisitos da vaga não passam por revisão antes do resultado. Nele, a pessoa troca um requisito entre obrigatório e diferencial ou o remove, e o código recalcula a nota sem chamar o LLM |
 | D-105 | Nova categoria de requisito, `availability`: presencial, viagens, horário e local. Salário e benefícios são ignorados |
@@ -140,8 +140,8 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-128 | No formato ATS, Habilidades vem logo depois do Resumo, para quem recruta conferir primeiro o básico da vaga. Projetos vem depois de Experiência (ou no lugar dela, se não houver) e Certificações depois de Formação. Seção vazia não aparece |
 | D-129 | Publicação depois do MVP 1, com cadastro por convite e uma conta de exemplo que usa respostas gravadas |
 | D-130 | Hospedagem na Vercel, plano Hobby, com Postgres, Redis e storage S3 em planos gratuitos (candidatos: Neon, Upstash e Cloudflare R2). O Hobby só permite uso pessoal ou não comercial: cobrar pelo Rumo exige o plano Pro. O worker sempre ligado não cabe nas cotas gratuitas, então em produção cada execução precisa ser disparada sob demanda. O corpo do pedido é limitado a 4,5 MB, e o limite do arquivo (D-082) cai para 4 MB na publicação |
-| D-131 | LLM em produção: Gemini pago, com crédito pré-pago, começando pelo `gemini-3.5-flash-lite`. Os Flash-Lite mais baratos são comparados no módulo 7. DeepSeek e Kimi ficam de fora: os termos permitem treinar com o conteúdo enviado, e currículos têm dados pessoais. Sem modelo local (Ollama) |
-| D-132 | Limite de 5 análises por pessoa por dia, mais um teto mensal geral de gasto |
+| D-131 | LLM em produção: o modelo que vencer a comparação do módulo 7 (D-175), pago, com crédito pré-pago. A API direta do DeepSeek e a do Kimi ficam de fora por causa do uso dos dados: a política do DeepSeek prevê treinar com o conteúdo e o guarda na China, e currículos têm dados pessoais. Sem modelo local (Ollama) |
+| D-132 | Na publicação, cada pessoa recebe créditos gratuitos de análise, no lugar do limite fixo de 5 por dia, e há um teto mensal geral de gasto. A quantidade sai do custo por análise medido no módulo 7. Vender créditos fica para depois, porque o plano Hobby da Vercel não permite uso comercial (D-130) |
 | D-133 | Antes do primeiro convidado: política de privacidade, aviso no envio do currículo e exclusão completa da conta |
 | D-134 | Na revisão do currículo, as competências aparecem em dois grupos, com e sem exemplo de uso no currículo, para mostrar o que ainda falta provar. Avisos não impedem a confirmação, porque a pessoa pode não ter o dado que falta |
 | D-135 | Só experiências somam tempo, porque projetos não têm datas. Projetos continuam valendo como prova de uso |
@@ -184,6 +184,10 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-172 | A tela do Currículo ATS segue a opção "a folha é a tela": escolha em uma página e, na seguinte, a folha ao lado das ações no computador, com os botões de baixar fixos embaixo no celular. A opção que abria direto no último currículo foi descartada. As propostas foram feitas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
 | D-173 | O menu do topo dá lugar a uma barra lateral com ícones no computador, que pode ser recolhida e mostrar só os ícones. No celular, um botão "Menu" abre a mesma lista abaixo do topo. Vale para todas as telas de quem entrou na conta. As abas fixas na parte de baixo foram descartadas porque ocupariam espaço em todas as telas |
 | D-174 | No Currículo ATS, o nível da formação vem depois do nome do curso, como em "Sistemas de Informação – Graduação (2018 – 2022)". "Graduação em" antes do curso foi descartado porque cria frases erradas com nomes como "Curso superior de Redes" |
+| D-175 | O módulo 7 compara `claude-haiku-5-5`, `gpt-6-luna` e `gemini-3.5-flash-lite`. Vence quem mais concorda com o gabarito; diferença de até 5 pontos é empate, e vence o mais barato. Quem inventar mais informação que o Gemini sai. Um só modelo atende os três agentes, para haver uma conta e uma política de dados. O DeepSeek foi descartado porque custa mais que os dois primeiros e o modo JSON dele não garante o contrato |
+| D-176 | O PDF original pode ir ao modelo na leitura do currículo, se o teste mostrar que lê melhor que o texto extraído. A análise continua em chamadas separadas, sobre os dados confirmados. Mandar currículo e vaga em uma chamada só foi descartado: perderia a revisão da pessoa, os dados do Currículo ATS e o reaproveitamento dos requisitos da vaga (D-113), para economizar frações de centavo |
+| D-177 | O gabarito dos 6 pares novos é feito por dois subagentes, sem ver um ao outro nem as respostas dos modelos, e o responsável decide onde discordarem. Os pares novos servem só para medir; os 6 antigos, para ajustar. O relatório informa que o gabarito é de IA e que os subagentes são da mesma família do Haiku, o que pode favorecê-lo |
+| D-178 | Os pesos e as faixas da nota são conferidos contra uma avaliação geral de cada par (boa, média ou baixa), feita sem ver a nota. Comparar com a nota do gabarito não serviria, porque ela usa os mesmos pesos. Só mudam com aprovação |
 
 ## Pendentes
 
