@@ -1,7 +1,6 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
-from pydantic.json_schema import SkipJsonSchema
+from pydantic import BaseModel, ConfigDict, Field
 
 ResumeDate = Annotated[
     str,
@@ -55,10 +54,13 @@ SkillEvidence = Literal["explicitly_listed", "experience", "project", "education
 
 
 class Skill(BaseModel):
+    # The API always sends the evidence, and the generated types have to know it.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     name: str
     category: Literal["technical", "behavioral"]
     # Found by a text search after the model answers, so the model is not asked for it.
-    evidence: SkipJsonSchema[SkillEvidence] = "explicitly_listed"
+    evidence: SkillEvidence = "explicitly_listed"
 
 
 class Language(BaseModel):
@@ -87,3 +89,10 @@ class ParsedResume(BaseModel):
     languages: list[Language]
     certifications: list[Certification]
     extraction_warnings: list[ExtractionWarning]
+
+
+def extraction_schema() -> dict[str, Any]:
+    """What the model is asked for: the whole contract, except the evidence of each skill."""
+    schema = ParsedResume.model_json_schema()
+    del schema["$defs"]["Skill"]["properties"]["evidence"]
+    return schema

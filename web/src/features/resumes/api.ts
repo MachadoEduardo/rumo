@@ -1,25 +1,10 @@
-import type { Execution } from "@/shared/executions/api";
+import type { ResumeDetail, ResumeSummary, ReviewedResume } from "@/shared/api";
 import { apiDownload, apiRequest, type DownloadedFile } from "@/shared/lib/api-client";
 
 import type { ResumeContent } from "./resume-content";
 
-export type ResumeStatus = "importing" | "import_failed" | "ready_for_review" | "confirmed";
-
-export type ResumeSummary = {
-  id: string;
-  title: string;
-  file_type: "pdf" | "docx";
-  created_at: string;
-  status: ResumeStatus;
-  confirmed_at: string | null;
-  match_count: number;
-};
-
-export type ResumeDetail = ResumeSummary & {
-  execution: Execution | null;
-  extraction: ResumeContent | null;
-  confirmed_content: ResumeContent | null;
-};
+export type { ResumeDetail, ResumeSummary };
+export type { ResumeStatus } from "@/shared/api";
 
 /** Also the prefix of every resume's key, so invalidating it refreshes the list and the pages. */
 export const resumesQueryKey = ["resumes"] as const;
@@ -58,7 +43,7 @@ export function confirmResumeContent(
 ): Promise<ResumeDetail> {
   return apiRequest<ResumeDetail>(`/resumes/${resumeId}/confirmed-content`, {
     method: "PUT",
-    body: content,
+    body: content satisfies ReviewedResume,
   });
 }
 

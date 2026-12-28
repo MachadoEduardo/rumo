@@ -4,6 +4,7 @@
 
 - **Uma pasta por assunto** em `src/features/<assunto>/`. Cada seção de página tem um componente próprio (`sections/hero-section.tsx` exporta `HeroSection`), composto por um componente de página (`LandingPage`); o arquivo de rota em `app/` só o renderiza.
 - TypeScript estrito. Dados da API com TanStack Query.
+- **Tipos da API** vêm de `src/shared/api/`, gerado do OpenAPI: nunca edite nem copie à mão. Cada assunto lhes dá o nome que usa em `api.ts` ou no arquivo de tipos dele. Mudou uma rota ou um schema: em `api`, `uv run python -m app.export_openapi`; em `web`, `pnpm generate:api`.
 - Testes: `pnpm vitest run caminho/do/teste` para a parte alterada; `pnpm typecheck` quando mudar tipos.
 
 ## Interface

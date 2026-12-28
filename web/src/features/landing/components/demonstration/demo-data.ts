@@ -1,5 +1,5 @@
 import type { RequirementStatus } from "@/shared/components/diagnosis/requirement-badge";
-import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
+import type { ScoreBand } from "@/shared/api";
 
 export type ResumeTermKey = "summary-powerbi" | "summary-area" | "exp-sql" | "exp-python";
 

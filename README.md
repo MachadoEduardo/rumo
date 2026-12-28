@@ -141,6 +141,16 @@ A gravação é encontrada pelo hash do modelo, dos prompts e do schema. Mudar q
 
 O GitHub Actions (`.github/workflows/ci.yml`) roda, a cada push na `main` e em cada pull request, lint, formatação e testes da API e do frontend, a comparação entre os modelos e as migrations, os tipos e o build do frontend. A auditoria de dependências fica em um trabalho separado, com cada aviso ignorado e o motivo no próprio arquivo.
 
+Os tipos da API na web (`web/src/shared/api/`) são gerados do `api/openapi.json`. Depois de mudar uma rota ou um schema, atualize os dois; o CI acusa quando estão velhos:
+
+```powershell
+cd api
+uv run python -m app.export_openapi
+
+cd ../web
+pnpm generate:api
+```
+
 Localmente, um hook de pre-commit roda só o lint e a formatação da parte alterada. Ative uma vez por clone:
 
 ```powershell
