@@ -1,6 +1,6 @@
 """The `match.analyze` flow: read the job posting, compare the resume with it, check the answer
 and save one item per requirement. Rows are only added after the last model call of a step,
-because recording a call commits whatever is pending in the session."""
+because each call commits the session."""
 
 from uuid import UUID
 

@@ -57,7 +57,7 @@ class ExecutionContext:
     ) -> None:
         self._db = db
         self._llm = llm
-        self._current_step: AgentExecutionStep | None = None
+        self._current_step_id: UUID | None = None
         self._attempt = attempt
         self._steps = {step.step_key: step for step in steps}
         self._notify = notify
@@ -78,9 +78,9 @@ class ExecutionContext:
     @property
     def llm(self) -> LlmClient:
         """A client that records each call under the step running now."""
-        if self._current_step is None:
+        if self._current_step_id is None:
             raise RuntimeError("LLM calls must happen inside context.step(...)")
-        return StepLlmClient(self._llm, self._db, self._current_step.id)
+        return StepLlmClient(self._llm, self._db, self._current_step_id)
 
     def _save(self, step: AgentExecutionStep) -> None:
         self._db.add(step)
@@ -98,7 +98,8 @@ class ExecutionContext:
         step.status = StepStatus.RUNNING
         step.started_at = utc_now()
         self._save(step)
-        self._current_step = step
+        # Read here, not in `llm`: loading it there would flush the rows the flow left pending.
+        self._current_step_id = step.id
         try:
             yield
             step.status = StepStatus.SUCCEEDED
@@ -114,7 +115,7 @@ class ExecutionContext:
             self._save(step)
             raise
         finally:
-            self._current_step = None
+            self._current_step_id = None
 
 
 @dataclass(frozen=True)
