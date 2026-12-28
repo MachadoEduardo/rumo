@@ -63,7 +63,7 @@ A gravação é encontrada pelo hash do modelo, dos prompts e do schema. Mudar q
 
 ## Verificações
 
-O GitHub Actions (`.github/workflows/ci.yml`) roda lint, formatação e testes da API e do frontend, mais a checagem de tipos do frontend, a cada push na `main` e em cada pull request.
+O GitHub Actions (`.github/workflows/ci.yml`) roda, a cada push na `main` e em cada pull request, lint, formatação e testes da API e do frontend, a comparação entre os modelos e as migrations, os tipos e o build do frontend. A auditoria de dependências fica em um trabalho separado, com cada aviso ignorado e o motivo no próprio arquivo.
 
 Localmente, um hook de pre-commit roda só o lint e a formatação da parte alterada. Ative uma vez por clone:
 
@@ -78,6 +78,7 @@ Para rodar tudo à mão:
 cd api
 uv run ruff check .
 uv run ruff format --check .
+uv run alembic check   # compara os modelos com o banco, depois do alembic upgrade head
 uv run pytest   # precisa do docker compose up: cria e usa o banco rumo_test
 uvx pip-audit --path .venv\Lib\site-packages
 
