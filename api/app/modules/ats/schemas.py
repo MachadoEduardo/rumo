@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 ContactField = Literal["name", "phone", "email"]
 FormattingIssue = Literal["tables", "columns", "text_boxes"]
@@ -9,6 +9,9 @@ FormattingIssue = Literal["tables", "columns", "text_boxes"]
 class AtsEntry(BaseModel):
     """Always drawn in the same order: the title with the period, the subtitle, the bullets and
     the paragraphs."""
+
+    # The API always sends every field, and the generated types have to know it.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
 
     title: str | None = None
     subtitle: str | None = None

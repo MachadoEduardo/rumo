@@ -7,5 +7,6 @@
 - **LLM** por uma interface com duas implementações: respostas gravadas (dia a dia e testes) e o Gemini gratuito. Mudar modelo, prompt ou schema invalida a gravação (ver `README.md`, na raiz).
 - **Campo novo em `ParsedResume`**, ou nos modelos dentro dele, vem com valor padrão ou com migration que preenche os dados antigos. O contrato é também o formato dos currículos e das análises já salvos, e um campo obrigatório a mais impede de abri-los.
 - **Python que se lê de cima a baixo.** O desenvolvedor conhece pouco Python: prefira a forma direta à compacta (laço simples em vez de compreensão aninhada, função em vez de decorador próprio). Type hints em tudo, conferidos por `uv run ty check`.
+- **Mudou rota ou schema:** rode `uv run python -m app.export_openapi` e, em `web`, `pnpm generate:api`. A web usa os tipos gerados do `openapi.json`.
 - JWT é com PyJWT; nunca use `python-jose`.
 - Testes: `uv run pytest tests/test_x.py` para a parte alterada. Precisam do `docker compose up -d --wait` e nunca chamam um provedor real.

@@ -51,6 +51,7 @@ A API e o worker são **o mesmo projeto Python** iniciado de duas formas: um pro
 | Formatação do frontend | Prettier (D-078) | Formatação automática, equivalente ao `ruff format` |
 | Integração contínua | GitHub Actions e hook de pre-commit (D-077) | Gratuito em repositório público; roda as mesmas verificações a cada push |
 | Estado de servidor no frontend | TanStack Query | Cache, refetch e polling do status das execuções |
+| Tipos da API na web | Hey API (`@hey-api/openapi-ts`, D-182) | Gera os tipos do TypeScript a partir do OpenAPI da API |
 | Formulários | React Hook Form + Zod | Validação tipada e boa experiência de erro |
 | Animações | Motion (Framer Motion) | Transições suaves entre estados |
 | Notificações | Sonner | Toasts já integrados ao shadcn/ui |
@@ -84,6 +85,7 @@ agentic-curriculum/
 │       ├── app/                 # rotas do Next.js
 │       ├── features/            # um diretório por assunto (componentes, hooks, chamadas à API)
 │       └── shared/
+│           ├── api/             # tipos gerados do OpenAPI da API, nunca editados à mão
 │           ├── ui/              # componentes base do shadcn/ui
 │           ├── components/      # componentes compostos usados por duas ou mais features
 │           ├── hooks/

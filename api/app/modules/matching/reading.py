@@ -28,6 +28,7 @@ from app.modules.matching.schemas import (
     MatchStatus,
     MatchSummary,
     ScorePartPublic,
+    ScorePartsPublic,
 )
 from app.modules.matching.scoring import (
     ScoredRequirement,
@@ -90,6 +91,10 @@ def score_parts_of(items: Items) -> dict[RequirementType, ScorePart]:
     for item, requirement in items:
         requirements.append(scored(item, requirement))
     return score_parts(requirements)
+
+
+def describe_part(part: ScorePart) -> ScorePartPublic:
+    return ScorePartPublic(weight=part.weight, earned=part.earned, total=part.total)
 
 
 def score_of(items: Items) -> int | None:
@@ -216,10 +221,10 @@ def describe_match(db: Session, match: JobMatch) -> MatchDetail:
         score=score,
         band=score_band(score),
         previous_score=previous_score,
-        score_parts={
-            kind: ScorePartPublic(weight=p.weight, earned=p.earned, total=p.total)
-            for kind, p in parts.items()
-        },
+        score_parts=ScorePartsPublic(
+            required=describe_part(parts[RequirementType.REQUIRED]),
+            preferred=describe_part(parts[RequirementType.PREFERRED]),
+        ),
         has_resume_changed=resume.confirmed_at != match.resume_confirmed_at,
         newer_match_id=newer.id if newer else None,
         requirement_count=requirement_count_of(db, job.id),

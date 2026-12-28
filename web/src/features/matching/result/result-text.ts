@@ -1,4 +1,4 @@
-import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
+import type { ScoreBand } from "@/shared/api";
 
 import type {
   GapAnswer,

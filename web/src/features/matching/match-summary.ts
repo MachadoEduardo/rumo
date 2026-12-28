@@ -1,39 +1,14 @@
-import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
+import type { JobDetail as Job, MatchOutcome, MatchSummary } from "@/shared/api";
 
 import { bandNames } from "./result/result-text";
 
-export type MatchStatus = "analyzing" | "failed" | "done";
+export type { Job, MatchOutcome, MatchSummary };
+export type { JobSummary, MatchStatus } from "@/shared/api";
 
-/** Null score in a finished analysis: the job has no requirement the resume can answer. */
-export type MatchOutcome = {
-  status: MatchStatus;
-  score: number | null;
-  band: ScoreBand | null;
-};
+/** The job with its analyses, which the API answers apart. */
+export type JobDetail = Job & { matches: MatchSummary[] };
 
-export type MatchSummary = MatchOutcome & {
-  id: string;
-  job: { title: string | null; company: string | null };
-  resume_title: string;
-  created_at: string;
-};
-
-export type JobSummary = {
-  id: string;
-  title: string | null;
-  company: string | null;
-  created_at: string;
-  match_count: number;
-  /** The running analysis, or the latest finished one, or the latest one. Null without analyses. */
-  latest_match: MatchOutcome | null;
-};
-
-export type JobDetail = Omit<JobSummary, "match_count" | "latest_match"> & {
-  description: string;
-  matches: MatchSummary[];
-};
-
-export type JobNames = Pick<JobDetail, "title" | "company">;
+export type JobNames = Pick<Job, "title" | "company">;
 
 /** Without a title, a running analysis may still find it. */
 export function jobTitle(title: string | null, isAnalyzing: boolean): string {

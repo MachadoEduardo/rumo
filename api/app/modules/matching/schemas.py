@@ -57,6 +57,11 @@ class ScorePartPublic(BaseModel):
     total: float
 
 
+class ScorePartsPublic(BaseModel):
+    required: ScorePartPublic
+    preferred: ScorePartPublic
+
+
 class EvidencePublic(BaseModel):
     source: str
     quote: str
@@ -72,11 +77,13 @@ class MatchItemPublic(BaseModel):
     requirement_uncertain_reason: RequirementUncertainty | None
     is_removed: bool
     classification: Classification
+    # None with a minimum time, where the sum explains the classification.
     reason: str | None
     evidence: list[EvidencePublic]
     experience_months: int | None
     uncertain_reason: ItemUncertainty | None
     gap_answer: GapAnswer | None
+    # What the requirement is still worth in the score.
     points: float
 
 
@@ -85,8 +92,9 @@ class MatchDetail(MatchSummary):
     resume_id: uuid.UUID
     execution: ExecutionPublic | None
     previous_score: int | None
-    score_parts: dict[RequirementType, ScorePartPublic]
+    score_parts: ScorePartsPublic
     has_resume_changed: bool
+    # The latest finished analysis of the same resume and job, when it is not this one.
     newer_match_id: uuid.UUID | None
     # Known as soon as the job is read, while there are still no items.
     requirement_count: int

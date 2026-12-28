@@ -91,6 +91,12 @@ jobs:
       - name: Format
         run: pnpm format:check
 
+      # The API tests check openapi.json itself; this checks what is generated from it.
+      - name: API types are up to date
+        run: |
+          pnpm generate:api
+          git diff --exit-code -- src/shared/api
+
       - name: Types
         run: pnpm typecheck
 

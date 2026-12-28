@@ -1,26 +1,12 @@
+import type { ExecutionPublic, ExecutionStatus, ExecutionStepPublic } from "@/shared/api";
 import { apiRequest } from "@/shared/lib/api-client";
 
-export type ExecutionStatus = "pending" | "running" | "retry_scheduled" | "succeeded" | "failed";
-export type StepStatus = "pending" | "running" | "succeeded" | "failed";
+export type { ExecutionStatus };
+export type { StepStatus } from "@/shared/api";
 
-export type ExecutionStep = {
-  key: string;
-  status: StepStatus;
-  started_at: string | null;
-  finished_at: string | null;
-};
+export type Execution = ExecutionPublic;
 
-export type Execution = {
-  id: string;
-  flow_type: string;
-  status: ExecutionStatus;
-  attempt_number: number;
-  max_attempts: number;
-  next_attempt_at: string | null;
-  error_code: string | null;
-  created_at: string;
-  steps: ExecutionStep[];
-};
+export type ExecutionStep = ExecutionStepPublic;
 
 const ACTIVE_STATUSES: readonly ExecutionStatus[] = ["pending", "running", "retry_scheduled"];
 

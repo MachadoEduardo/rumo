@@ -1,6 +1,6 @@
 import { Briefcase, CircleHelp, CircleX, LoaderCircle, type LucideIcon } from "lucide-react";
 
-import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
+import type { ScoreBand } from "@/shared/api";
 import { cn } from "@/shared/lib/utils";
 
 import type { MatchOutcome } from "../match-summary";

@@ -1,7 +1,7 @@
 import pytest
 
 from app.agents.resume_parser.agent import parse_resume
-from app.agents.resume_parser.contract import ParsedResume
+from app.agents.resume_parser.contract import ParsedResume, extraction_schema
 from app.core.config import get_settings
 from app.integrations.llm.recordings import RecordedLlmClient
 from app.modules.resumes.documents import check_file, extract_text
@@ -64,3 +64,9 @@ def test_projects_keep_their_own_technologies_and_link() -> None:
 def test_tecnologo_is_a_degree_and_a_technical_course_is_not() -> None:
     assert parse_sample("two_columns.pdf").education[0].level == "undergraduate"
     assert parse_sample("projects.pdf").education[0].level == "technical"
+
+
+def test_model_is_not_asked_for_the_evidence_of_a_skill() -> None:
+    skill = extraction_schema()["$defs"]["Skill"]
+
+    assert set(skill["properties"]) == {"name", "category"}

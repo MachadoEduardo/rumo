@@ -1,5 +1,4 @@
-/** How good a score is. The API decides, so the limits exist only there. */
-export type ScoreBand = "good" | "average" | "low";
+import type { ScoreBand } from "@/shared/api";
 
 const bandClasses: Record<ScoreBand, { track: string; bar: string }> = {
   good: { track: "stroke-success-bg", bar: "stroke-success" },
