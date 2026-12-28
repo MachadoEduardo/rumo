@@ -65,7 +65,7 @@ sequenceDiagram
 3. Numa transação, cria o currículo e a execução `resume.import`. O job só entra na fila depois do commit, para o worker nunca procurar um currículo que ainda não existe.
 4. Se a transação ou a fila falhar, a API desfaz as linhas, apaga o arquivo e responde o erro.
 5. O worker roda três etapas:
-   - `reading_document` ("Lendo o arquivo"): busca o arquivo e extrai o texto. Texto vazio falha com `resume_no_text`, permanente.
+   - `reading_document` ("Lendo o arquivo"): busca o arquivo e extrai o texto. No DOCX, isso inclui caixas de texto, tabelas dentro de tabelas, campos preenchíveis dos modelos do Word, cabeçalhos e rodapés. Texto vazio falha com `resume_no_text`, permanente.
    - `extracting_resume` ("Extraindo os dados"): chama o Resume Parser.
    - `checking_extraction` ("Conferindo o resultado"): checagens em código que viram avisos. Sem LLM; a correção automática é do Quality Validator (módulo 6).
 6. Ao fim da etapa 3, o texto e a extração são gravados juntos.
@@ -124,6 +124,7 @@ Pede confirmação, apaga a linha e a execução da importação, e depois o arq
 
 **Limites conhecidos, sem código:**
 - O Parser às vezes tira "Bacharelado em" ou "Tecnólogo em" do nome do curso. O nível fica em `level`, e a pessoa pode corrigir o nome na revisão.
+- DOCX: não são lidos o texto dentro de imagens, as notas de rodapé, os comentários e o cabeçalho e o rodapé próprios das páginas pares.
 - DOCX sem limite de texto: um arquivo com centenas de páginas pode passar do limite do modelo e a importação falha.
 - A evidência procura o nome exato: "Postgres" na lista e "PostgreSQL" na experiência conta como só listada.
 - Arquivo acima de 10 MB: o proxy do Next corta o corpo e responde 500 sem mensagem (a API sozinha responde 413). A tela confere o tamanho antes de enviar.
@@ -176,7 +177,7 @@ O estado não é coluna; a API o calcula:
 As rotas que devolvem um currículo usam o mesmo formato (`ResumeDetail`). `execution` só vem nulo se a fila falhar ao importar de novo; o estado continua `import_failed`, e a pessoa pode tentar outra vez.
 
 Organização no backend:
-- `app/modules/resumes/`: `router.py`, `dependencies.py` (currículo da pessoa autenticada), `service.py`, `models.py`, `schemas.py`, `documents.py` (checagem do arquivo e extração do texto), `import_flow.py` (o fluxo `resume.import`) e `extraction_checks.py` (a etapa 3: avisos, links e evidência).
+- `app/modules/resumes/`: `router.py`, `dependencies.py` (currículo da pessoa autenticada), `service.py`, `models.py`, `schemas.py`, `documents.py` (checagem do arquivo e extração do texto), `docx_text.py` (leitura do Word), `import_flow.py` (o fluxo `resume.import`) e `extraction_checks.py` (a etapa 3: avisos, links e evidência).
 - `app/agents/resume_parser/`: `agent.py`, `prompts.py`, `contract.py`.
 - `app/modules/executions/`: `start_execution` passa a aceitar as linhas do chamador na mesma transação, e o contexto da execução informa o id dela, para o fluxo achar o currículo.
 
@@ -313,7 +314,7 @@ O envio é síncrono só até enfileirar; a leitura roda no worker e a tela acom
 
 | Parte | Onde está |
 |---|---|
-| Checagem do arquivo e extração do texto | `api/app/modules/resumes/documents.py` |
+| Checagem do arquivo e extração do texto | `api/app/modules/resumes/documents.py` e `docx_text.py` |
 | Fluxo `resume.import` | `api/app/modules/resumes/import_flow.py` |
 | Parser | `api/app/agents/resume_parser/` |
 | Avisos, links e evidência das competências | `api/app/modules/resumes/extraction_checks.py` |

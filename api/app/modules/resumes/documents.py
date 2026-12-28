@@ -5,9 +5,9 @@ from io import BytesIO
 from zipfile import BadZipFile, ZipFile
 
 from docx import Document
-from docx.table import Table
 from pypdf import PdfReader
 
+from app.modules.resumes.docx_text import docx_text
 from app.modules.resumes.models import ResumeFileType
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
@@ -71,16 +71,3 @@ def extract_text(content: bytes, file_type: ResumeFileType) -> str:
 
 def pdf_text(content: bytes) -> str:
     return "\n".join(page.extract_text() for page in PdfReader(BytesIO(content)).pages)
-
-
-def docx_text(content: bytes) -> str:
-    document = Document(BytesIO(content))
-    # Templates often keep the name and the contact details in the page header.
-    header = document.sections[0].header
-    lines: list[str] = []
-    for block in [*header.iter_inner_content(), *document.iter_inner_content()]:
-        if isinstance(block, Table):
-            lines += [" | ".join(cell.text for cell in row.cells) for row in block.rows]
-        else:
-            lines.append(block.text)
-    return "\n".join(line for line in lines if line.strip())
