@@ -64,7 +64,7 @@ def new_match(
 
 def run_match(db: Session, match: JobMatch, llm: LlmClient) -> AgentExecution:
     execution = db.get_one(AgentExecution, match.execution_id)
-    process_execution(db, execution.id, lambda execution_id: None, llm)
+    process_execution(db, execution.id, llm)
     return execution
 
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Loader2, RotateCw, WifiOff, X } from "lucide-react";
+import { ArrowRight, Check, Loader2, RotateCw, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -19,7 +19,6 @@ import {
   secondsUntil,
   totalDuration,
 } from "../execution-view";
-import type { StreamConnection } from "../hooks/use-execution-stream";
 import { useNow } from "../hooks/use-now";
 
 const DUMO_FLIGHT = { type: "spring", stiffness: 140, damping: 18 } as const;
@@ -159,30 +158,6 @@ function ReconnectingBadge() {
   );
 }
 
-function ConnectionLostNotice({
-  copy,
-  onReconnect,
-}: {
-  copy: ExecutionCopy;
-  onReconnect: () => void;
-}) {
-  return (
-    <div
-      role="alert"
-      className="mt-5 flex flex-col gap-3 rounded-xl bg-muted p-4 sm:flex-row sm:items-center"
-    >
-      <WifiOff aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-      <p className="flex-1 leading-6">
-        A conexão com o servidor caiu. A {copy.subject} continua rodando; reconecte para ver o
-        andamento.
-      </p>
-      <Button variant="outline" onClick={onReconnect} className="w-full sm:w-auto">
-        Reconectar
-      </Button>
-    </div>
-  );
-}
-
 function useRevealWhenFinished(status: ExecutionStatus) {
   const targetRef = useRef<HTMLButtonElement>(null);
   const previousStatus = useRef(status);
@@ -209,8 +184,7 @@ type FailureAction =
 type ExecutionProgressProps = {
   execution: Execution;
   copy: ExecutionCopy;
-  connection: StreamConnection;
-  onReconnect: () => void;
+  isReconnecting: boolean;
   onRetry?: () => void;
   isRetrying?: boolean;
   /** Replaces "Tentar de novo" when trying again can only fail the same way. */
@@ -221,8 +195,7 @@ type ExecutionProgressProps = {
 export function ExecutionProgress({
   execution,
   copy,
-  connection,
-  onReconnect,
+  isReconnecting,
   onRetry,
   isRetrying = false,
   failureAction,
@@ -250,7 +223,7 @@ export function ExecutionProgress({
             {description}
           </p>
         </div>
-        {connection === "reconnecting" && <ReconnectingBadge />}
+        {isReconnecting && <ReconnectingBadge />}
       </div>
 
       <p aria-live="polite" className="sr-only">
@@ -262,8 +235,6 @@ export function ExecutionProgress({
           {copy.leaveNotice}
         </p>
       )}
-
-      {connection === "lost" && <ConnectionLostNotice copy={copy} onReconnect={onReconnect} />}
 
       <FlightRoute execution={execution} copy={copy} />
 

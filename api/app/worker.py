@@ -26,7 +26,6 @@ from app.integrations.queue.redis_job_queue import RedisJobQueue
 from app.module_wiring import connect_modules
 from app.modules.executions.error_logging import describe_error
 from app.modules.executions.job_handler import handle_job, recover_jobs
-from app.modules.executions.notifier import redis_notifier
 
 logger = logging.getLogger("app.worker")
 
@@ -67,7 +66,6 @@ def run_worker() -> None:
     # BLMOVE waits up to RESERVE_WAIT on purpose, so the socket must wait longer than that.
     client = create_redis_client(socket_timeout=RESERVE_WAIT.total_seconds() + 5)
     queue = RedisJobQueue(client)
-    notify = redis_notifier(client)
     settings = get_settings()
     llm = build_llm_client(settings)
 
@@ -94,7 +92,7 @@ def run_worker() -> None:
                 if reserved is None:
                     continue
                 logger.info("Running execution %s", reserved.job.execution_id)
-                handle_job(queue, worker_id, reserved, open_session, notify, llm)
+                handle_job(queue, worker_id, reserved, open_session, llm)
             except RedisError as error:
                 # The full exception would also bring the database error it may have interrupted.
                 logger.error("Redis unavailable, trying again shortly: %s", describe_error(error))

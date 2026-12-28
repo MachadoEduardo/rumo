@@ -174,7 +174,7 @@ O que cada tela faz por um motivo que não aparece nela:
 
 ## Como funciona
 
-A análise é assíncrona: a API grava vaga, análise e execução, enfileira e responde; o worker roda o fluxo `match.analyze` e a tela acompanha pelo SSE do módulo 3.
+A análise é assíncrona: a API grava vaga, análise e execução, enfileira e responde; o worker roda o fluxo `match.analyze` e a tela acompanha pela consulta periódica do módulo 3.
 
 | Parte | Onde está |
 |---|---|

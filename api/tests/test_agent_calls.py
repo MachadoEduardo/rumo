@@ -63,7 +63,7 @@ def call_once(context: ExecutionContext) -> None:
 
 def run_execution(db: Session, user: User, llm: LlmClient) -> AgentExecution:
     execution = start_flow(db, Queue(), user.id, FLOW_TYPE)
-    process_execution(db, execution.id, lambda execution_id: None, llm)
+    process_execution(db, execution.id, llm)
     db.refresh(execution)
     return execution
 
@@ -229,7 +229,7 @@ def test_call_with_unsaved_rows_is_refused_and_saves_none_of_them(
 def test_llm_is_only_available_inside_a_step(db: Session, user: User) -> None:
     execution = start_flow(db, Queue(), user.id, "demo.success")
     attempt, steps = begin_attempt(db, execution, registry.get_flow("demo.success"), number=1)
-    context = ExecutionContext(db, attempt, steps, lambda i: None, FakeLlmClient())
+    context = ExecutionContext(db, attempt, steps, FakeLlmClient())
 
     with pytest.raises(RuntimeError):
         _ = context.llm

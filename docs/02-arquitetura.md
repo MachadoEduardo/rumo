@@ -151,7 +151,7 @@ Não há uma camada de repositório genérica. Se uma consulta ficar complexa ou
 
 1. O frontend pede uma análise. A API cria um registro de execução com status `pending` e enfileira um job.
 2. O worker consome o job, roda o orquestrador e atualiza o status e as etapas no banco.
-3. O frontend acompanha o progresso por SSE (D-066): o worker avisa por Redis pub/sub e a API envia o estado lido do banco.
+3. O frontend consulta a execução a cada 2 segundos até ela terminar (D-066), e a API responde com o estado lido do banco.
 
 Escopo mínimo da fila manual (D-023): listas do Redis no padrão produtor/consumidor, worker em espera bloqueante, lista de "em processamento" para não perder jobs se o worker cair, e o status oficial sempre no banco. Uma biblioteca pronta só substitui a implementação se trouxer ganho real (D-016).
 

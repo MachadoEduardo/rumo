@@ -183,7 +183,7 @@ def test_no_transaction_stays_open_while_the_model_reads_the_resume(
     execution_id = UUID(upload(signed_in).json()["execution"]["id"])
     llm = TransactionSpyLlmClient(FakeLlmClient(parsed_resume().model_dump_json()), db)
 
-    process_execution(db, execution_id, lambda execution_id: None, llm)
+    process_execution(db, execution_id, llm)
 
     assert db.get_one(AgentExecution, execution_id).status == "succeeded"
     assert llm.open_transactions == [False]

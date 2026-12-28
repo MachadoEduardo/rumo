@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { BackLink } from "@/shared/components/back-link";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
-import { useExecutionStream } from "@/shared/executions/hooks/use-execution-stream";
+import { useFollowedExecution } from "@/shared/executions/hooks/use-followed-execution";
 import { Button } from "@/shared/ui/button";
 
 import { type ResumeDetail, resumesQueryKey } from "../api";
@@ -32,20 +32,20 @@ function FollowedImport({
   returnPath,
 }: FollowedImportProps) {
   const queryClient = useQueryClient();
-  const { query, connection, reconnect } = useExecutionStream(execution.id);
-  const current = query.data ?? execution;
+  const { execution: current, isReconnecting, isGone } = useFollowedExecution(execution);
   const justFinished = resume.status === "importing" && !isExecutionActive(current);
 
   useEffect(() => {
-    if (justFinished) void queryClient.invalidateQueries({ queryKey: resumesQueryKey });
-  }, [justFinished, queryClient]);
+    if (justFinished || isGone) {
+      void queryClient.invalidateQueries({ queryKey: resumesQueryKey });
+    }
+  }, [justFinished, isGone, queryClient]);
 
   return (
     <ResumeImportProgress
       resumeTitle={resume.title}
       execution={current}
-      connection={connection}
-      onReconnect={reconnect}
+      isReconnecting={isReconnecting}
       onRetry={onRetry}
       isRetrying={isRetrying}
       onReview={onReview}

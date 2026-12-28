@@ -205,7 +205,7 @@ def test_match_deleted_before_the_worker_takes_it(db: Session) -> None:
     db.commit()
     llm = ScriptedLlmClient()
 
-    process_execution(db, execution_id, lambda execution_id: None, llm)
+    process_execution(db, execution_id, llm)
 
     execution = db.get_one(AgentExecution, execution_id)
     assert describe_execution(db, execution).error_code == "match_not_found"

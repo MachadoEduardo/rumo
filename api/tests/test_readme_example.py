@@ -14,7 +14,7 @@ JOB_FILE = API_DIR.parent / "evals" / "matching" / "tech-junior" / "job.txt"
 def run_from_recordings(db: Session, started: dict) -> None:
     execution_id = uuid.UUID(started["execution"]["id"])
     llm = RecordedLlmClient(get_settings().llm_recordings_dir)
-    process_execution(db, execution_id, lambda _: None, llm)
+    process_execution(db, execution_id, llm)
 
 
 def test_readme_example_goes_from_the_upload_to_the_score(

@@ -1,5 +1,3 @@
-from uuid import UUID
-
 import pytest
 from sqlmodel import Session, col, select
 
@@ -44,14 +42,6 @@ class BrokenQueue:
         raise ConnectionError("Redis is down")
 
 
-class NotificationLog:
-    def __init__(self) -> None:
-        self.execution_ids: list[UUID] = []
-
-    def __call__(self, execution_id: UUID) -> None:
-        self.execution_ids.append(execution_id)
-
-
 def seconds_until(moment) -> float:
     return (moment - utc_now()).total_seconds()
 
@@ -68,10 +58,8 @@ def start(db: Session, user: User, flow_type: str = "demo.success") -> AgentExec
     return start_flow(db, RecordingQueue(), user.id, flow_type)
 
 
-def run(db: Session, execution: AgentExecution, notify: NotificationLog | None = None):
-    return process_execution(
-        db, execution.id, notify or NotificationLog(), FakeLlmClient(DEMO_ANSWER)
-    )
+def run(db: Session, execution: AgentExecution):
+    return process_execution(db, execution.id, FakeLlmClient(DEMO_ANSWER))
 
 
 def attempts_of(db: Session, execution: AgentExecution) -> list[AgentExecutionAttempt]:
@@ -130,13 +118,10 @@ def test_before_the_first_attempt_the_plan_is_shown_as_pending_steps(
 # Processing
 
 
-def test_successful_run_completes_every_step_and_notifies_each_change(
-    db: Session, user: User
-) -> None:
+def test_successful_run_completes_every_step(db: Session, user: User) -> None:
     execution = start(db, user)
-    notifications = NotificationLog()
 
-    result = run(db, execution, notifications)
+    result = run(db, execution)
 
     view = describe_execution(db, execution)
     assert result.outcome == ProcessOutcome.SUCCEEDED
@@ -144,8 +129,6 @@ def test_successful_run_completes_every_step_and_notifies_each_change(
     assert view.attempt_number == 1
     assert {step.status for step in view.steps} == {"succeeded"}
     assert all(step.finished_at >= step.started_at for step in view.steps)
-    # attempt started + (running, succeeded) per step + execution finished
-    assert len(notifications.execution_ids) == 1 + 2 * 3 + 1
 
 
 def test_temporary_failure_schedules_a_retry_that_then_succeeds(db: Session, user: User) -> None:

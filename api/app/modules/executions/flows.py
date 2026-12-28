@@ -14,9 +14,6 @@ from app.modules.executions.models import (
 )
 from app.shared.clock import utc_now
 
-Notifier = Callable[[UUID], None]
-"""Called after every committed change, with the execution id (Redis pub/sub in the worker)."""
-
 
 class ExecutionError(Exception):
     """An error with a stable code the frontend can turn into a message. Worth trying again,
@@ -52,7 +49,6 @@ class ExecutionContext:
         db: Session,
         attempt: AgentExecutionAttempt,
         steps: list[AgentExecutionStep],
-        notify: Notifier,
         llm: LlmClient,
     ) -> None:
         self._db = db
@@ -60,7 +56,6 @@ class ExecutionContext:
         self._current_step_id: UUID | None = None
         self._attempt = attempt
         self._steps = {step.step_key: step for step in steps}
-        self._notify = notify
 
     @property
     def db(self) -> Session:
@@ -85,7 +80,6 @@ class ExecutionContext:
     def _save(self, step: AgentExecutionStep) -> None:
         self._db.add(step)
         self._db.commit()
-        self._notify(self._attempt.execution_id)
 
     @contextmanager
     def step(self, step_key: str) -> Generator[None]:

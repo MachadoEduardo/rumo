@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 import { BackLink } from "@/shared/components/back-link";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { ExecutionProgress } from "@/shared/executions/components/execution-progress";
-import type { StreamConnection } from "@/shared/executions/hooks/use-execution-stream";
 
 import { type FoundJob, matchCopy, needsAnotherText } from "./match-copy";
 
@@ -13,8 +12,7 @@ type MatchProgressPageProps = {
   resumeTitle: string;
   found: FoundJob | null;
   execution: Execution;
-  connection: StreamConnection;
-  onReconnect: () => void;
+  isReconnecting: boolean;
   onRetry: () => void;
   isRetrying?: boolean;
   onSeeResult: () => void;
@@ -29,8 +27,7 @@ export function MatchProgressPage({
   resumeTitle,
   found,
   execution,
-  connection,
-  onReconnect,
+  isReconnecting,
   onRetry,
   isRetrying,
   onSeeResult,
@@ -73,8 +70,7 @@ export function MatchProgressPage({
         <ExecutionProgress
           execution={execution}
           copy={matchCopy(found)}
-          connection={connection}
-          onReconnect={onReconnect}
+          isReconnecting={isReconnecting}
           onRetry={onRetry}
           isRetrying={isRetrying}
           failureAction={
