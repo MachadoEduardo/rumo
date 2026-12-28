@@ -7,7 +7,7 @@ Cada módulo do roadmap ([01](../01-escopo-e-roadmap.md#ordem-de-construção-do
 Cada etapa tem uma skill em `.claude/skills/`, que guarda o passo a passo (D-163).
 
 1. **Especificar** (`/especificar`). Entrevista e documento `NN-nome-do-modulo.md`, com o modelo abaixo. Para cada fluxo, mapear concorrência, transações e idempotência antes de fechar dados e API. O responsável pelo projeto aprova.
-2. **Prototipar.** Para cada tela nova, duas opções no Figma com dados fictícios ([como funciona](../05-ux-ui.md#protótipos-no-figma), D-154). O responsável escolhe, e só então a tela é construída.
+2. **Prototipar.** Para cada tela nova, duas opções em HTML com dados fictícios ([como funciona](../05-ux-ui.md#protótipos), D-154). O responsável escolhe, e só então a tela é construída.
 3. **Dividir** (`/tarefas`). Issues pequenas no GitHub, uma milestone por módulo, com critérios de aceite e dependências (D-164). O responsável aprova a lista antes da publicação.
 4. **Implementar** (`/implementar`). Uma tarefa por branch: teste, código, verificação no navegador, revisão e explicação. Cada situação tratada em "Concorrência, transações e idempotência" ganha um teste. A tela pronta é comparada com o protótipo.
 5. **Entregar.** Um PR por tarefa, com o CI verde. O responsável aprova e faz o merge (D-165).
