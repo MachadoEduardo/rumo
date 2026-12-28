@@ -150,7 +150,7 @@ A comparação de trechos ignora maiúsculas e espaços repetidos. Se faltar ou 
 - **Criar a análise.** Vaga, análise e execução entram em uma transação. O job só vai para a fila depois do commit. Se a fila falhar, as linhas são apagadas e a API responde o erro.
 - **Clique duplo ou duas abas.** O índice de uma execução ativa deixa passar uma; a outra recebe 409 e não grava nada.
 - **Nova tentativa do worker.** Se a vaga já tem requisitos, a primeira etapa não chama o LLM de novo. A última etapa substitui os itens da análise em uma transação, então repetir não duplica.
-- **Gravação no meio da etapa.** Cada chamada ao LLM faz commit em `agent_calls`. Por isso, as linhas da etapa só são adicionadas à sessão depois da última chamada.
+- **Gravação no meio da etapa.** Cada chamada ao LLM encerra a transação antes de sair e faz commit em `agent_calls` ao voltar. Por isso, as linhas da etapa só são adicionadas à sessão depois da última chamada.
 - **Corrigir a vaga durante uma análise.** O Matching Agent classifica todos os requisitos, inclusive os removidos, e a leitura filtra. Remover ou restaurar nunca deixa uma análise sem item.
 - **Responder duas vezes.** A resposta é um valor só; repetir não muda nada.
 

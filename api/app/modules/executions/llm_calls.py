@@ -28,7 +28,8 @@ PERMANENT_LLM_ERRORS = (
 
 class StepLlmClient:
     """Records every call in agent_calls, linked to the step it runs in. Agents only see an
-    LlmClient, so they never touch the database."""
+    LlmClient, so they never touch the database. No transaction stays open while the model
+    answers, which would hold a database connection for several seconds."""
 
     def __init__(self, inner: LlmClient, db: Session, step_id: UUID) -> None:
         self._inner = inner
@@ -37,6 +38,7 @@ class StepLlmClient:
         self.provider = inner.provider
 
     def generate(self, request: LlmRequest) -> LlmResponse:
+        self._end_transaction()
         call = AgentCall(
             step_id=self._step_id,
             provider=self.provider,
@@ -61,6 +63,11 @@ class StepLlmClient:
         call.output_tokens = response.output_tokens
         self._save(call)
         return response
+
+    def _end_transaction(self) -> None:
+        if self._db.new or self._db.dirty or self._db.deleted:
+            raise RuntimeError("Rows must be added after the last LLM call of the step")
+        self._db.commit()
 
     def _save(self, call: AgentCall) -> None:
         call.finished_at = utc_now()

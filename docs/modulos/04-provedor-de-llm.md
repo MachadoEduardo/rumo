@@ -93,5 +93,5 @@ Na API do Gemini, chave inválida chega como 400 com o motivo `API_KEY_INVALID` 
 - Uma etapa pode chamar o modelo mais de uma vez, por isso `agent_calls` é uma tabela própria. A linha só é gravada quando a chamada termina, e `output_tokens` inclui o raciocínio.
 - A gravação é escrita em um arquivo temporário e renomeada, para que uma interrupção não a deixe pela metade.
 - O `replay` não tem cliente HTTP, então não há como ele chamar a rede.
-- O commit de `StepLlmClient` grava tudo o que estiver pendente na sessão. Um fluxo só deve adicionar linhas próprias depois da última chamada da etapa.
+- `StepLlmClient` encerra a transação antes de chamar o modelo, para não prender uma conexão do banco durante a resposta. Um fluxo só adiciona linhas próprias depois da última chamada da etapa: com linha pendente na sessão, a chamada é recusada. Linhas já enviadas ao banco por um `flush` ou por uma consulta não são percebidas e entram no commit.
 - No Gemini, `finishReason` diferente de `STOP` vira `LlmInvalidResponseError`. Partes de raciocínio saem do texto.

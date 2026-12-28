@@ -12,9 +12,11 @@ from app.main import app
 from app.modules.auth.models import User
 from app.modules.executions.dependencies import get_job_queue
 from app.modules.executions.models import AgentExecution
+from app.modules.executions.processing import process_execution
 from app.modules.executions.service import describe_execution
 from app.modules.resumes.models import Resume
 from app.modules.resumes.service import title_from
+from tests.llm_fakes import FakeLlmClient, TransactionSpyLlmClient
 from tests.resume_helpers import BrokenQueue, run_import, upload
 from tests.storage_fakes import InMemoryFileStorage, UnavailableFileStorage
 from tests.test_extraction_checks import parsed_resume, skill
@@ -173,3 +175,15 @@ def test_import_of_a_deleted_resume_fails_without_retrying(
 
     assert execution.status == "failed"
     assert describe_execution(db, execution).error_code == "resume_not_found"
+
+
+def test_no_transaction_stays_open_while_the_model_reads_the_resume(
+    signed_in: TestClient, db: Session
+) -> None:
+    execution_id = UUID(upload(signed_in).json()["execution"]["id"])
+    llm = TransactionSpyLlmClient(FakeLlmClient(parsed_resume().model_dump_json()), db)
+
+    process_execution(db, execution_id, lambda execution_id: None, llm)
+
+    assert db.get_one(AgentExecution, execution_id).status == "succeeded"
+    assert llm.open_transactions == [False]

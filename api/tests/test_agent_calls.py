@@ -33,7 +33,7 @@ from app.modules.executions.models import (
 from app.modules.executions.processing import begin_attempt, process_execution
 from app.shared.clock import utc_now
 from tests.execution_helpers import start_flow
-from tests.llm_fakes import FakeLlmClient, sample_request
+from tests.llm_fakes import FakeLlmClient, TransactionSpyLlmClient, sample_request
 
 FLOW_TYPE = "test.llm"
 STEP = "analyzing_job"
@@ -171,6 +171,60 @@ def test_answer_outside_the_contract_keeps_the_call_and_fails_the_step(
     assert only_step(db).status == StepStatus.FAILED
     assert only_step(db).error_code == "llm_invalid_response"
     assert execution.status == ExecutionStatus.RETRY_SCHEDULED
+
+
+def test_no_transaction_stays_open_during_a_call(
+    db: Session, user: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def read_then_call_twice(context: ExecutionContext) -> None:
+        with context.step(STEP):
+            context.db.exec(select(User)).all()
+            context.llm.generate(sample_request())
+            context.db.exec(select(User)).all()
+            context.llm.generate(sample_request())
+
+    use_flow(monkeypatch, read_then_call_twice)
+    llm = TransactionSpyLlmClient(FakeLlmClient(), db)
+
+    execution = run_execution(db, user, llm)
+
+    assert execution.status == ExecutionStatus.SUCCEEDED
+    assert llm.open_transactions == [False, False]
+
+
+def add_a_row(db: Session) -> None:
+    db.add(User(name="Bia", email="bia@example.com", password_hash="unused"))
+
+
+def change_a_row(db: Session) -> None:
+    db.exec(select(User)).one().name = "Bia"
+
+
+def delete_a_row(db: Session) -> None:
+    db.delete(db.exec(select(User)).one())
+
+
+@pytest.mark.parametrize("leave_pending", [add_a_row, change_a_row, delete_a_row])
+def test_call_with_unsaved_rows_is_refused_and_saves_none_of_them(
+    db: Session,
+    user: User,
+    monkeypatch: pytest.MonkeyPatch,
+    leave_pending: Callable[[Session], None],
+) -> None:
+    def call_with_unsaved_rows(context: ExecutionContext) -> None:
+        with context.step(STEP):
+            llm = context.llm
+            leave_pending(context.db)
+            llm.generate(sample_request())
+
+    use_flow(monkeypatch, call_with_unsaved_rows)
+    llm = FakeLlmClient()
+
+    run_execution(db, user, llm)
+
+    assert llm.requests == []
+    assert only_step(db).status == StepStatus.FAILED
+    assert [saved.name for saved in db.exec(select(User))] == ["Ana"]
 
 
 def test_llm_is_only_available_inside_a_step(db: Session, user: User) -> None:

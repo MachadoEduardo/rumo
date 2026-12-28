@@ -8,6 +8,7 @@ from app.modules.executions.service import describe_execution
 from app.modules.jobs.models import JobOpportunity
 from app.modules.matching import analysis_flow
 from app.modules.matching.result_rules import ItemResult, apply_rules
+from tests.llm_fakes import TransactionSpyLlmClient
 from tests.match_helpers import ScriptedLlmClient, new_match, run_match, saved_items
 
 JOB_TEXT = "Vaga de desenvolvimento. Python é essencial. Docker é um diferencial."
@@ -91,6 +92,17 @@ def test_saves_the_requirements_and_one_item_for_each(db: Session) -> None:
         ("Python", "meets", None),
         ("Docker", "partial", None),
     ]
+
+
+def test_no_transaction_stays_open_while_the_model_answers(db: Session) -> None:
+    invented = analysis(requirement("Python", "Python avançado"))
+    wrong = {"items": [item(0, "meets", ("experiences.0", "Kubernetes"))]}
+    llm = TransactionSpyLlmClient(ScriptedLlmClient(invented, invented, wrong, wrong), db)
+
+    execution = run_match(db, new_match(db, RESUME, JOB_TEXT), llm)
+
+    assert execution.status == ExecutionStatus.SUCCEEDED
+    assert llm.open_transactions == [False] * 4
 
 
 def test_name_and_contacts_are_not_sent_to_the_matching_agent(db: Session) -> None:
