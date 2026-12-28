@@ -23,7 +23,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-035 | Nome do produto: Rumo (sujeito a verificação de domínio e registro) |
 | D-081 | Sem aviso sobre dados pessoais na tela de envio no MVP 1, que só roda localmente. A regra de só enviar conteúdo fictício ou anonimizado ao provedor continua valendo para quem desenvolve |
 | D-084 | Onboarding, na fase de carreira: em etapas, uma pergunta por tela, com respostas em botões (situação atual, área e objetivo). O objetivo aceita texto livre, e o onboarding pode ser pulado |
-| D-098 | O MVP 1 é apresentado no README, com vídeo curto, capturas e diagrama da arquitetura. A aplicação completa no ar é meta futura; hospedagem e LLM estão nas D-129 a D-133 |
+| D-098 | O MVP 1 é apresentado no README, com vídeo curto, capturas, diagrama da arquitetura e o resultado da medição. A apresentação vem antes do módulo 7, para o repositório já mostrar o projeto; se o módulo 7 trocar o modelo ou os números, ela é atualizada. O vídeo é um GIF versionado, porque o GitHub só exibe `.mp4` enviado pelo editor do site. A aplicação completa no ar é meta futura; hospedagem e LLM estão nas D-129 a D-133 |
 | D-099 | O perfil profissional vai para a fase de carreira. No MVP 1, cada lacuna do resultado aceita a resposta "Tenho, mas não está no currículo" ou "Não tenho". Motivo: com um só currículo, o perfil repetiria os mesmos dados, e a resposta já dá à pessoa um próximo passo |
 | D-100 | O onboarding fica na fase de carreira, quando o objetivo passa a mudar o resultado. Até lá, o estado vazio do painel leva ao envio do currículo |
 

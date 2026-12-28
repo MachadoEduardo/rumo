@@ -20,7 +20,7 @@ Fora do escopo:
 - Limite de análises por pessoa. Ele chega com os créditos, na publicação (D-132). Os limites deste módulo protegem a conta do Rumo inteira.
 - DOCX enviado direto ao modelo. Ele continua lido por texto.
 - Checagem com LLM no Quality Validator (D-138). O relatório diz se ela faz falta.
-- Apresentação no README (D-098), que é a tarefa seguinte e fecha o MVP 1.
+- Apresentação no README (D-098), que já existe. A etapa Adotar só atualiza nela o modelo, os números e, se a tela mudar, as imagens.
 
 ## Decisões deste módulo
 
