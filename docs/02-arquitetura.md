@@ -63,6 +63,7 @@ agentic-curriculum/
 │   ├── app/
 │   │   ├── main.py              # cria a aplicação FastAPI e registra os routers
 │   │   ├── worker.py            # ponto de entrada do worker da fila
+│   │   ├── module_wiring.py     # liga, na partida, os módulos que não podem se importar
 │   │   ├── core/                # como a aplicação roda: configuração, banco, Redis, segurança, erros
 │   │   ├── shared/              # o que dois ou mais módulos reutilizam (ver regra abaixo)
 │   │   ├── modules/             # um pacote por assunto de negócio
@@ -107,6 +108,23 @@ agentic-curriculum/
 | `api/app/core/` | Infraestrutura da aplicação, configurada uma vez na inicialização | Configuração, sessão do banco, Redis, hash de senha e JWT, erros comuns |
 | `api/app/shared/` | Código de domínio reutilizado entre módulos | Data e hora atuais, resposta de download, restrição de valores no banco |
 | `web/src/shared/` | Interface e utilitários reutilizados entre features | Botões e diálogos do shadcn, `GuidedEmptyState`, cliente HTTP |
+
+### Direção entre os módulos do backend (D-182)
+
+Um módulo só importa os que estão abaixo dele, e dois módulos nunca se importam nos dois sentidos.
+
+| Módulo | Pode importar |
+|---|---|
+| `health`, `auth` | nenhum |
+| `executions` | `auth` |
+| `jobs` | `auth` |
+| `resumes` | `auth`, `executions` |
+| `matching` | `auth`, `executions`, `resumes`, `jobs` |
+| `ats` | `resumes` |
+
+Às vezes o módulo de baixo precisa de algo do de cima: `executions` roda os fluxos de currículo e de análise, e excluir um currículo apaga as execuções das análises dele. Nesses casos, o de baixo declara a função de que precisa, e `connect_modules`, em `app/module_wiring.py`, a registra quando a API e o worker sobem.
+
+O teste `api/tests/test_module_imports.py` confere a tabela no CI. Um módulo novo precisa entrar nela.
 
 ### Dentro de um módulo do backend
 

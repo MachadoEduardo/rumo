@@ -19,13 +19,10 @@ from app.modules.executions.service import (
     describe_execution,
     start_execution,
 )
-from app.modules.matching.links import (
-    count_matches_by_resume,
-    mark_match_executions_for_deletion,
-)
 from app.modules.resumes.documents import check_file
 from app.modules.resumes.extraction_checks import skills_with_evidence
 from app.modules.resumes.import_flow import RESUME_IMPORT
+from app.modules.resumes.linked_analyses import get_linked_analyses
 from app.modules.resumes.models import Resume
 from app.modules.resumes.schemas import (
     ResumeDetail,
@@ -152,7 +149,7 @@ def list_resumes(db: Session, user_id: uuid.UUID) -> list[ResumeSummary]:
         .order_by(col(Resume.created_at).desc())
     )
     rows = db.exec(query).all()
-    match_counts = count_matches_by_resume(db, [resume.id for resume, _ in rows])
+    match_counts = get_linked_analyses().count_by_resume(db, [resume.id for resume, _ in rows])
     return [
         ResumeSummary(
             id=resume.id,
@@ -169,13 +166,14 @@ def list_resumes(db: Session, user_id: uuid.UUID) -> list[ResumeSummary]:
 
 def describe_resume(db: Session, resume: Resume) -> ResumeDetail:
     execution = import_execution(db, resume)
+    match_counts = get_linked_analyses().count_by_resume(db, [resume.id])
     return ResumeDetail(
         id=resume.id,
         title=resume.title,
         file_type=resume.file_type,
         created_at=resume.created_at,
         status=status_of(resume, execution.status if execution else None),
-        match_count=count_matches_by_resume(db, [resume.id]).get(resume.id, 0),
+        match_count=match_counts.get(resume.id, 0),
         execution=describe_execution(db, execution) if execution else None,
         extraction=resume.extraction,
         confirmed_content=resume.confirmed_content,
@@ -224,7 +222,7 @@ def delete_resume(db: Session, storage: FileStorage, resume: Resume) -> None:
     if execution is not None and execution.status in ACTIVE_EXECUTION_STATUSES:
         raise ResumeBeingImportedError
     file_key = resume.file_key
-    mark_match_executions_for_deletion(db, resume_id=resume.id)
+    get_linked_analyses().mark_for_deletion(db, resume.id)
     db.delete(resume)
     if execution is not None:
         db.delete(execution)
