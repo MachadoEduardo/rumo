@@ -23,6 +23,7 @@ from app.core.redis import create_redis_client
 from app.integrations.llm.build import build_llm_client
 from app.integrations.queue.job_queue import JobQueue
 from app.integrations.queue.redis_job_queue import RedisJobQueue
+from app.module_wiring import connect_modules
 from app.modules.executions.error_logging import describe_error
 from app.modules.executions.job_handler import handle_job, recover_jobs
 from app.modules.executions.notifier import redis_notifier
@@ -61,6 +62,7 @@ def stop_on_signals(stopping: threading.Event) -> None:
 
 
 def run_worker() -> None:
+    connect_modules()
     worker_id = new_worker_id()
     # BLMOVE waits up to RESERVE_WAIT on purpose, so the socket must wait longer than that.
     client = create_redis_client(socket_timeout=RESERVE_WAIT.total_seconds() + 5)

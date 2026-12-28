@@ -84,7 +84,7 @@ A tela de progresso é o `ExecutionProgress`, usado pela importação e pela an�
 | Fila: interface e implementação no Redis | `api/app/integrations/queue/` |
 | Início e leitura de uma execução, usados pela API | `api/app/modules/executions/service.py` |
 | Tentativas e recuperação, usadas pelo worker | `processing.py` e `job_handler.py`, no mesmo módulo |
-| Fluxos, etapas e tipos de erro | `flows.py`; o catálogo fica em `registry.py` |
+| Fluxos, etapas e tipos de erro | `flows.py`; o catálogo fica em `registry.py`, preenchido por `app/module_wiring.py` na partida |
 | SSE e avisos | `events.py` e `notifier.py` |
 | Laço do worker e heartbeat | `api/app/worker.py` |
 | Tela de progresso e reconexão | `web/src/shared/executions/` |
