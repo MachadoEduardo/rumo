@@ -71,7 +71,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-058 | Logo e favicon com a silhueta do aviãozinho sem rosto ao lado de "Rumo"; Dumo com rosto só em ilustrações a partir de 64 px |
 | D-059 | Frontend componentizado por seção: cada seção de uma página é um componente próprio (ex.: `HeroSection`) em `features/<assunto>/sections/`, e um componente de página (ex.: `LandingPage`) as compõe; o arquivo de rota em `app/` só renderiza esse componente |
 | D-060 | Sessão em cookie `httpOnly` com JWT; o Next.js encaminha `/api/*` para a API, que deixa de precisar de CORS |
-| D-061 | Sessão de 7 dias sem refresh token; `token_version` no usuário invalida todos os tokens ("sair de todos os dispositivos") |
+| D-061 | Sessão de 7 dias sem refresh token; `token_version` no usuário invalida todos os tokens ("sair de todos os dispositivos"). Por causa dele, cada requisição consulta o usuário no banco, o que anula a vantagem do JWT de dispensar essa consulta. Mantido assim: encerrar as sessões na hora vale mais que a consulta economizada, uma busca pela chave primária. Uma tabela de sessões seria mais simples, mas a troca não mudaria nada para quem usa. Rever se for preciso listar as sessões ou encerrar uma só |
 | D-062 | Hash de senha com Argon2 via `pwdlib` |
 | D-063 | Cadastro pede nome, email e senha; situação e objetivo ficam no onboarding |
 | D-064 | Testes que dependem do banco rodam contra o Postgres de teste `rumo_test`, com transação desfeita a cada teste |
