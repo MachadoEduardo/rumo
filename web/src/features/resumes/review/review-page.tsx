@@ -1,14 +1,16 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { CircleCheck, FileCheck, Loader2, TriangleAlert } from "lucide-react";
+import { CircleCheck, FileCheck, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BackLink } from "@/shared/components/back-link";
+import { LoadingButton } from "@/shared/components/loading-button";
 import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
+import { countOf } from "@/shared/lib/count-of";
 import { Button } from "@/shared/ui/button";
 
 import type { ResumeContent } from "../resume-content";
@@ -29,7 +31,7 @@ import {
   type SectionKey,
   toContent,
 } from "./review-draft";
-import { countOf, foundSummary } from "./review-summary";
+import { foundSummary } from "./review-summary";
 import {
   certificationSection,
   type EditableSection,
@@ -300,17 +302,15 @@ export function ReviewPage({
             )}
             {statusText()}
           </p>
-          <Button
+          <LoadingButton
             size="lg"
-            onClick={canSave && !isSaving ? confirm : undefined}
-            aria-disabled={!canSave || isSaving}
+            isPending={isSaving}
+            isUnavailable={!canSave}
+            onClick={confirm}
             className="w-full sm:w-auto"
           >
-            {isSaving && (
-              <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-            )}
             {isSaving ? "Salvando..." : wasConfirmed ? "Salvar alterações" : "Confirmar dados"}
-          </Button>
+          </LoadingButton>
         </div>
       )}
 

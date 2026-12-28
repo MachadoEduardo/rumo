@@ -1,10 +1,8 @@
+import { countOf } from "@/shared/lib/count-of";
+
 import type { ResumeContent } from "../resume-content";
 
 const listFormat = new Intl.ListFormat("pt-BR", { type: "conjunction" });
-
-export function countOf(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
 
 export function foundSummary(content: ResumeContent): string {
   const found = [

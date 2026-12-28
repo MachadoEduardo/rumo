@@ -1,14 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { RotateCw } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import { BackLink } from "@/shared/components/back-link";
+import { RetryButton } from "@/shared/components/retry-button";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { useFollowedExecution } from "@/shared/executions/hooks/use-followed-execution";
-import { Button } from "@/shared/ui/button";
 
 import { type ResumeDetail, resumesQueryKey } from "../api";
 import { useImportResumeAgain } from "../hooks/use-resumes";
@@ -62,14 +61,7 @@ function ImportNotStarted({ onRetry, isRetrying }: { onRetry: () => void; isRetr
       <p className="mt-1 leading-6 text-muted-foreground">
         O arquivo está guardado. Tente de novo para o Rumo ler seus dados.
       </p>
-      <Button
-        onClick={isRetrying ? undefined : onRetry}
-        aria-disabled={isRetrying}
-        className="mt-4 w-full sm:w-auto"
-      >
-        <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
-        Tentar de novo
-      </Button>
+      <RetryButton onRetry={onRetry} isRetrying={isRetrying} className="mt-4 w-full sm:w-auto" />
     </div>
   );
 }

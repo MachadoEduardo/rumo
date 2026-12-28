@@ -1,5 +1,7 @@
 import { CircleHelp } from "lucide-react";
 
+import { Notice } from "@/shared/components/notice";
+
 import type { MatchItem } from "../../match-result";
 import { timeText, uncertainTexts } from "../result-text";
 
@@ -18,13 +20,9 @@ export function RequirementExplanation({ item }: { item: MatchItem }) {
       ))}
 
       {uncertainTexts(item).map((text) => (
-        <p
-          key={text}
-          className="flex items-start gap-2 rounded-lg bg-warning-bg px-3 py-2 text-sm leading-5 font-medium text-warning"
-        >
-          <CircleHelp aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+        <Notice key={text} tone="warning" size="sm" icon={CircleHelp}>
           {text}
-        </p>
+        </Notice>
       ))}
     </div>
   );

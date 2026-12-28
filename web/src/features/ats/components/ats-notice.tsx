@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export type Notice = { message: string; action?: string };
+export type AtsNoticeContent = { message: string; action?: string };
 
-export function AtsNotice({ message, action, href }: Notice & { href: string }) {
+export function AtsNotice({ message, action, href }: AtsNoticeContent & { href: string }) {
   return (
     <div className="text-sm leading-5 font-medium">
       <p>{message}</p>

@@ -1,9 +1,10 @@
 "use client";
 
-import { LoaderCircle, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { toast } from "sonner";
 
+import { LoadingButton } from "@/shared/components/loading-button";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -70,15 +71,9 @@ export function DeleteJobDialog({
               Cancelar
             </Button>
           </AlertDialogCancel>
-          <Button variant="danger" onClick={confirm} disabled={isPending}>
-            {isPending && (
-              <LoaderCircle
-                aria-hidden="true"
-                className="animate-spin motion-reduce:animate-none"
-              />
-            )}
+          <LoadingButton variant="danger" isPending={isPending} onClick={confirm}>
             {isPending ? "Excluindo..." : "Excluir"}
-          </Button>
+          </LoadingButton>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

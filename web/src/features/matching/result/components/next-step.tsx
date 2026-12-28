@@ -1,9 +1,9 @@
 import Link from "next/link";
 
+import { countOf } from "@/shared/lib/count-of";
 import { Button } from "@/shared/ui/button";
 
 import type { MatchItem } from "../../match-result";
-import { countOf } from "../result-text";
 
 type NextStepProps = {
   gaps: MatchItem[];

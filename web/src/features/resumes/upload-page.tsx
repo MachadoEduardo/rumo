@@ -1,11 +1,12 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { CircleAlert, Loader2, RotateCw, Upload } from "lucide-react";
+import { CircleAlert, RotateCw, Upload } from "lucide-react";
 import { type DragEvent, useEffect, useRef, useState } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
+import { LoadingButton } from "@/shared/components/loading-button";
 import { FollowLink } from "@/shared/executions/components/follow-link";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -155,20 +156,16 @@ export function UploadPage({ upload, back }: UploadPageProps) {
         )}
 
         {file && !mustReplace ? (
-          <Button
+          <LoadingButton
             ref={submitRef}
             size="lg"
-            onClick={isSending ? undefined : () => sending.mutate(file)}
-            aria-disabled={isSending}
+            isPending={isSending}
+            icon={sending.isError && <RotateCw aria-hidden="true" />}
+            onClick={() => sending.mutate(file)}
             className="w-full max-w-md"
           >
-            {isSending ? (
-              <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-            ) : sending.isError ? (
-              <RotateCw aria-hidden="true" />
-            ) : null}
             {isSending ? "Enviando..." : sending.isError ? "Tentar de novo" : "Enviar currículo"}
-          </Button>
+          </LoadingButton>
         ) : (
           <Button
             size="lg"

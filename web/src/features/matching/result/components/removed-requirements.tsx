@@ -1,9 +1,10 @@
 import { ChevronDown, RotateCcw } from "lucide-react";
 
+import { countOf } from "@/shared/lib/count-of";
 import { Button } from "@/shared/ui/button";
 
 import type { MatchItem } from "../../match-result";
-import { countOf, requirementTypes } from "../result-text";
+import { requirementTypes } from "../result-text";
 
 type RemovedRequirementsProps = {
   items: MatchItem[];

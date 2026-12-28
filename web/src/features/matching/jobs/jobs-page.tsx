@@ -2,12 +2,12 @@ import { ScanSearch } from "lucide-react";
 import Link from "next/link";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { countOf } from "@/shared/lib/count-of";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 
 import { OutcomeList, OutcomeListSkeleton } from "../components/outcome-list";
 import { type JobSummary, jobTitle, outcomeText } from "../match-summary";
-import { countOf } from "../result/result-text";
 
 type JobsPageProps = {
   /** Undefined while loading. */

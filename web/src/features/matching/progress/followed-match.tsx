@@ -1,14 +1,13 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
+import { RetryButton } from "@/shared/components/retry-button";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { useFollowedExecution } from "@/shared/executions/hooks/use-followed-execution";
-import { Button } from "@/shared/ui/button";
 
 import { deleteJob, type MatchDetail, matchQueryKey } from "../api";
 import { dropJobDraft, keepJobDraft } from "../new-match/job-draft";
@@ -101,14 +100,7 @@ export function MatchNotStarted({
       <p className="mt-1 leading-6 text-muted-foreground">
         O texto da vaga está guardado. Tente de novo.
       </p>
-      <Button
-        onClick={isRetrying ? undefined : onRetry}
-        aria-disabled={isRetrying}
-        className="mt-4 w-full sm:w-auto"
-      >
-        <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
-        Tentar de novo
-      </Button>
+      <RetryButton onRetry={onRetry} isRetrying={isRetrying} className="mt-4 w-full sm:w-auto" />
     </div>
   );
 }

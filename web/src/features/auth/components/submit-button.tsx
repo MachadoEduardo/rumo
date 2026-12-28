@@ -1,7 +1,6 @@
-import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Button } from "@/shared/ui/button";
+import { LoadingButton } from "@/shared/components/loading-button";
 
 type SubmitButtonProps = {
   isPending: boolean;
@@ -11,15 +10,8 @@ type SubmitButtonProps = {
 
 export function SubmitButton({ isPending, pendingLabel, children }: SubmitButtonProps) {
   return (
-    <Button type="submit" size="lg" disabled={isPending} className="w-full">
-      {isPending ? (
-        <>
-          <LoaderCircle aria-hidden="true" className="animate-spin" />
-          {pendingLabel}
-        </>
-      ) : (
-        children
-      )}
-    </Button>
+    <LoadingButton type="submit" size="lg" isPending={isPending} className="w-full">
+      {isPending ? pendingLabel : children}
+    </LoadingButton>
   );
 }
