@@ -41,7 +41,7 @@ Infraestrutura primeiro (D-029). Cada item é um **módulo** e segue o fluxo des
 | 4 | **Provedor de LLM** | Interface de provedor, provedor gratuito, provedor de respostas gravadas | Integração com LLM, saída estruturada, custo zero |
 | 5 | **Currículos** | Upload, storage, Resume Parser, revisão da extração | Contratos de agente, leitura de documentos |
 | 6 | **Vagas e matching** | Job Analyst, Matching Agent, score, Quality Validator, orquestrador, tela de resultado com resposta às lacunas (D-099) | Orquestração própria, score híbrido |
-| 7 | **Avaliação** | Conjunto de avaliação, benchmark de leitura e de modelos, calibração dos pesos | Avaliação de sistemas com LLM |
+| 7 | **Avaliação** | Três provedores de LLM, conjunto de avaliação, comparação de modelos e de formas de leitura, conferência dos pesos, adoção do que vencer | Avaliação de sistemas com LLM |
 | 8 | **Currículo ATS** | Arquivo em formato ATS a partir do currículo confirmado, para baixar, sem depender de uma vaga (D-119, D-146) | Geração de documentos em Python |
 
 O módulo 8 foi construído antes do 7, para o fluxo inteiro ser testado logo (D-158). O módulo 7 começa antes: os 6 primeiros pares de currículo e vaga, com gabarito, ficam prontos antes de o Matching Agent ser escrito (D-102). O MVP 1 fecha com a apresentação no README (D-098).

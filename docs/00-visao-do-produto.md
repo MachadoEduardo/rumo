@@ -12,7 +12,7 @@
 |---|---|---|
 | Objetivo | Portfólio e aprendizado em primeiro lugar; comercializar só se o produto se mostrar viável | D-005 |
 | Desenvolvimento | Individual | D-008 |
-| Custo de desenvolvimento | Zero: nenhum serviço pago durante o desenvolvimento | D-040 |
+| Custo de desenvolvimento | Próximo de zero: só a API do modelo de linguagem pode ser paga, até US$ 5 por provedor | D-040 |
 | Ambiente do MVP 1 | Somente local, sem usuários externos | D-015 |
 | Modelo futuro | SaaS B2C independente, mercado brasileiro | D-002, D-004, D-006 |
 

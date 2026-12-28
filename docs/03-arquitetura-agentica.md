@@ -59,12 +59,12 @@ Exemplo simplificado da saída do Resume Parser:
 
 ## Leitura de documentos (D-026)
 
-O módulo Currículos usa a A. A B entra no módulo Avaliação, para a comparação (D-089):
+O produto usa a A. O módulo Avaliação compara as duas e adota a B se ela ler melhor (D-089, D-176):
 
 | Abordagem | Como funciona | Expectativa |
 |---|---|---|
 | A. Texto + LLM | Biblioteca Python extrai o texto e o LLM estrutura | Menos tokens; pode perder colunas e tabelas |
-| B. Documento direto | O arquivo é enviado ao modelo, que lê texto e layout | Melhor em layouts complexos; depende de o provedor gratuito aceitar arquivos |
+| B. Documento direto | O arquivo é enviado ao modelo, que lê texto e layout | Melhor em layouts complexos e em arquivos escaneados; gasta mais tokens e só vale para PDF |
 
 ## Score de compatibilidade (D-017, D-021)
 
