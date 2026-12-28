@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { MatchItem } from "../match-result";
-import {
-  formatMonths,
-  groupItems,
-  missingRequiredText,
-  pointsText,
-  scoreBand,
-  timeText,
-} from "./result-text";
+import { formatMonths, groupItems, missingRequiredText, pointsText, timeText } from "./result-text";
 
 function gap(text: string, changes: Partial<MatchItem>) {
   return { text, type: "required", classification: "partial", points: 7, ...changes } as MatchItem;
@@ -26,15 +19,6 @@ const items = [
   gap("Python", { type: "preferred", classification: "missing", points: 7 }),
   gap("SQL", { classification: "meets", points: 0 }),
 ];
-
-it.each([
-  [49, "Aderência baixa"],
-  [50, "Aderência média"],
-  [74, "Aderência média"],
-  [75, "Boa aderência"],
-])("names the band of %i", (score, band) => {
-  expect(scoreBand(score)).toBe(band);
-});
 
 it("puts required gaps first and the heavier ones on top", () => {
   expect(groupItems(items).gaps.map(({ text }) => text)).toEqual([

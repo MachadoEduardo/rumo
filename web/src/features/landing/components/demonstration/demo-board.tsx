@@ -17,7 +17,7 @@ export function DemoBoard({ job }: { job: DemoJob }) {
 
   const scoreCard = (
     <div className="flex items-center gap-4">
-      <ScoreRing score={job.score} />
+      <ScoreRing score={job.score} band={job.band} />
       <div>
         <p className="font-heading text-lg leading-6 font-bold">{job.scoreLabel}</p>
         <p className="text-sm text-muted-foreground">Vaga de {job.title}</p>

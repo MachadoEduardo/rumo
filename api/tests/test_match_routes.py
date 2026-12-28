@@ -248,10 +248,10 @@ def test_lists_show_state_order_and_filter(
     jobs = signed_in.get("/jobs").json()
     only_done = signed_in.get("/matches", params={"status": "done", "limit": 5}).json()
 
-    assert [(j["id"], j["latest_match"]["status"], j["match_count"]) for j in jobs] == [
-        (running["job_id"], "analyzing", 1),
-        (failed["job_id"], "failed", 1),
-        (done["job_id"], "done", 1),
+    assert [(j["id"], j["latest_match"], j["match_count"]) for j in jobs] == [
+        (running["job_id"], {"status": "analyzing", "score": None, "band": None}, 1),
+        (failed["job_id"], {"status": "failed", "score": None, "band": None}, 1),
+        (done["job_id"], {"status": "done", "score": 83, "band": "good"}, 1),
     ]
     assert [m["id"] for m in only_done] == [done["id"]]
     assert signed_in.get("/resumes").json()[0]["match_count"] == 3
@@ -265,7 +265,10 @@ def test_list_has_a_score_only_for_finished_analyses(
 
     matches = signed_in.get("/matches").json()
 
-    assert [(m["id"], m["score"]) for m in matches] == [(running["id"], None), (done["id"], 83)]
+    assert [(m["id"], m["score"], m["band"]) for m in matches] == [
+        (running["id"], None, None),
+        (done["id"], 83, "good"),
+    ]
 
 
 @pytest.mark.parametrize("owner", ["jobs", "resumes"])

@@ -12,6 +12,7 @@ const result: MatchResult = {
   resume_title: "curriculo-ana",
   created_at: "2026-12-16T13:00:00Z",
   score: null,
+  band: null,
   previous_score: null,
   score_parts: {
     required: { weight: 0, earned: 0, total: 0 },

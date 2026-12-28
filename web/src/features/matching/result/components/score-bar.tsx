@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useState } from "react";
 import { cn } from "@/shared/lib/utils";
 
 import type { MatchResult } from "../../match-result";
-import { missingRequiredText, scoreBand } from "../result-text";
+import { bandNames, missingRequiredText } from "../result-text";
 
 const HEADER_HEIGHT = 64;
 
@@ -31,7 +31,7 @@ type ScoreBarProps = { result: MatchResult; cardRef: RefObject<HTMLElement | nul
 /** Small screens: keeps the score in sight while the person corrects the requirements below. */
 export function ScoreBar({ result, cardRef }: ScoreBarProps) {
   const isVisible = useIsAbove(cardRef);
-  const { score, items } = result;
+  const { score, band, items } = result;
 
   return (
     <div
@@ -42,12 +42,12 @@ export function ScoreBar({ result, cardRef }: ScoreBarProps) {
       )}
     >
       <p className="mx-auto flex h-12 max-w-5xl items-center gap-3 text-sm whitespace-nowrap">
-        {score === null ? (
+        {score === null || band === null ? (
           <span className="font-semibold">Sem nota</span>
         ) : (
           <>
             <span className="font-heading text-2xl font-extrabold tabular-nums">{score}</span>
-            <span className="font-semibold">{scoreBand(score)}</span>
+            <span className="font-semibold">{bandNames[band]}</span>
             <span className="ml-auto truncate font-medium text-danger">
               {missingRequiredText(items)?.replace(/ requisitos?/, "")}
             </span>

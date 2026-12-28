@@ -120,18 +120,22 @@ def summaries(
     rows = db.exec(query).all()
     done = [match.id for match, _, _, state in rows if state == ExecutionStatus.SUCCEEDED]
     items = items_by_match(db, done)
-    return [
-        MatchSummary(
-            id=match.id,
-            job_id=job.id,
-            job=MatchJob(title=job.title, company=job.company),
-            resume_title=resume_title,
-            created_at=match.created_at,
-            status=status_of(state),
-            score=score_of(items[match.id]) if match.id in items else None,
+    found = []
+    for match, job, resume_title, state in rows:
+        score = score_of(items[match.id]) if match.id in items else None
+        found.append(
+            MatchSummary(
+                id=match.id,
+                job_id=job.id,
+                job=MatchJob(title=job.title, company=job.company),
+                resume_title=resume_title,
+                created_at=match.created_at,
+                status=status_of(state),
+                score=score,
+                band=score_band(score),
+            )
         )
-        for match, job, resume_title, state in rows
-    ]
+    return found
 
 
 def finished_matches_of_the_pair(db: Session, match: JobMatch) -> list[JobMatch]:
@@ -209,7 +213,7 @@ def describe_match(db: Session, match: JobMatch) -> MatchDetail:
         status=status,
         execution=describe_execution(db, execution) if execution else None,
         score=score,
-        band=score_band(score) if score is not None else None,
+        band=score_band(score),
         previous_score=previous_score,
         score_parts={
             kind: ScorePartPublic(weight=p.weight, earned=p.earned, total=p.total)
@@ -232,7 +236,7 @@ def outcome_of(matches: list[MatchSummary]) -> MatchOutcome | None:
     for status in (MatchStatus.ANALYZING, MatchStatus.DONE, MatchStatus.FAILED):
         found = next((match for match in matches if match.status == status), None)
         if found:
-            return MatchOutcome(status=found.status, score=found.score)
+            return MatchOutcome(status=found.status, score=found.score, band=found.band)
     return None
 
 

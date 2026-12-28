@@ -16,11 +16,12 @@ describe("jobTitle", () => {
 describe("outcomeText", () => {
   it.each([
     [null, "Sem análise"],
-    [{ status: "analyzing", score: null }, "Análise em andamento"],
-    [{ status: "failed", score: null }, "A análise não terminou"],
-    [{ status: "done", score: null }, "Sem nota"],
-    [{ status: "done", score: 0 }, "Aderência baixa"],
-    [{ status: "done", score: 75 }, "Boa aderência"],
+    [{ status: "analyzing", score: null, band: null }, "Análise em andamento"],
+    [{ status: "failed", score: null, band: null }, "A análise não terminou"],
+    [{ status: "done", score: null, band: null }, "Sem nota"],
+    [{ status: "done", score: 60, band: "low" }, "Aderência baixa"],
+    [{ status: "done", score: 60, band: "average" }, "Aderência média"],
+    [{ status: "done", score: 60, band: "good" }, "Boa aderência"],
   ] as const)("describes %o", (outcome, text) => {
     expect(outcomeText(outcome)).toBe(text);
   });

@@ -48,6 +48,7 @@ class MatchSummary(BaseModel):
     created_at: datetime
     status: MatchStatus
     score: int | None
+    band: ScoreBand | None
 
 
 class ScorePartPublic(BaseModel):
@@ -83,7 +84,6 @@ class MatchDetail(MatchSummary):
     job_description: str
     resume_id: uuid.UUID
     execution: ExecutionPublic | None
-    band: ScoreBand | None
     previous_score: int | None
     score_parts: dict[RequirementType, ScorePartPublic]
     has_resume_changed: bool
@@ -96,6 +96,7 @@ class MatchDetail(MatchSummary):
 class MatchOutcome(BaseModel):
     status: MatchStatus
     score: int | None
+    band: ScoreBand | None
 
 
 class JobSummary(BaseModel):

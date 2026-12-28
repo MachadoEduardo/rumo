@@ -1,4 +1,5 @@
 import type { RequirementStatus } from "@/shared/components/diagnosis/requirement-badge";
+import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
 
 export type ResumeTermKey = "summary-powerbi" | "summary-area" | "exp-sql" | "exp-python";
 
@@ -37,6 +38,7 @@ export type DemoJob = {
   id: string;
   title: string;
   score: number;
+  band: ScoreBand;
   scoreLabel: string;
   annotations: Annotation[];
 };
@@ -46,6 +48,7 @@ export const demoJobs: DemoJob[] = [
     id: "analista",
     title: "Analista de Dados",
     score: 88,
+    band: "good",
     scoreLabel: "Boa aderência",
     annotations: [
       {
@@ -78,6 +81,7 @@ export const demoJobs: DemoJob[] = [
     id: "engenharia",
     title: "Engenharia de Dados",
     score: 38,
+    band: "low",
     scoreLabel: "Aderência baixa",
     annotations: [
       {

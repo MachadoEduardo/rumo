@@ -1,3 +1,5 @@
+import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
+
 export type RequirementType = "required" | "preferred";
 
 export type Classification = "meets" | "partial" | "missing" | "not_assessable";
@@ -44,6 +46,8 @@ export type MatchResult = {
   resume_title: string;
   created_at: string;
   score: number | null;
+  /** Null exactly when the score is. */
+  band: ScoreBand | null;
   previous_score: number | null;
   score_parts: Record<RequirementType, ScorePart>;
   has_resume_changed: boolean;
