@@ -21,29 +21,25 @@ Currículo, vaga e empresas são fictícios. A demonstração usa respostas grav
 ## Como funciona
 
 ```mermaid
-flowchart LR
+flowchart TB
     WEB["web<br/>Next.js"] <-->|HTTP| API["API<br/>FastAPI"]
-    API --> QUEUE[("Redis<br/>fila")]
-    QUEUE --> WORKER["worker<br/>Python"]
-    WORKER <--> LLM["Gemini ou<br/>respostas gravadas"]
-    API <--> DB[("PostgreSQL")]
-    WORKER <--> DB
     API <--> FILES[("SeaweedFS<br/>arquivos")]
+    API <--> DB[("PostgreSQL")]
+    API --> QUEUE[("Redis<br/>fila")]
+    DB <--> WORKER["worker<br/>Python"]
+    QUEUE --> WORKER
+    WORKER <--> LLM["Gemini ou<br/>respostas gravadas"]
 ```
 
-A análise de uma vaga roda no worker, em passos de ordem fixa. Em azul, as chamadas ao modelo; em verde, o que é código:
+A análise de uma vaga roda no worker, em passos de ordem fixa:
 
-```mermaid
-flowchart LR
-    JOB["Job Analyst<br/>lê os requisitos"] --> CHECK1["Confere os<br/>trechos da vaga"]
-    CHECK1 --> MATCH["Matching Agent<br/>classifica cada um"]
-    MATCH --> CHECK2["Confere os trechos<br/>do currículo"]
-    CHECK2 --> SCORE["Soma o tempo e<br/>calcula a nota"]
-    classDef model fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
-    classDef code fill:#dcfce7,stroke:#15803d,color:#0f172a
-    class JOB,MATCH model
-    class CHECK1,CHECK2,SCORE code
-```
+| Passo | Quem faz | O que acontece |
+|---|---|---|
+| 1 | Modelo (Job Analyst) | Lê a vaga e separa os requisitos |
+| 2 | Código | Confere se cada trecho citado está no texto da vaga |
+| 3 | Modelo (Matching Agent) | Classifica cada requisito e cita o trecho do currículo |
+| 4 | Código | Confere se cada trecho citado está no currículo |
+| 5 | Código | Soma o tempo de experiência e aplica as regras. A nota sai dessas classificações |
 
 A importação do currículo passa pela mesma fila, com um terceiro agente, o Resume Parser. A ordem é fixa porque toda análise precisa das mesmas etapas, e cada uma usa o resultado da anterior.
 
