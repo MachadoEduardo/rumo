@@ -1,32 +1,28 @@
-type ScoreTone = "success" | "warning" | "danger";
+/** How good a score is. The API decides, so the limits exist only there. */
+export type ScoreBand = "good" | "average" | "low";
 
-const toneClasses: Record<ScoreTone, { track: string; bar: string }> = {
-  success: { track: "stroke-success-bg", bar: "stroke-success" },
-  warning: { track: "stroke-warning-bg", bar: "stroke-warning" },
-  danger: { track: "stroke-danger-bg", bar: "stroke-danger" },
+const bandClasses: Record<ScoreBand, { track: string; bar: string }> = {
+  good: { track: "stroke-success-bg", bar: "stroke-success" },
+  average: { track: "stroke-warning-bg", bar: "stroke-warning" },
+  low: { track: "stroke-danger-bg", bar: "stroke-danger" },
 };
-
-function toneForScore(score: number): ScoreTone {
-  if (score >= 75) return "success";
-  if (score >= 50) return "warning";
-  return "danger";
-}
 
 const RADIUS = 34;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 type ScoreRingProps = {
   score: number;
+  band: ScoreBand;
 };
 
-export function ScoreRing({ score }: ScoreRingProps) {
-  const tone = toneClasses[toneForScore(score)];
+export function ScoreRing({ score, band }: ScoreRingProps) {
+  const colors = bandClasses[band];
   const filledLength = (CIRCUMFERENCE * score) / 100;
 
   return (
     <div role="img" aria-label={`Nota ${score} de 100`} className="relative size-24 shrink-0">
       <svg viewBox="0 0 80 80" fill="none" className="size-full -rotate-90">
-        <circle cx="40" cy="40" r={RADIUS} strokeWidth={7} className={tone.track} />
+        <circle cx="40" cy="40" r={RADIUS} strokeWidth={7} className={colors.track} />
         <circle
           cx="40"
           cy="40"
@@ -34,7 +30,7 @@ export function ScoreRing({ score }: ScoreRingProps) {
           strokeWidth={7}
           strokeLinecap="round"
           strokeDasharray={`${filledLength} ${CIRCUMFERENCE}`}
-          className={tone.bar}
+          className={colors.bar}
         />
       </svg>
       <div

@@ -1,9 +1,15 @@
-import { scoreBand } from "./result/result-text";
+import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
+
+import { bandNames } from "./result/result-text";
 
 export type MatchStatus = "analyzing" | "failed" | "done";
 
 /** Null score in a finished analysis: the job has no requirement the resume can answer. */
-export type MatchOutcome = { status: MatchStatus; score: number | null };
+export type MatchOutcome = {
+  status: MatchStatus;
+  score: number | null;
+  band: ScoreBand | null;
+};
 
 export type MatchSummary = MatchOutcome & {
   id: string;
@@ -38,7 +44,7 @@ export function outcomeText(outcome: MatchOutcome | null): string {
   if (!outcome) return "Sem análise";
   if (outcome.status === "analyzing") return "Análise em andamento";
   if (outcome.status === "failed") return "A análise não terminou";
-  return outcome.score === null ? "Sem nota" : scoreBand(outcome.score);
+  return outcome.band ? bandNames[outcome.band] : "Sem nota";
 }
 
 export function deletionText(matchCount: number): string {

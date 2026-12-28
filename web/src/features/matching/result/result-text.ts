@@ -1,3 +1,5 @@
+import type { ScoreBand } from "@/shared/components/diagnosis/score-ring";
+
 import type {
   GapAnswer,
   ItemUncertainty,
@@ -10,10 +12,11 @@ export function countOf(count: number, singular: string, plural: string): string
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-export function scoreBand(score: number): string {
-  if (score >= 75) return "Boa aderência";
-  return score >= 50 ? "Aderência média" : "Aderência baixa";
-}
+export const bandNames: Record<ScoreBand, string> = {
+  good: "Boa aderência",
+  average: "Aderência média",
+  low: "Aderência baixa",
+};
 
 export const requirementTypes = { required: "Obrigatório", preferred: "Diferencial" } as const;
 

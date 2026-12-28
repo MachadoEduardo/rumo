@@ -116,7 +116,7 @@ Excluir um currículo ou uma vaga apaga as análises ligadas e as execuções de
 14. Nome, e-mail, telefone e links não são enviados ao Matching Agent, que não precisa deles.
 
 **Nota**
-15. `nota = 100 × soma(peso × valor) / soma(peso)`, arredondada para inteiro, com meio ponto sempre para cima (74,5 vira 75). A faixa sai da nota arredondada. A conta é feita só na API, com `Decimal`. Requisitos removidos e `not_assessable` ficam fora.
+15. `nota = 100 × soma(peso × valor) / soma(peso)`, arredondada para inteiro, com meio ponto sempre para cima (74,5 vira 75). A faixa sai da nota arredondada. A conta e a faixa são feitas só na API, com `Decimal`; a web recebe `band` pronta. Requisitos removidos e `not_assessable` ficam fora.
 16. Sem requisito avaliável, não há nota.
 17. Pontos que um requisito ainda vale: `100 × peso × (1 − valor) / soma(peso)`.
 18. O aviso ao lado da nota conta os obrigatórios `missing`, não os parciais.
@@ -239,11 +239,11 @@ O dono da análise é o dono da vaga, então `job_matches` não repete `user_id`
 | Rota | Entrada | Saída |
 |---|---|---|
 | `POST /matches` | `resume_id` e `job_description`, ou `resume_id` e `job_id` | 201 com a análise |
-| `GET /matches` | `job_id`, `status` e `limit`, opcionais | Lista, da mais nova à mais antiga: vaga, currículo, estado e nota |
+| `GET /matches` | `job_id`, `status` e `limit`, opcionais | Lista, da mais nova à mais antiga: vaga, currículo, estado, nota e faixa |
 | `GET /matches/{id}` | | Vaga (com o texto colado), currículo, execução, nota, faixa, `score_parts`, itens, nota anterior, aviso de currículo alterado, `newer_match_id` e `requirement_count` |
 | `POST /matches/{id}/retries` | | 201; só quando a última execução falhou. A nova substitui a que falhou |
 | `PUT /matches/{id}/items/{item_id}/answer` | `answer`, que pode ser nulo | 200 com a análise; 422 se o item não é lacuna |
-| `GET /jobs` | | Lista, da cadastrada mais nova à mais antiga: cargo, empresa, data, número de análises e `latest_match` (estado e nota), nulo sem análise |
+| `GET /jobs` | | Lista, da cadastrada mais nova à mais antiga: cargo, empresa, data, número de análises e `latest_match` (estado, nota e faixa), nulo sem análise |
 | `GET /jobs/{id}` | | Vaga e requisitos, inclusive os removidos |
 | `PATCH /jobs/{id}` | `title`, `company` | 200 |
 | `PATCH /jobs/{id}/requirements/{requirement_id}` | `type`, `removed` | 200 |

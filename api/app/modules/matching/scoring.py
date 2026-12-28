@@ -74,7 +74,9 @@ def total_score(parts: Mapping[RequirementType, ScorePart]) -> int | None:
     return int((100 * earned / total).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
-def score_band(score: int) -> ScoreBand:
+def score_band(score: int | None) -> ScoreBand | None:
+    if score is None:
+        return None
     if score >= GOOD_SCORE:
         return ScoreBand.GOOD
     if score >= AVERAGE_SCORE:

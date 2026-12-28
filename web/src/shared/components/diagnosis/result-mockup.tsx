@@ -74,7 +74,7 @@ export function ResultMockup({ showDumo = true, className }: ResultMockupProps) 
         </div>
 
         <div className="mt-5 flex items-center gap-4 rounded-xl bg-surface p-4">
-          <ScoreRing score={71} />
+          <ScoreRing score={71} band="average" />
           <div>
             <p className="font-heading text-lg leading-6 font-bold">Aderência média</p>
             <p className="text-sm text-muted-foreground">

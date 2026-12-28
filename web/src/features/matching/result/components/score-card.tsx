@@ -6,11 +6,11 @@ import { ScoreRing } from "@/shared/components/diagnosis/score-ring";
 
 import type { MatchItem, MatchResult, ScorePart } from "../../match-result";
 import {
+  bandNames,
   countOf,
   formatValue,
   groupItems,
   missingRequiredText,
-  scoreBand,
   uncertainTexts,
 } from "../result-text";
 
@@ -74,7 +74,7 @@ function ScoreExplanation({ result, score }: { result: MatchResult; score: numbe
 type ScoreCardProps = { result: MatchResult; ref?: Ref<HTMLElement> };
 
 export function ScoreCard({ result, ref }: ScoreCardProps) {
-  const { score, previous_score, items } = result;
+  const { score, band, previous_score, items } = result;
   const active = items.filter(({ is_removed }) => !is_removed);
   const uncertainCount = active.filter((item) => uncertainTexts(item).length > 0).length;
   const missingRequired = missingRequiredText(items);
@@ -85,7 +85,7 @@ export function ScoreCard({ result, ref }: ScoreCardProps) {
       aria-label="Nota da análise"
       className="rounded-2xl border border-border bg-card p-4 sm:p-6"
     >
-      {score === null ? (
+      {score === null || band === null ? (
         <div className="flex items-center gap-4 lg:flex-col lg:items-start">
           <AnimatedDumo state="uncertain" className="w-24 shrink-0" />
           <div>
@@ -100,9 +100,9 @@ export function ScoreCard({ result, ref }: ScoreCardProps) {
       ) : (
         <>
           <div className="flex items-center gap-4 [&_circle]:transition-[stroke-dasharray,stroke] [&_circle]:duration-250">
-            <ScoreRing score={score} />
+            <ScoreRing score={score} band={band} />
             <div className="min-w-0">
-              <h2 className="text-xl leading-7 font-bold">{scoreBand(score)}</h2>
+              <h2 className="text-xl leading-7 font-bold">{bandNames[band]}</h2>
               {previous_score !== null && (
                 <p className="mt-1 leading-6">
                   Antes {previous_score}, <strong className="font-semibold">agora {score}</strong>
