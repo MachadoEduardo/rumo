@@ -213,9 +213,8 @@ def test_call_with_unsaved_rows_is_refused_and_saves_none_of_them(
 ) -> None:
     def call_with_unsaved_rows(context: ExecutionContext) -> None:
         with context.step(STEP):
-            llm = context.llm
             leave_pending(context.db)
-            llm.generate(sample_request())
+            context.llm.generate(sample_request())
 
     use_flow(monkeypatch, call_with_unsaved_rows)
     llm = FakeLlmClient()

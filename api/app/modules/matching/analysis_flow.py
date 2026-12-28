@@ -1,6 +1,6 @@
 """The `match.analyze` flow: read the job posting, compare the resume with it, check the answer
-and save one item per requirement. Rows are only added after the last model call of a step:
-a call with unsaved rows in the session is refused."""
+and save one item per requirement. Rows are only added after the last model call of a step,
+because each call commits the session."""
 
 from uuid import UUID
 
