@@ -182,4 +182,4 @@ Organização (o acompanhamento subiu para `shared/` com o segundo uso, D-045): 
 **Limites conhecidos**
 - Com vários workers, um que passe 30 s vivo sem renovar o heartbeat pode ter a execução repetida por outro (D-088).
 - Uma falha de infraestrutura no worker, como o banco fora, devolve o job com 5 s de espera, sem limite de vezes.
-- Este desenho exige um worker sempre ligado. A publicação precisa de outro modo de disparo (D-130).
+- O worker precisa estar ligado para processar a fila. Na publicação ele divide um contêiner com a API, que dorme sem acesso; o que ficar na fila espera o próximo (D-130).
