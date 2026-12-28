@@ -48,6 +48,12 @@ jobs:
       - name: Format
         run: uv run ruff format --check .
 
+      # Tests use their own database, so this one is still empty here.
+      - name: Migrations match the models
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+
       - name: Tests
         run: uv run pytest
 
@@ -87,3 +93,42 @@ jobs:
 
       - name: Tests
         run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  # Separate from the other jobs: a new advisory can appear without any change in the code.
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          working-directory: api
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+
+      # CVE-2026-137940 (Pillow, no fix released): needs ImageMath on a crafted image.
+      # Pillow only comes with ReportLab, and the PDF we generate has no images.
+      # Remove the exception when a fixed version is out.
+      - name: API dependencies
+        working-directory: api
+        run: |
+          uv export --locked --quiet --format requirements-txt --output-file "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.1 --require-hashes --disable-pip --requirement "$RUNNER_TEMP/requirements.txt" --ignore-vuln CVE-2026-137940
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: ${{ !cancelled() }}
+        with:
+          package_json_file: web/package.json
+
+      - name: Web dependencies
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: pnpm audit
