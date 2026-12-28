@@ -92,7 +92,7 @@ A tela de progresso é o `ExecutionProgress`, usado pela importação e pela an�
 - **Tentativa abandonada.** Uma tentativa ainda `running` quando o job volta significa worker morto. Ela é fechada como `worker_lost`.
 - **Execução sem job (D-088).** Se a API cair entre o commit e o `LPUSH`, a execução ficaria `pending` e impediria a pessoa de começar outra. A cada 15 s, `recover_jobs` reenfileira as que estão assim há mais de 1 minuto. O mesmo vale para uma nova tentativa vencida há mais de 1 minuto, que se perde se o Redis cair enquanto ela passa de `delayed` para `ready`.
 - **Redis fora ao agendar a nova tentativa.** O job não é confirmado e fica na lista do worker, que continua vivo. O próprio worker o devolve à fila na recuperação seguinte.
-- **Consulta que falha.** Com o servidor fora, a tela continua tentando. Ela só para com 401, que leva ao login, ou 404: a execução foi apagada em outra aba, e a página é recarregada para dizer isso.
+- **Consulta que falha.** Com o servidor fora, a tela continua tentando. Ela só para com 401, que leva ao login, ou 404: a execução foi apagada em outra aba, e a tela busca de novo o currículo ou a análise, para dizer que não existe mais.
 
 **Limites conhecidos**
 - Com vários workers, um que passe 30 s vivo sem renovar o heartbeat pode ter a execução repetida por outro (D-088).

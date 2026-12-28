@@ -20,11 +20,12 @@ export function useFollowedExecution(execution: Execution) {
     refetchInterval: ({ state }) => nextRefresh(state.data ?? execution, state.error),
   });
   const isGone = isMissing(query.error);
+  // The failure count goes back to zero on every new request; the error stays until one works.
+  const isFailing = query.isError || query.failureCount > 0 || query.isPaused;
 
   return {
     execution: query.data,
-    // The failure count goes back to zero on every new request; the error stays until one works.
-    isReconnecting: (query.isError || query.failureCount > 0 || query.isPaused) && !isGone,
+    isReconnecting: isFailing && !isGone && isExecutionActive(query.data),
     /** Deleted in another tab, along with what it was working on. */
     isGone,
   };

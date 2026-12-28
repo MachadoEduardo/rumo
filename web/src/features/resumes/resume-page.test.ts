@@ -3,6 +3,9 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { executionQueryKey, type ExecutionStatus } from "@/shared/executions/api";
+import { NetworkError } from "@/shared/lib/api-client";
+
 import { type ResumeDetail, resumeQueryKey } from "./api";
 import { resumeWithoutWarnings } from "./resume-samples.test-data";
 import { ResumePage } from "./resume-page";
@@ -123,5 +126,39 @@ describe("the back link", () => {
       execution: { ...alreadyRead.execution!, status: "failed", error_code: "resume_no_text" },
     };
     expect(openPage(failed, "/ats")).toContain('href="/curriculos/novo?volta=%2Fats"');
+  });
+});
+
+describe("when the server cannot be reached", () => {
+  function openWithFailedRefresh(status: ExecutionStatus): string {
+    const execution = { ...alreadyRead.execution!, status };
+    const resume: ResumeDetail = {
+      ...alreadyRead,
+      status: status === "failed" ? "import_failed" : "importing",
+      extraction: null,
+      execution,
+    };
+    const client = new QueryClient();
+    client.setQueryData(resumeQueryKey(resume.id), resume);
+    client.setQueryData(executionQueryKey(execution.id), execution);
+    client
+      .getQueryCache()
+      .find({ queryKey: executionQueryKey(execution.id) })!
+      .setState({ status: "error", error: new NetworkError() });
+    return renderToString(
+      createElement(
+        QueryClientProvider,
+        { client },
+        createElement(ResumePage, { resumeId: resume.id, returnPath: null, confirmedBar: null }),
+      ),
+    );
+  }
+
+  it("says it is reconnecting while there is progress to follow", () => {
+    expect(openWithFailedRefresh("running")).toContain("Reconectando...");
+  });
+
+  it("says nothing when the import is already over", () => {
+    expect(openWithFailedRefresh("failed")).not.toContain("Reconectando...");
   });
 });
