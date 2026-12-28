@@ -1,6 +1,71 @@
 # Rumo
 
-Plataforma de inteligência de carreira: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de portfólio e aprendizado sobre pipeline de LLM com verificação: o modelo lê e classifica em passos de ordem fixa, e o código confere as respostas e calcula a nota.
+O Rumo compara um currículo com uma vaga e mostra, requisito por requisito, o que o currículo atende e o trecho que comprova. A nota vai de 0 a 100 e a conta fica aberta na tela.
+
+É um projeto de portfólio e aprendizado sobre pipeline de LLM com verificação: o modelo lê e classifica em passos de ordem fixa, e o código confere as respostas e calcula a nota. Na [medição](#quanto-o-modelo-acerta), 51 de 62 classificações (82%) foram iguais às do gabarito.
+
+![Demonstração: a pessoa escolhe um currículo, cola a vaga, acompanha a análise, vê a nota com os trechos citados e abre o currículo em formato ATS](docs/imagens/demonstracao.gif)
+
+Currículo, vaga e empresas são fictícios. A demonstração usa respostas gravadas do Gemini, por isso a análise termina em menos de um segundo. Com o modelo ao vivo, as da medição abaixo levaram de 6 a 20 segundos.
+
+## O que dá para fazer
+
+- **Enviar o currículo** em PDF ou DOCX e conferir os dados que o modelo extraiu antes de usá-los.
+- **Colar o texto de uma vaga** e ver o que falta, o que é atendido e o que não dá para avaliar pelo currículo.
+- **Baixar o currículo em formato ATS**, em DOCX ou PDF, montado com os dados conferidos e sem chamar o modelo.
+
+| Resultado da análise | Currículo em formato ATS |
+|---|---|
+| ![Nota 84 de 100, com a conta aberta e um requisito parcial com o trecho citado do currículo](docs/imagens/analise.png) | ![Prévia do currículo em formato ATS, com os botões de baixar em DOCX e PDF](docs/imagens/curriculo-ats.png) |
+
+## Como funciona
+
+```mermaid
+flowchart TB
+    WEB["web<br/>Next.js"] <-->|HTTP| API["API<br/>FastAPI"]
+    API <--> FILES[("SeaweedFS<br/>arquivos")]
+    API <--> DB[("PostgreSQL")]
+    API --> QUEUE[("Redis<br/>fila")]
+    DB <--> WORKER["worker<br/>Python"]
+    QUEUE --> WORKER
+    WORKER <--> LLM["Gemini ou<br/>respostas gravadas"]
+```
+
+A análise de uma vaga roda no worker, em passos de ordem fixa:
+
+| Passo | Quem faz | O que acontece |
+|---|---|---|
+| 1 | Modelo (Job Analyst) | Lê a vaga e separa os requisitos |
+| 2 | Código | Confere se cada trecho citado está no texto da vaga |
+| 3 | Modelo (Matching Agent) | Classifica cada requisito e cita o trecho do currículo |
+| 4 | Código | Confere se cada trecho citado está no currículo |
+| 5 | Código | Soma o tempo de experiência e aplica as regras. A nota sai dessas classificações |
+
+A importação do currículo passa pela mesma fila, com um terceiro agente, o Resume Parser. A ordem é fixa porque toda análise precisa das mesmas etapas, e cada uma usa o resultado da anterior.
+
+## Decisões de projeto
+
+- **A nota é calculada em código.** O modelo só classifica cada requisito. Os pesos, a soma do tempo de experiência e a nota são contas em Python, então a mesma classificação sempre dá a mesma nota.
+- **Toda citação é conferida.** O código procura no currículo o trecho que o modelo citou. Se não encontrar, devolve o problema ao modelo, que tem mais uma chance. Se falhar de novo, o item aparece como incerto e o trecho não é exibido.
+- **Os testes usam respostas gravadas.** Cada gravação é achada pelo hash do pedido. Os testes rodam sem rede, sem custo e com o mesmo resultado, e mudar um prompt exige gravar de novo.
+- **A fila foi escrita à mão sobre o Redis para aprender como uma fila funciona.** O estado oficial fica no Postgres, e o worker recupera os jobs perdidos. Em um produto com prazo, uma biblioteca pronta ou uma tabela no próprio Postgres resolveria.
+
+O registro completo está em [docs/07-decisoes.md](docs/07-decisoes.md), e a documentação começa em [docs/README.md](docs/README.md).
+
+## Quanto o modelo acerta
+
+Medição de 21 de dezembro de 2026, com `gemini-3.5-flash-lite`, em 6 pares fictícios de currículo e vaga, de Tecnologia e Dados. O gabarito foi feito por uma pessoa e revisto com apoio de IA.
+
+| Medida | Resultado |
+|---|---|
+| Requisitos da vaga encontrados | 62 de 62, mais 1 que não estava no gabarito |
+| Classificações iguais às do gabarito | 51 de 62 (82%) |
+| Distância média até a nota do gabarito | 5 pontos |
+| Análises em que a faixa da nota mudou (boa, média ou baixa) | 1 de 6 |
+
+A amostra é pequena e foi rodada uma vez só, então os números indicam uma ordem de grandeza. Os mesmos pares serviram depois para ajustar as regras. Com os ajustes, a concordância sobe para 89%, mas esse número não vale como medida, porque os casos já eram conhecidos. O próximo módulo mede de novo com pares inéditos.
+
+Os erros, caso a caso, estão em [Vagas e matching](docs/modulos/06-vagas-e-matching.md#linha-de-base-da-avaliação), e o modo de repetir a medição, em [evals/README.md](evals/README.md).
 
 ## Pré-requisitos
 
