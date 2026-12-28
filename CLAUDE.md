@@ -9,7 +9,7 @@ A documentação está em `docs/` e começa por `docs/README.md`; as decisões, 
 | Etapa | Como | Quem aprova |
 |---|---|---|
 | Especificar | `/especificar`: entrevista e documento em `docs/modulos/` | usuário |
-| Prototipar (só tela nova) | duas opções no Figma, ver `docs/05-ux-ui.md` | usuário |
+| Prototipar (só tela nova) | duas opções em HTML, ver `docs/05-ux-ui.md` | usuário |
 | Dividir | `/tarefas`: issues pequenas, com dependências e milestone | usuário |
 | Implementar | `/implementar N`: branch, teste, código, verificação, revisão, explicação | — |
 | Entregar | PR com o CI verde | usuário |

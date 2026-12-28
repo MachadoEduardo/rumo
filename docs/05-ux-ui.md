@@ -82,16 +82,16 @@ flowchart LR
 
 Não exige vaga (D-146). A lista de Currículos, a página de cada currículo e o resultado da análise têm um botão que leva a esta jornada com o currículo já escolhido. Ao fim, o botão "Analisar uma vaga" abre a Nova análise com o mesmo currículo.
 
-## Protótipos no Figma
+## Protótipos
 
-Tela nova ou mudança grande de estrutura começa no Figma, no arquivo "Rumo" (D-154). Ajuste de texto, estado de erro e correção vão direto ao código. As telas já aprovadas do módulo 6 não voltam para o Figma.
+Tela nova ou mudança grande de estrutura começa com duas opções em HTML (D-154). Ajuste de texto, estado de erro e correção vão direto ao código.
 
-- A página "Peças" do arquivo guarda as cores, os cantos, os estilos de texto, os botões e os ícones reutilizáveis nas propostas.
-- Na página "Propostas" ficam duas opções, que diferem na organização ou no caminho da pessoa, não só na cor. Cada uma traz uma frase sobre o que ganha e o que perde.
-- As opções são desenhadas primeiro para celular, com conteúdo difícil (textos longos, dados faltando) e só dados fictícios.
-- A escolhida e o motivo ficam registrados em uma linha; a outra vai para a área de descartadas.
-- O código é a versão final, onde se testam carregamento, erros, teclado e contraste. O responsável pelo projeto aprova duas vezes: a opção no Figma e a tela funcionando.
-- A página "Fluxo atual", com até cinco telas principais, é atualizada só no fim de cada módulo.
+- As opções diferem na organização ou no caminho da pessoa, não só na cor. Cada uma traz uma frase sobre o que ganha e o que perde.
+- Uma página só mostra as duas, abre no navegador sem instalar nada e usa as cores e as fontes do projeto. Os arquivos ficam em `docs/refs/prototipos/`, fora do repositório.
+- Cada tela aparece primeiro no tamanho de celular e depois no de computador, com conteúdo difícil (textos longos, dados faltando) e só dados fictícios.
+- A opção escolhida e o motivo ficam registrados em uma linha em [07-decisoes.md](07-decisoes.md).
+- O código é a versão final, onde se testam carregamento, erros, teclado e contraste. O responsável pelo projeto aprova duas vezes: a opção no protótipo e a tela funcionando.
+- O Figma é opcional. O arquivo "Rumo" continua disponível, mas não precisa acompanhar o código.
 
 ## Telas do MVP 1
 
