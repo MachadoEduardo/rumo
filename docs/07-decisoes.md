@@ -75,7 +75,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-062 | Hash de senha com Argon2 via `pwdlib` |
 | D-063 | Cadastro pede nome, email e senha; situação e objetivo ficam no onboarding |
 | D-064 | Testes que dependem do banco rodam contra o Postgres de teste `rumo_test`, com transação desfeita a cada teste |
-| D-065 | Vitest para testes unitários do frontend |
+| D-065 | Vitest no frontend só para o essencial: acesso às páginas e redirecionamentos, cliente da API, acompanhamento da execução, revisão do currículo e agrupamento do resultado. O resto se confere no navegador, com o Playwright local quando o caso pede script. Até 2026-12-28 havia também testes de textos, avisos e telas; foram retirados porque custavam mais manutenção do que protegiam. Pelo mesmo motivo, ficaram de fora o navegador simulado (jsdom) e a biblioteca de teste de componentes |
 | D-066 | A tela de progresso consulta a execução a cada 2 segundos, até ela terminar, com o mesmo recurso do TanStack Query que as listas usam. Até 2026-12-28 era por SSE, com aviso do worker por Redis pub/sub. Foi retirado porque eram duas formas de acompanhar o mesmo estado, e uma tarefa de três etapas, que dura segundos, não precisa de conexão aberta, reconexão à mão nem cabeçalho para contornar o proxy |
 | D-067 | Fluxo de demonstração, só nos testes, para exercitar fila, worker e uma chamada ao modelo com uma vaga fictícia |
 | D-068 | Uma execução ativa por usuário, garantida por índice único parcial |

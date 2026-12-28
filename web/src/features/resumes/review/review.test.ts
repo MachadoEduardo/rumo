@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { almostEmptyResume, resumeWithWarnings } from "../resume-samples.test-data";
+import { resumeWithWarnings } from "../resume-samples.test-data";
 import { formatDate, formatPeriod, isBefore, parseTypedDate } from "./resume-dates";
 import {
   createDraft,
@@ -10,7 +10,6 @@ import {
   settleSaved,
   toContent,
 } from "./review-draft";
-import { foundSummary } from "./review-summary";
 import { certificationSection, experienceSection } from "./section-definitions";
 
 describe("review draft", () => {
@@ -123,14 +122,5 @@ describe("item forms", () => {
       issuer: null,
       year: null,
     });
-  });
-});
-
-describe("foundSummary", () => {
-  it("counts what was found, in singular and plural", () => {
-    expect(foundSummary(resumeWithWarnings)).toBe(
-      "Encontramos 3 experiências, 1 projeto, 1 formação e 10 competências.",
-    );
-    expect(foundSummary(almostEmptyResume)).toContain("poucos dados");
   });
 });
