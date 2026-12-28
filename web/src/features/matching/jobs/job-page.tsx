@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
+import { PageTitle } from "@/shared/components/page-title";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -35,9 +36,7 @@ export function JobPage({ job, onRename, onDelete, onDeleted }: JobPageProps) {
   return (
     <div className="mx-auto max-w-3xl">
       <BackLink href="/vagas" label="Vagas" />
-      <h1 className="mt-3 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
-        {jobTitle(job.title, isAnalyzing)}
-      </h1>
+      <PageTitle className="mt-3">{jobTitle(job.title, isAnalyzing)}</PageTitle>
       {job.company && <p className="mt-1 text-lg [overflow-wrap:anywhere]">{job.company}</p>}
       <p className="mt-1 text-sm leading-5 text-muted-foreground">
         Adicionada em {formatDay(job.created_at)}

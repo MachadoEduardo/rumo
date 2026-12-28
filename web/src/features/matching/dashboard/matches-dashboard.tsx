@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import type { ResumeObstacle as Obstacle } from "@/features/resumes/resume-choice";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { PageTitle } from "@/shared/components/page-title";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -56,9 +57,7 @@ export function MatchesDashboard({
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-3xl leading-10 font-extrabold [overflow-wrap:anywhere]">
-          Olá, {firstName}
-        </h1>
+        <PageTitle>Olá, {firstName}</PageTitle>
         {hasMatches && (
           <Button asChild className="w-full sm:w-auto">
             <Link href="/analises/nova">

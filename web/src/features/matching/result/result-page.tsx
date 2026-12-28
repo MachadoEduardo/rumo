@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { LoadingButton } from "@/shared/components/loading-button";
+import { PageTitle } from "@/shared/components/page-title";
 import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
@@ -135,13 +136,9 @@ export function ResultPage({
 
       <BackLink href="/vagas" label="Vagas" />
 
-      <h1
-        ref={titleRef}
-        tabIndex={-1}
-        className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere] outline-none"
-      >
+      <PageTitle ref={titleRef} tabIndex={-1} className="mt-2">
         {job.title ?? "Vaga sem cargo informado"}
-      </h1>
+      </PageTitle>
       {job.company && <p className="mt-1 text-lg leading-7">{job.company}</p>}
       <p className="mt-1 text-sm leading-5 [overflow-wrap:anywhere] text-muted-foreground">
         Currículo {result.resume_title}, analisado em {formatDay(result.created_at)}

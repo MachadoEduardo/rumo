@@ -14,7 +14,7 @@ const sizes = {
   sm: { box: "rounded-lg px-3 py-2 text-sm leading-5", icon: "" },
 };
 
-export type NoticeProps = {
+type NoticeProps = {
   tone: keyof typeof tones;
   size?: keyof typeof sizes;
   /** Replaces the icon of the tone. */

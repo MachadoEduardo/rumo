@@ -7,6 +7,7 @@ import type { ResumeOption } from "@/features/resumes/resume-choice";
 import { BackLink } from "@/shared/components/back-link";
 import { LoadingButton } from "@/shared/components/loading-button";
 import { Notice } from "@/shared/components/notice";
+import { PageTitle } from "@/shared/components/page-title";
 import { FollowLink } from "@/shared/executions/components/follow-link";
 
 import { JobDescriptionField } from "./components/job-description-field";
@@ -81,7 +82,7 @@ export function NewMatchPage({
     <div className="mx-auto max-w-2xl">
       <BackLink {...back} />
 
-      <h1 className="mt-2 text-3xl leading-10 font-extrabold">Nova análise</h1>
+      <PageTitle className="mt-2">Nova análise</PageTitle>
       <p className="mt-2 text-lg leading-7 text-pretty text-muted-foreground">
         {savedJob
           ? "Escolha com qual currículo comparar esta vaga."
