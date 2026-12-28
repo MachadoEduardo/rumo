@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 import type { MatchItem } from "../match-result";
-import { formatMonths, groupItems, missingRequiredText, pointsText, timeText } from "./result-text";
+import { groupItems } from "./result-text";
 
 function gap(text: string, changes: Partial<MatchItem>) {
   return { text, type: "required", classification: "partial", points: 7, ...changes } as MatchItem;
@@ -10,12 +10,7 @@ function gap(text: string, changes: Partial<MatchItem>) {
 const items = [
   gap("Inglês", { type: "preferred", points: 3 }),
   gap("Excel", {}),
-  gap("1 ano como analista", {
-    classification: "missing",
-    points: 13,
-    min_experience_months: 12,
-    experience_months: 0,
-  }),
+  gap("1 ano como analista", { classification: "missing", points: 13 }),
   gap("Python", { type: "preferred", classification: "missing", points: 7 }),
   gap("SQL", { classification: "meets", points: 0 }),
 ];
@@ -27,26 +22,4 @@ it("puts required gaps first and the heavier ones on top", () => {
     "Python",
     "Inglês",
   ]);
-});
-
-describe("missing required requirements", () => {
-  const missing = { type: "required", classification: "missing", is_removed: false } as MatchItem;
-
-  it("ignores what is partial, preferred or removed", () => {
-    expect(missingRequiredText(items)).toBe("Falta 1 requisito obrigatório");
-    expect(missingRequiredText([{ ...missing, is_removed: true }])).toBeNull();
-  });
-
-  it("agrees in the plural", () => {
-    expect(missingRequiredText([missing, missing])).toBe("Faltam 2 requisitos obrigatórios");
-  });
-});
-
-it("writes points and time", () => {
-  expect(pointsText(13.3)).toBe("ainda vale 13 pontos");
-  expect(pointsText(1.2)).toBe("ainda vale 1 ponto");
-  expect(pointsText(0.4)).toBe("ainda vale menos de 1 ponto");
-  expect(formatMonths(21)).toBe("1 ano e 9 meses");
-  expect(formatMonths(24)).toBe("2 anos");
-  expect(timeText(items[2])).toBe("A vaga pede 1 ano e nenhuma experiência do currículo conta.");
 });

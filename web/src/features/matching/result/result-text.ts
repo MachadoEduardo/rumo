@@ -76,7 +76,7 @@ export function pointsText(points: number): string {
   return `ainda vale ${countOf(rounded, "ponto", "pontos")}`;
 }
 
-export function formatMonths(months: number): string {
+function formatMonths(months: number): string {
   const years = Math.floor(months / 12);
   const rest = months % 12;
   return [years > 0 && countOf(years, "ano", "anos"), rest > 0 && countOf(rest, "mês", "meses")]

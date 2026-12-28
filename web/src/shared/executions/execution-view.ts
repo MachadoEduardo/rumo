@@ -35,7 +35,7 @@ export function secondsUntil(moment: string, now: number): number {
 }
 
 /** The wait as scheduled, from the failure to the next attempt; stable, unlike a countdown. */
-export function retryDelayText(execution: Execution): string {
+function retryDelayText(execution: Execution): string {
   const failedAt = execution.steps.find((step) => step.status === "failed")?.finished_at;
   if (!failedAt || !execution.next_attempt_at) return "em instantes";
   const delay = Date.parse(execution.next_attempt_at) - Date.parse(failedAt);

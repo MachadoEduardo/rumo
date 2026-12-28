@@ -40,4 +40,4 @@ O benchmark compara as abordagens de leitura de documentos (D-026) e três model
 | Integração | Rotas da API, banco, fila | Respostas gravadas |
 | Avaliação | Qualidade dos agentes | Provedor real, rodado manualmente |
 
-Testes automatizados nunca chamam um provedor real: são rápidos, gratuitos e determinísticos.
+Testes automatizados nunca chamam um provedor real: são rápidos, gratuitos e determinísticos. No frontend, cobrem só o essencial (D-065).

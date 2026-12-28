@@ -90,17 +90,3 @@ export const resumeWithoutWarnings: ResumeContent = {
   skills: resumeWithWarnings.skills.slice(0, 9),
   extraction_warnings: [],
 };
-
-export const almostEmptyResume: ResumeContent = {
-  personal_information: { name: null, email: null, phone: null, location: null, links: [] },
-  summary: null,
-  experiences: [],
-  projects: [],
-  education: [],
-  skills: [],
-  languages: [],
-  certifications: [],
-  extraction_warnings: [
-    { field: "personal_information.name", message: "Não encontramos seu nome no arquivo." },
-  ],
-};
