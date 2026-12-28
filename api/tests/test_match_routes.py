@@ -3,6 +3,7 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
+from sqlalchemy import event
 from sqlmodel import Session, func, select
 
 from app.main import app
@@ -269,6 +270,29 @@ def test_list_has_a_score_only_for_finished_analyses(
         (running["id"], None, None),
         (done["id"], 83, "good"),
     ]
+
+
+@pytest.mark.parametrize("url", ["/jobs", "/matches"])
+def test_lists_do_not_read_the_long_texts(
+    signed_in: TestClient, db: Session, resume_id: str, url: str
+) -> None:
+    analyzed(signed_in, db, resume_id)
+    db.expunge_all()
+    statements: list[str] = []
+
+    def record(connection, cursor, statement, *args) -> None:
+        statements.append(statement)
+
+    connection = db.connection()
+    event.listen(connection, "before_cursor_execute", record)
+    response = signed_in.get(url)
+    event.remove(connection, "before_cursor_execute", record)
+
+    assert len(response.json()) == 1
+    sql = "\n".join(statements)
+    assert "job_opportunities.title" in sql
+    long_columns = ["resume_content", "description", "source_quote", "reason", "evidence"]
+    assert [column for column in long_columns if column in sql] == []
 
 
 @pytest.mark.parametrize("owner", ["jobs", "resumes"])

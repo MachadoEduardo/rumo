@@ -6,6 +6,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import ColumnElement
+from sqlalchemy.orm import load_only
 from sqlmodel import Session, col, func, select
 
 from app.agents.resume_parser.contract import ParsedResume
@@ -60,24 +61,14 @@ def status_filter(status: MatchStatus) -> ColumnElement[bool]:
     return (column == ExecutionStatus.FAILED) | column.is_(None)
 
 
-def items_by_match(db: Session, match_ids: list[UUID]) -> dict[UUID, Items]:
-    """One query for all the matches. A match without items gets an empty list."""
+def items_of(db: Session, match_id: UUID) -> Items:
     query = (
         select(JobMatchItem, JobRequirement)
         .join(JobRequirement)
-        .where(col(JobMatchItem.match_id).in_(match_ids))
+        .where(JobMatchItem.match_id == match_id)
         .order_by(col(JobRequirement.position))
     )
-    items: dict[UUID, Items] = {}
-    for match_id in match_ids:
-        items[match_id] = []
-    for item, requirement in db.exec(query):
-        items[item.match_id].append((item, requirement))
-    return items
-
-
-def items_of(db: Session, match_id: UUID) -> Items:
-    return items_by_match(db, [match_id])[match_id]
+    return list(db.exec(query).all())
 
 
 def scored(item: JobMatchItem, requirement: JobRequirement) -> ScoredRequirement:
@@ -101,6 +92,29 @@ def score_of(items: Items) -> int | None:
     return total_score(score_parts_of(items))
 
 
+def scores_by_match(db: Session, match_ids: list[UUID]) -> dict[UUID, int | None]:
+    """One query for all the matches, with only the columns that count for the score."""
+    query = (
+        select(
+            JobMatchItem.match_id,
+            JobRequirement.type,
+            JobMatchItem.classification,
+            JobRequirement.removed_at,
+        )
+        .join(JobRequirement)
+        .where(col(JobMatchItem.match_id).in_(match_ids))
+    )
+    requirements: dict[UUID, list[ScoredRequirement]] = defaultdict(list)
+    for match_id, requirement_type, classification, removed_at in db.exec(query):
+        requirements[match_id].append(
+            ScoredRequirement(requirement_type, classification, removed_at is not None)
+        )
+    scores = {}
+    for match_id in match_ids:
+        scores[match_id] = total_score(score_parts(requirements[match_id]))
+    return scores
+
+
 def summaries(
     db: Session,
     user_id: UUID,
@@ -118,6 +132,15 @@ def summaries(
         .where(JobOpportunity.user_id == user_id)
         .order_by(col(JobMatch.created_at).desc())
         .limit(limit)
+        # The resume copy and the job description are long, and no list shows them.
+        .options(
+            load_only(JobMatch.created_at, raiseload=True),  # ty: ignore[invalid-argument-type]
+            load_only(
+                JobOpportunity.title,  # ty: ignore[invalid-argument-type]
+                JobOpportunity.company,  # ty: ignore[invalid-argument-type]
+                raiseload=True,
+            ),
+        )
     )
     if job_id is not None:
         query = query.where(JobMatch.job_id == job_id)
@@ -125,10 +148,10 @@ def summaries(
         query = query.where(status_filter(status))
     rows = db.exec(query).all()
     done = [match.id for match, _, _, state in rows if state == ExecutionStatus.SUCCEEDED]
-    items = items_by_match(db, done)
+    scores = scores_by_match(db, done)
     found = []
     for match, job, resume_title, state in rows:
-        score = score_of(items[match.id]) if match.id in items else None
+        score = scores.get(match.id)
         found.append(
             MatchSummary(
                 id=match.id,
@@ -251,18 +274,23 @@ def job_summaries(db: Session, user_id: UUID) -> list[JobSummary]:
     for match in summaries(db, user_id):
         matches[match.job_id].append(match)
     query = (
-        select(JobOpportunity)
+        select(
+            JobOpportunity.id,
+            JobOpportunity.title,
+            JobOpportunity.company,
+            JobOpportunity.created_at,
+        )
         .where(JobOpportunity.user_id == user_id)
         .order_by(col(JobOpportunity.created_at).desc())
     )
     return [
         JobSummary(
-            id=job.id,
-            title=job.title,
-            company=job.company,
-            created_at=job.created_at,
-            match_count=len(matches[job.id]),
-            latest_match=outcome_of(matches[job.id]),
+            id=job_id,
+            title=title,
+            company=company,
+            created_at=created_at,
+            match_count=len(matches[job_id]),
+            latest_match=outcome_of(matches[job_id]),
         )
-        for job in db.exec(query)
+        for job_id, title, company, created_at in db.exec(query)
     ]
