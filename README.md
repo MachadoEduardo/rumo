@@ -1,6 +1,6 @@
 # Rumo
 
-Plataforma de inteligência de carreira: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de portfólio e aprendizado sobre arquitetura agêntica.
+Plataforma de inteligência de carreira: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de portfólio e aprendizado sobre pipeline de LLM com verificação: o modelo lê e classifica em passos de ordem fixa, e o código confere as respostas e calcula a nota.
 
 ## Pré-requisitos
 
@@ -78,6 +78,7 @@ Para rodar tudo à mão:
 cd api
 uv run ruff check .
 uv run ruff format --check .
+uv run ty check
 uv run alembic check   # compara os modelos com o banco, depois do alembic upgrade head
 uv run pytest   # precisa do docker compose up: cria e usa o banco rumo_test
 uvx pip-audit --path .venv\Lib\site-packages

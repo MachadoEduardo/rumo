@@ -8,7 +8,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 |---|---|
 | D-001 | Produto híbrido: empregabilidade e inteligência de carreira |
 | D-002 | Público B2C: quem procura emprego e quem já está empregado |
-| D-003 | Arquitetura agêntica com orquestrador e agentes especializados |
+| D-003 | Pipeline de LLM com verificação: agentes especializados, chamados em ordem fixa por um orquestrador, e código que confere cada resposta. "Agente" é o passo que chama o modelo com prompt e contrato próprios. O projeto não se apresenta como arquitetura agêntica, porque nenhum agente decide o próximo passo |
 | D-004 | Mercado inicial: Brasil |
 | D-005 | Objetivo: portfólio e aprendizado em primeiro lugar; produto comercial se viável |
 | D-006 | Modelo futuro: SaaS independente |
@@ -139,7 +139,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-127 | O Rumo avisa sobre formatação que atrapalha a triagem só quando o código detecta com segurança, começando pelo DOCX (tabelas, colunas e caixas de texto). Sem "nota ATS" |
 | D-128 | No formato ATS, Habilidades vem logo depois do Resumo, para quem recruta conferir primeiro o básico da vaga. Projetos vem depois de Experiência (ou no lugar dela, se não houver) e Certificações depois de Formação. Seção vazia não aparece |
 | D-129 | Publicação depois do MVP 1, com cadastro por convite e uma conta de exemplo que usa respostas gravadas |
-| D-130 | Hospedagem na Vercel, plano Hobby, com Postgres, Redis e storage S3 em planos gratuitos (candidatos: Neon, Upstash e Cloudflare R2). O Hobby só permite uso pessoal ou não comercial: cobrar pelo Rumo exige o plano Pro. O worker sempre ligado não cabe nas cotas gratuitas, então em produção cada execução precisa ser disparada sob demanda. O corpo do pedido é limitado a 4,5 MB, e o limite do arquivo (D-082) cai para 4 MB na publicação |
+| D-130 | Hospedagem gratuita em duas partes: a web na Vercel, plano Hobby, e a API com o worker em um só contêiner no Render, que também fornece o Redis. O Postgres fica no Neon, porque o gratuito do Render expira em 30 dias, e os arquivos, no Cloudflare R2. A fila, o worker e o progresso ao vivo continuam como estão. O contêiner dorme após 15 minutos sem acesso e leva cerca de 1 minuto para acordar; a landing, que abre na hora pela Vercel, deve acordá-lo na publicação. O Redis gratuito perde os dados ao reiniciar, e o worker recupera as execuções pelo Postgres (D-088). Rodar tudo na Vercel foi descartado: exigiria trocar a fila e o progresso por um serviço ainda em beta. A resolver na publicação: se API e worker cabem em 512 MB e 0,1 CPU, se o envio pela Vercel aceita os 5 MB da D-082 e onde guardar o contador de chamadas pagas da D-180, que zeraria com o Redis. O Hobby só permite uso pessoal ou não comercial: cobrar pelo Rumo exige o plano Pro |
 | D-131 | LLM em produção: o modelo que vencer a comparação do módulo 7 (D-175), pago, com crédito pré-pago. A API direta do DeepSeek e a do Kimi ficam de fora por causa do uso dos dados: a política do DeepSeek prevê treinar com o conteúdo e o guarda na China, e currículos têm dados pessoais. Sem modelo local (Ollama) |
 | D-132 | Na publicação, cada pessoa recebe créditos gratuitos de análise, no lugar do limite fixo de 5 por dia, e há um teto mensal geral de gasto. A quantidade sai do custo por análise medido no módulo 7. Vender créditos fica para depois, porque o plano Hobby da Vercel não permite uso comercial (D-130) |
 | D-133 | Antes do primeiro convidado: política de privacidade, aviso no envio do currículo e exclusão completa da conta |
@@ -163,14 +163,14 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-151 | As pendências do painel são a análise em andamento e o currículo esperando conferência. Sem análise concluída nem em andamento, o painel mostra o estado guiado |
 | D-152 | `GET /matches` filtra por `status`, para o painel pedir as cinco análises concluídas e, à parte, a que está em andamento |
 | D-153 | A lista de vagas vai da cadastrada mais recentemente à mais antiga. O painel não lista currículos |
-| D-154 | Tela nova ou mudança grande de estrutura começa com dois protótipos no Figma, e só o escolhido vai para o código. Ajuste de texto, estado de erro e correção vão direto ao código ([como funciona](05-ux-ui.md#protótipos-no-figma)) |
+| D-154 | Tela nova ou mudança grande de estrutura começa com dois protótipos em HTML, e só o escolhido vai para o código. Ajuste de texto, estado de erro e correção vão direto ao código. O Figma é opcional: o limite do plano gratuito impediu o uso dele nas telas em que a regra anterior o exigia ([como funciona](05-ux-ui.md#protótipos)) |
 | D-155 | O projeto inteiro sobe com um comando no Docker Compose |
 | D-156 | O CI confere as regras de arquitetura de imports, sem dependência nova |
 | D-157 | Cada módulo concluído ganha uma tag do git |
 | D-158 | O fluxo principal do MVP 1 vem primeiro, para ser testado inteiro: módulo 6, depois módulo 8, depois as correções do teste. A avaliação (módulo 7), a infraestrutura e as refatorações (D-155, D-156, tipos gerados do OpenAPI) ficam para depois |
 | D-159 | A regra da competência só listada (D-106) vale também para requisito de experiência sem tempo mínimo, porque o modelo classifica "experiência com React" ora como técnico, ora como experiência |
 | D-160 | Requisito técnico ou de experiência sem tempo mínimo que o modelo deu como `missing` vira `partial` quando o nome de uma competência só listada aparece no texto dele. O código decide, sem nova chamada, porque na avaliação o modelo negou duas competências que estavam na lista e escreveu um motivo falso |
-| D-161 | A landing segue a opção "a prova vem primeiro": a abertura mostra um trecho do currículo ligado a uma conclusão, a comparação entre vagas fica na demonstração e a chamada final forma um bloco só com o rodapé. As duas propostas foram desenhadas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
+| D-161 | A landing segue a opção "a prova vem primeiro": a abertura mostra um trecho do currículo ligado a uma conclusão, a comparação entre vagas fica na demonstração e a chamada final forma um bloco só com o rodapé |
 | D-162 | Idioma em nível abaixo do pedido é `partial`, porque a pessoa tem parte do que a vaga pede. Sem o idioma no currículo, `missing`. Mudou duas respostas do gabarito |
 | D-163 | O desenvolvimento segue uma pipeline em skills versionadas: especificar, prototipar, dividir, implementar, entregar e fechar ([fluxo](modulos/README.md#fluxo-de-trabalho-por-módulo)). O trabalho só para para aprovação na especificação, no protótipo, na lista de tarefas, no PR e no fechamento. Parte do método vem das [skills de Matt Pocock](https://github.com/mattpocock/skills) (MIT), adaptadas em vez de instaladas, para não manter um segundo vocabulário nem um segundo lugar para decisões |
 | D-164 | A fila de trabalho fica nas issues do GitHub, com uma milestone por módulo. Cada tarefa atravessa as camadas de que precisa e pode ser testada sozinha |
@@ -181,7 +181,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-169 | No Currículo ATS, o DOCX usa Arial e o PDF incorpora a Liberation Sans, livre (SIL OFL) e com as mesmas larguras. O arquivo da Arial não pode ser distribuído no repositório |
 | D-170 | Os títulos de seção do Currículo ATS são só em português no MVP 1, porque o Rumo não guarda o idioma do currículo |
 | D-171 | Tabelas, colunas e caixas de texto do DOCX enviado são detectadas ao abrir o Currículo ATS, sem gravar o resultado. Funciona para os currículos já enviados e dispensa migration |
-| D-172 | A tela do Currículo ATS segue a opção "a folha é a tela": escolha em uma página e, na seguinte, a folha ao lado das ações no computador, com os botões de baixar fixos embaixo no celular. A opção que abria direto no último currículo foi descartada. As propostas foram feitas em HTML, como exceção à D-154, porque o Figma estava no limite do plano gratuito |
+| D-172 | A tela do Currículo ATS segue a opção "a folha é a tela": escolha em uma página e, na seguinte, a folha ao lado das ações no computador, com os botões de baixar fixos embaixo no celular. A opção que abria direto no último currículo foi descartada |
 | D-173 | O menu do topo dá lugar a uma barra lateral com ícones no computador, que pode ser recolhida e mostrar só os ícones. No celular, um botão "Menu" abre a mesma lista abaixo do topo. Vale para todas as telas de quem entrou na conta. As abas fixas na parte de baixo foram descartadas porque ocupariam espaço em todas as telas |
 | D-174 | No Currículo ATS, o nível da formação vem depois do nome do curso, como em "Sistemas de Informação – Graduação (2018 – 2022)". "Graduação em" antes do curso foi descartado porque cria frases erradas com nomes como "Curso superior de Redes" |
 | D-175 | O módulo 7 compara `claude-haiku-5-5`, `gpt-6-luna` e `gemini-3.5-flash-lite`. Vence quem mais concorda com o gabarito; diferença de até 5 pontos é empate, e vence o mais barato. Quem inventar mais informação que o Gemini sai. Um só modelo atende os três agentes, para haver uma conta e uma política de dados. O DeepSeek foi descartado porque custa mais que os dois primeiros e o modo JSON dele não garante o contrato |
@@ -190,12 +190,12 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-178 | Os pesos e as faixas da nota são conferidos contra uma avaliação geral de cada par (boa, média ou baixa), feita sem ver a nota. Comparar com a nota do gabarito não serviria, porque ela usa os mesmos pesos. Só mudam com aprovação |
 | D-179 | O acesso a modelos fica atrás de uma só interface, que serve para qualquer provedor. Trocar de modelo é configuração, e um provedor novo é um cliente novo, sem mexer em agentes nem em fluxos. Motivo: preços, modelos e políticas de dados mudam em poucos meses. A interface cobre só o que os agentes usam, sem biblioteca que unifique provedores |
 | D-180 | Toda chamada paga passa por limites de uso no código: por minuto, por dia, por tamanho do pedido e da resposta. A chamada é contada no Redis antes de sair e, se o contador falhar, não é feita. O limite do painel do provedor é a última barreira. Motivo: um erro em laço ou um abuso não pode virar conta alta. O limite por pessoa vem com os créditos (D-132) |
+| D-181 | Os tipos do Python em `api/app` são conferidos pelo ty no CI, e um aviso já reprova. Foi comparado com mypy e pyright no próprio código: acusou menos ruído e dispensa plugin do Pydantic e exceções para o boto3. Uma versão nova pode apontar erros novos, então a atualização vai em PR próprio. Cada exceção leva o motivo ao lado |
 
 ## Pendentes
 
 | Assunto | Onde será decidido |
 |---|---|
-| Como o worker roda sem processo sempre ligado (D-130) | Especificação da publicação |
 | Estrutura do perfil (tabelas ou JSONB) | Fase de carreira (D-099) |
 
 ## Adiados

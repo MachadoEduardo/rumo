@@ -1,8 +1,8 @@
-# 03 — Arquitetura agêntica
+# 03 — Pipeline de LLM com verificação
 
 ## Modelo
 
-Orquestração centralizada com agentes especializados (D-003). Sem um prompt único gigante e sem agentes com liberdade para agir por conta própria. O orquestrador é escrito à mão (D-011) e é uma função pequena, `run_checked`: chama o agente, checa a resposta em código e, se houver problemas, chama mais uma vez. A ordem dos passos é fixa em cada fluxo; nenhum agente escolhe o próximo.
+Agentes especializados, chamados por um orquestrador central (D-003). Aqui, "agente" é um passo que chama o modelo com prompt e contrato próprios, sem ferramentas nem liberdade para agir por conta própria. O orquestrador é escrito à mão (D-011) e é uma função pequena, `run_checked`: chama o agente, checa a resposta em código e, se houver problemas, chama mais uma vez. A ordem dos passos é fixa em cada fluxo, porque toda análise precisa das mesmas etapas e cada uma usa o resultado da anterior: deixar o modelo escolher o próximo passo só traria custo e variação.
 
 ## Agentes
 

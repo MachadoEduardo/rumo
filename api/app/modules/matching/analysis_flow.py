@@ -136,7 +136,11 @@ def previous_answers(db: Session, match: JobMatch) -> dict[UUID, GapAnswer]:
     query = select(JobMatchItem).where(
         JobMatchItem.match_id == previous, col(JobMatchItem.gap_answer).in_(INHERITED_ANSWERS)
     )
-    return {item.requirement_id: item.gap_answer for item in db.exec(query)}
+    return {
+        item.requirement_id: item.gap_answer
+        for item in db.exec(query)
+        if item.gap_answer is not None
+    }
 
 
 def save_items(

@@ -19,4 +19,4 @@ Resultado: um documento em `docs/modulos/` aprovado pelo usuário. Nenhum códig
 4. **Registrar decisões.** Entra em `docs/07-decisoes.md` a escolha que é difícil de desfazer, que surpreenderia quem lê o código depois ou que teve uma alternativa real descartada. O resto fica só no documento.
 5. **Parar para aprovação.** Mostre um resumo curto: o que será entregue, as regras mais importantes e o que ficou de fora.
 
-Depois de aprovado: se houver tela nova, os dois protótipos do Figma (`docs/05-ux-ui.md`) e a escolha do usuário. Em seguida, `/tarefas`.
+Depois de aprovado: se houver tela nova, os dois protótipos em HTML (`docs/05-ux-ui.md`) e a escolha do usuário. Em seguida, `/tarefas`.
