@@ -7,7 +7,6 @@ from app.core.database import SessionOpener
 from app.integrations.llm.llm_client import LlmClient
 from app.integrations.queue.job_queue import JobQueue, ReservedJob
 from app.modules.executions.error_logging import describe_error
-from app.modules.executions.flows import Notifier
 from app.modules.executions.processing import process_execution, requeue_stranded_executions
 from app.shared.clock import utc_now
 
@@ -21,7 +20,6 @@ def handle_job(
     worker_id: str,
     reserved: ReservedJob,
     open_session: SessionOpener,
-    notify: Notifier,
     llm: LlmClient,
 ) -> None:
     """Process one reserved job and acknowledge it.
@@ -32,7 +30,7 @@ def handle_job(
     job = reserved.job
     try:
         with open_session() as db:
-            result = process_execution(db, job.execution_id, notify, llm)
+            result = process_execution(db, job.execution_id, llm)
         if result.retry_at is not None:
             queue.enqueue_at(job, result.retry_at)
     except Exception as error:

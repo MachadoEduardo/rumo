@@ -18,10 +18,6 @@ export function executionQueryKey(executionId: string) {
   return ["executions", executionId] as const;
 }
 
-export function executionEventsUrl(executionId: string): string {
-  return `/api/executions/${executionId}/events`;
-}
-
 export function fetchExecution(executionId: string): Promise<Execution> {
   return apiRequest<Execution>(`/executions/${executionId}`);
 }

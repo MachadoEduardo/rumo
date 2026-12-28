@@ -4,7 +4,7 @@ Status: concluído.
 
 ## Objetivo
 
-Rodar trabalhos longos (as análises dos agentes) fora da requisição HTTP e mostrar o progresso real para a pessoa. Todo fluxo de agentes usa esta base: fila sobre o Redis, worker, registro no banco, SSE e tela de progresso. Os testes usam fluxos simulados (sucesso, falha na primeira tentativa e falha definitiva) que ficam em `api/tests/`.
+Rodar trabalhos longos (as análises dos agentes) fora da requisição HTTP e mostrar o progresso real para a pessoa. Todo fluxo de agentes usa esta base: fila sobre o Redis, worker, registro no banco e tela de progresso. Os testes usam fluxos simulados (sucesso, falha na primeira tentativa e falha definitiva) que ficam em `api/tests/`.
 
 Fora do escopo: cancelar uma execução em andamento, histórico de execuções na interface, prioridade entre jobs e mais de um tipo de fila.
 
@@ -12,7 +12,7 @@ Fora do escopo: cancelar uma execução em andamento, histórico de execuções 
 
 | Decisão | Escolha |
 |---|---|
-| Acompanhamento do progresso (D-066) | SSE. O worker avisa por Redis pub/sub que algo mudou; a API relê o banco e envia o estado completo da execução. O banco continua sendo a fonte da verdade |
+| Acompanhamento do progresso (D-066) | A tela consulta a execução a cada 2 s até ela terminar. O banco é a fonte da verdade |
 | Prova do módulo (D-067) | Fluxos simulados nos testes, com etapas e chamada ao modelo gravada; a tela de progresso real foi provada com a importação de currículos (módulo 5) |
 | Execuções simultâneas (D-068) | Uma execução ativa por usuário, garantida por índice único parcial no banco |
 | Falhas de infraestrutura (D-069) | Até 3 tentativas, com espera de 5 s e depois 30 s. Separado da correção de agentes (D-022) |
@@ -22,9 +22,7 @@ Fora do escopo: cancelar uma execução em andamento, histórico de execuções 
 - **Fila confiável com listas do Redis.** O produtor coloca o job numa lista (`LPUSH`). O worker move o job de forma atômica da lista de prontos para a sua lista de "em processamento" (`BLMOVE`), esperando bloqueado enquanto não há nada. Só depois de terminar ele remove o job dessa lista. Se o worker morrer no meio, o job continua guardado e é recuperado.
 - **Heartbeat.** Cada worker renova a cada 10 s uma chave no Redis que expira em 30 s. Chave expirada significa worker morto, e os jobs da lista dele voltam para a fila.
 - **Jobs atrasados com sorted set.** Retentativas entram num conjunto ordenado (`ZADD`) com o horário em que podem rodar como pontuação; o worker promove para a fila os que já venceram.
-- **Pub/sub.** Canal de mensagens sem armazenamento: quem está ouvindo recebe na hora, quem não está perde. Por isso cada mensagem só avisa "mudou", e o estado é sempre lido do banco.
-- **SSE (Server-Sent Events).** Uma resposta HTTP que fica aberta e recebe eventos de texto do servidor. O navegador usa `EventSource`, que reconecta sozinho se a conexão cair.
-- **Rotas assíncronas no FastAPI.** A rota de SSE é `async`, para que muitas conexões abertas não ocupem uma thread cada. As leituras do banco, que são síncronas, rodam num pool de threads.
+- **Consulta periódica (polling).** A tela repete a mesma requisição de tempos em tempos e mostra o que voltar. O atraso é de no máximo um intervalo, e nenhuma conexão fica aberta entre uma e outra.
 
 ## Fluxos
 
@@ -39,24 +37,22 @@ sequenceDiagram
     A->>DB: cria execução (pending) e etapas (pending)
     A->>Q: LPUSH job {execution_id}
     A-->>W: 201 com a execução
-    W->>A: GET /executions/{id}/events (SSE)
-    A->>Q: SUBSCRIBE canal da execução
-    A-->>W: snapshot inicial
     K->>Q: BLMOVE prontos -> em processamento
     K->>DB: running, etapa 1 running...
-    K->>Q: PUBLISH "mudou"
-    A->>DB: relê a execução
-    A-->>W: snapshot
+    loop a cada 2 s, até terminar
+        W->>A: GET /executions/{id}
+        A->>DB: lê a execução
+        A-->>W: estado atual
+    end
     K->>DB: succeeded
-    K->>Q: LREM em processamento, PUBLISH
-    A-->>W: snapshot final e fecha
+    K->>Q: LREM em processamento
 ```
 
 1. **Criar.** O módulo de domínio (a importação de currículos, por exemplo) chama `start_execution(user, flow)`. O service cria a execução como `pending`, faz o commit e enfileira o job. Se o Redis estiver fora, a execução é apagada e a API responde 503 `queue_unavailable`.
-2. **Processar.** O worker reserva o job, cria a tentativa com todas as etapas do plano como `pending`, marca a execução como `running` e roda o fluxo. Cada etapa passa por `running` e termina em `succeeded` ou `failed`. A cada mudança, o worker publica um aviso no canal da execução.
+2. **Processar.** O worker reserva o job, cria a tentativa com todas as etapas do plano como `pending`, marca a execução como `running` e roda o fluxo. Cada etapa passa por `running` e termina em `succeeded` ou `failed`.
 3. **Retentar.** Se o fluxo levantar um erro que não seja permanente e ainda houver tentativas, a tentativa termina como `failed`, a execução vira `retry_scheduled` e o job entra no conjunto de atrasados (5 s depois da 1ª falha, 30 s depois da 2ª). Na 3ª falha, ou num erro permanente, vira `failed`.
 4. **Recuperar.** A cada 15 s o worker procura listas "em processamento" de workers sem heartbeat e devolve os jobs para a fila. Devolve também o que sobrou na própria lista, que entre um job e outro deveria estar vazia. O job recuperado conta como nova tentativa.
-5. **Acompanhar.** O frontend abre o SSE. A API assina o canal **antes** de ler o estado (para não perder uma mudança entre as duas coisas), envia o estado atual e depois um novo estado a cada aviso. Ao chegar a um estado final, envia o último e fecha. Sem mudanças, manda um comentário a cada 15 s para manter a conexão viva.
+5. **Acompanhar.** O frontend pede `GET /executions/{id}` a cada 2 s e para quando a execução chega a um estado final. Com a aba escondida, a consulta pausa e volta quando a pessoa retorna.
 6. **Reabrir a página.** A tela do currículo ou da análise recebe a execução junto com os próprios dados e volta a acompanhá-la.
 
 ## Regras de negócio
@@ -67,7 +63,7 @@ sequenceDiagram
 4. No máximo 3 tentativas por execução (linhas em `agent_execution_attempts`). Esperas entre tentativas: 5 s e 30 s.
 5. Erros são retentáveis por padrão. Um `PermanentExecutionError` (por exemplo, entrada inválida ou currículo apagado) falha na hora, sem nova tentativa.
 6. O job carrega só o `execution_id`. O worker sempre relê o banco; se a execução já estiver em estado final, confirma o job e não faz nada (processar duas vezes não causa efeito duplicado).
-7. A pessoa só vê as próprias execuções. A de outra pessoa responde 404, inclusive no SSE.
+7. A pessoa só vê as próprias execuções. A de outra pessoa responde 404.
 8. Para a pessoa, o erro aparece por `error_code` com texto definido no frontend. O detalhe técnico (`error_detail`, com a exceção inteira) fica só no banco, nunca na resposta nem no log, porque a mensagem pode citar o currículo ou a vaga. O log do worker traz o id da execução, o tipo do erro, o ponto do código e, numa recusa do Postgres, o código e a restrição; numa tentativa que falhou, também o número dela e o `error_code`.
 
 ## Interface
@@ -75,7 +71,7 @@ sequenceDiagram
 A tela de progresso é o `ExecutionProgress`, usado pela importação e pela análise. Cada fluxo informa os próprios textos, e pode trocar o "Tentar de novo" da falha por outra ação (`failureAction`).
 
 - As mudanças de etapa são anunciadas a quem usa leitor de tela, e o estado de cada etapa está em texto, não só em ícone.
-- Uma queda da conexão aparece como "Reconectando...", sem parecer falha da análise.
+- Uma queda da conexão aparece como "Reconectando...", sem parecer falha da análise, e some sozinha quando o servidor volta.
 
 ## Como funciona
 
@@ -85,9 +81,8 @@ A tela de progresso é o `ExecutionProgress`, usado pela importação e pela an�
 | Início e leitura de uma execução, usados pela API | `api/app/modules/executions/service.py` |
 | Tentativas e recuperação, usadas pelo worker | `processing.py` e `job_handler.py`, no mesmo módulo |
 | Fluxos, etapas e tipos de erro | `flows.py`; o catálogo fica em `registry.py`, preenchido por `app/module_wiring.py` na partida |
-| SSE e avisos | `events.py` e `notifier.py` |
 | Laço do worker e heartbeat | `api/app/worker.py` |
-| Tela de progresso e reconexão | `web/src/shared/executions/` |
+| Tela de progresso e consulta periódica | `web/src/shared/executions/` |
 
 - **Status repetido de propósito.** Daria para deduzir o `status` da execução pelas tentativas, mas o índice único parcial só funciona sobre uma coluna da própria tabela (D-070).
 - **Execução ativa no 409.** O erro `execution_in_progress` traz `active_execution`, com o fluxo e o `subject_id` (o currículo ou a análise), para a tela levar a pessoa até lá (D-144). Cada fluxo informa o seu, porque este módulo não conhece currículos nem análises.
@@ -97,9 +92,7 @@ A tela de progresso é o `ExecutionProgress`, usado pela importação e pela an�
 - **Tentativa abandonada.** Uma tentativa ainda `running` quando o job volta significa worker morto. Ela é fechada como `worker_lost`.
 - **Execução sem job (D-088).** Se a API cair entre o commit e o `LPUSH`, a execução ficaria `pending` e impediria a pessoa de começar outra. A cada 15 s, `recover_jobs` reenfileira as que estão assim há mais de 1 minuto. O mesmo vale para uma nova tentativa vencida há mais de 1 minuto, que se perde se o Redis cair enquanto ela passa de `delayed` para `ready`.
 - **Redis fora ao agendar a nova tentativa.** O job não é confirmado e fica na lista do worker, que continua vivo. O próprio worker o devolve à fila na recuperação seguinte.
-- **SSE e banco.** A sessão usada na autenticação é fechada antes do stream, e cada leitura usa uma sessão curta, para um stream aberto não segurar uma conexão do pool.
-- **SSE e proxy do Next.** A compressão do Next segura os eventos até o fim. A rota envia `Cache-Control: no-cache, no-transform` para evitar isso, por uma dependência, porque o cabeçalho precisa sair antes do primeiro evento.
-- **Stream interrompido.** Quando o navegador desiste, uma requisição comum descobre o motivo: 401 leva ao login, 404 avisa que a análise não existe mais, e o resto reabre o stream a cada 3 s, até 5 vezes.
+- **Consulta que falha.** Com o servidor fora, a tela continua tentando. Ela só para com 401, que leva ao login, ou 404: a execução foi apagada em outra aba, e a tela busca de novo o currículo ou a análise, para dizer que não existe mais.
 
 **Limites conhecidos**
 - Com vários workers, um que passe 30 s vivo sem renovar o heartbeat pode ter a execução repetida por outro (D-088).

@@ -32,7 +32,7 @@ export function useResume(resumeId: string) {
   return useQuery({
     queryKey: resumeQueryKey(resumeId),
     queryFn: () => fetchResume(resumeId),
-    // The import has its own live stream; a refetch here would change screens by surprise.
+    // The import is followed by its execution; a refetch here would change screens by surprise.
     refetchOnReconnect: false,
   });
 }

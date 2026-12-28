@@ -45,7 +45,7 @@ def create(api: TestClient, resume_id: str, **body: str) -> Response:
 
 def run(db: Session, match: dict, *answers: dict) -> None:
     execution_id = uuid.UUID(match["execution"]["id"])
-    process_execution(db, execution_id, lambda _: None, ScriptedLlmClient(*answers))
+    process_execution(db, execution_id, ScriptedLlmClient(*answers))
 
 
 def analyzed(api: TestClient, db: Session, resume_id: str) -> dict:

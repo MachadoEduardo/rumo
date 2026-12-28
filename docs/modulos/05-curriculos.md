@@ -57,7 +57,7 @@ sequenceDiagram
     K->>S: get(chave)
     K->>K: extrai o texto, chama o Parser, confere
     K->>DB: grava texto e extração
-    W->>A: acompanha por SSE (módulo 3)
+    W->>A: consulta a execução até terminar (módulo 3)
 ```
 
 1. A API confere o tamanho (413) e o tipo pelo conteúdo (415). No PDF, abre com `pypdf` e conta as páginas; no DOCX, confere o tamanho descompactado (422 nos dois casos).
@@ -130,7 +130,7 @@ O que cada tela faz por um motivo que não aparece nela:
 
 ## Como funciona
 
-O envio é síncrono só até enfileirar; a leitura roda no worker e a tela acompanha pelo SSE do módulo 3.
+O envio é síncrono só até enfileirar; a leitura roda no worker e a tela acompanha pela consulta periódica do módulo 3.
 
 | Parte | Onde está |
 |---|---|

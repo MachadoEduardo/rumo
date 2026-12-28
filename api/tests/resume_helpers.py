@@ -23,5 +23,5 @@ def run_import(db: Session, answer: str = "{}") -> tuple[AgentExecution, FakeLlm
         select(AgentExecution).order_by(col(AgentExecution.created_at).desc())
     ).first()
     llm = FakeLlmClient(answer)
-    process_execution(db, execution.id, lambda execution_id: None, llm)
+    process_execution(db, execution.id, llm)
     return execution, llm

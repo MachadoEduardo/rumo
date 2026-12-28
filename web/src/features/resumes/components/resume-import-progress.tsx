@@ -2,7 +2,6 @@
 
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { ExecutionProgress } from "@/shared/executions/components/execution-progress";
-import type { StreamConnection } from "@/shared/executions/hooks/use-execution-stream";
 
 import { resumeImportCopy } from "../import-copy";
 import { withReturnPath } from "../return-path";
@@ -11,8 +10,7 @@ import { ReviewPreview } from "./review-preview";
 type ResumeImportProgressProps = {
   resumeTitle: string;
   execution: Execution;
-  connection: StreamConnection;
-  onReconnect: () => void;
+  isReconnecting: boolean;
   onRetry: () => void;
   isRetrying?: boolean;
   onReview: () => void;
@@ -22,8 +20,7 @@ type ResumeImportProgressProps = {
 export function ResumeImportProgress({
   resumeTitle,
   execution,
-  connection,
-  onReconnect,
+  isReconnecting,
   onRetry,
   isRetrying,
   onReview,
@@ -34,8 +31,7 @@ export function ResumeImportProgress({
       <ExecutionProgress
         execution={execution}
         copy={resumeImportCopy(resumeTitle)}
-        connection={connection}
-        onReconnect={onReconnect}
+        isReconnecting={isReconnecting}
         onRetry={onRetry}
         isRetrying={isRetrying}
         failureAction={

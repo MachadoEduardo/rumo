@@ -16,7 +16,6 @@ from app.modules.executions.error_logging import describe_error
 from app.modules.executions.flows import (
     ExecutionContext,
     Flow,
-    Notifier,
     error_code_of,
     is_permanent,
 )
@@ -103,14 +102,11 @@ def begin_attempt(
     return attempt, steps
 
 
-def finish(
-    db: Session, execution: AgentExecution, status: ExecutionStatus, notify: Notifier
-) -> None:
+def finish(db: Session, execution: AgentExecution, status: ExecutionStatus) -> None:
     execution.status = status
     execution.next_attempt_at = None
     db.add(execution)
     db.commit()
-    notify(execution.id)
 
 
 def record_failure(
@@ -118,7 +114,6 @@ def record_failure(
     execution: AgentExecution,
     attempt: AgentExecutionAttempt,
     error: Exception,
-    notify: Notifier,
 ) -> ProcessResult:
     logger.warning(
         "Attempt %s of execution %s failed (%s): %s",
@@ -134,7 +129,7 @@ def record_failure(
     db.add(attempt)
 
     if is_permanent(error) or attempt.number >= MAX_ATTEMPTS:
-        finish(db, execution, ExecutionStatus.FAILED, notify)
+        finish(db, execution, ExecutionStatus.FAILED)
         return ProcessResult(ProcessOutcome.FAILED)
 
     retry_at = utc_now() + RETRY_DELAYS[attempt.number - 1]
@@ -142,14 +137,12 @@ def record_failure(
     execution.next_attempt_at = retry_at
     db.add(execution)
     db.commit()
-    notify(execution.id)
     return ProcessResult(ProcessOutcome.RETRY_SCHEDULED, retry_at=retry_at)
 
 
 def process_execution(
     db: Session,
     execution_id: UUID,
-    notify: Notifier,
     llm: LlmClient,
 ) -> ProcessResult:
     """Run one attempt of an execution. Safe to call twice for the same job: a finished
@@ -161,22 +154,21 @@ def process_execution(
     close_abandoned_attempt(db, execution.id)
     attempts_started = count_attempts(db, execution.id)
     if attempts_started >= MAX_ATTEMPTS:
-        finish(db, execution, ExecutionStatus.FAILED, notify)
+        finish(db, execution, ExecutionStatus.FAILED)
         return ProcessResult(ProcessOutcome.FAILED)
 
     flow = get_flow(execution.flow_type)
     attempt, steps = begin_attempt(db, execution, flow, number=attempts_started + 1)
-    notify(execution.id)
 
     try:
-        flow.run(ExecutionContext(db, attempt, steps, notify, llm))
+        flow.run(ExecutionContext(db, attempt, steps, llm))
     except Exception as error:
-        return record_failure(db, execution, attempt, error, notify)
+        return record_failure(db, execution, attempt, error)
 
     attempt.status = AttemptStatus.SUCCEEDED
     attempt.finished_at = utc_now()
     db.add(attempt)
-    finish(db, execution, ExecutionStatus.SUCCEEDED, notify)
+    finish(db, execution, ExecutionStatus.SUCCEEDED)
     return ProcessResult(ProcessOutcome.SUCCEEDED)
 
 

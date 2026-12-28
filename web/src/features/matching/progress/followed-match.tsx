@@ -7,7 +7,7 @@ import { useEffect } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
-import { useExecutionStream } from "@/shared/executions/hooks/use-execution-stream";
+import { useFollowedExecution } from "@/shared/executions/hooks/use-followed-execution";
 import { Button } from "@/shared/ui/button";
 
 import { deleteJob, type MatchDetail, matchQueryKey } from "../api";
@@ -51,18 +51,17 @@ export function FollowedMatch({
 }: FollowedMatchProps) {
   const queryClient = useQueryClient();
   const { user } = useCurrentUser();
-  const { query, connection, reconnect } = useExecutionStream(execution.id);
+  const { execution: current, isReconnecting, isGone } = useFollowedExecution(execution);
   const fixingText = useFixText(match);
-  const current = query.data ?? execution;
   const isJobJustRead =
     current.steps.at(0)?.status === "succeeded" && match.requirement_count === 0;
   const justFinished = match.status === "analyzing" && !isExecutionActive(current);
 
   useEffect(() => {
-    if (isJobJustRead || justFinished) {
+    if (isJobJustRead || justFinished || isGone) {
       void queryClient.invalidateQueries({ queryKey: matchQueryKey(match.id) });
     }
-  }, [isJobJustRead, justFinished, match.id, queryClient]);
+  }, [isJobJustRead, justFinished, isGone, match.id, queryClient]);
 
   return (
     <MatchProgressPage
@@ -73,8 +72,7 @@ export function FollowedMatch({
           : null
       }
       execution={current}
-      connection={connection}
-      onReconnect={reconnect}
+      isReconnecting={isReconnecting}
       onRetry={onRetry}
       isRetrying={isRetrying}
       onSeeResult={onSeeResult}
