@@ -85,70 +85,13 @@ sequenceDiagram
 
 Na API do Gemini, chave inválida chega como 400 com o motivo `API_KEY_INVALID` e vira `LlmAuthError`; crédito pré-pago esgotado chega como 402 e vira `LlmQuotaExhaustedError`.
 
-## Dados
-
-Uma etapa pode chamar o modelo mais de uma vez (correção do Validator, tentativas), então as chamadas são um grupo repetido da etapa e ficam em tabela própria.
-
-Tabela `agent_calls`:
-
-| Campo | Tipo | Restrição |
-|---|---|---|
-| `id` | UUID | Chave primária, UUIDv7 (a ordem dos ids segue a ordem das chamadas) |
-| `step_id` | UUID | FK `agent_execution_steps.id` com `on delete cascade`, indexado |
-| `provider` | `varchar(20)` | `gemini` ou `recorded` |
-| `model` | `varchar(60)` | Modelo pedido |
-| `status` | `varchar(20)` | `succeeded` ou `failed` (com `CHECK`) |
-| `error_code` | `varchar(60)` | Preenchido em `failed` |
-| `error_detail` | `text` | Interno, nunca exposto |
-| `system_prompt` | `text` | Como enviado |
-| `user_prompt` | `text` | Como enviado |
-| `output_schema` | `jsonb` | Schema enviado |
-| `response_text` | `text` | Texto bruto devolvido; nulo em falha |
-| `input_tokens` | `integer` | Nulo em falha; `CHECK >= 0` |
-| `output_tokens` | `integer` | Inclui os tokens de raciocínio; nulo em falha; `CHECK >= 0` |
-| `started_at`, `finished_at` | `timestamptz` | Obrigatórios; `finished_at >= started_at`. A linha só é gravada quando a chamada termina |
-
-Restrições de coerência: `succeeded` exige `response_text` e os dois contadores de tokens; `failed` exige `error_code`.
-
-Gravações em `api/llm_recordings/<chave>.json`:
-
-```json
-{
-  "request": { "model": "...", "system_prompt": "...", "user_prompt": "...", "output_schema": {} },
-  "response": { "text": "...", "model": "...", "input_tokens": 812, "output_tokens": 164 },
-  "recorded_at": "2026-12-11T15:00:00Z"
-}
-```
-
-O arquivo é escrito num temporário e renomeado, para que uma interrupção não deixe uma gravação pela metade.
-
-Configuração:
-
-| Variável | Padrão | Uso |
-|---|---|---|
-| `LLM_MODE` | `replay` | `replay`, `live` ou `record` |
-| `LLM_MODEL` | `gemini-3.5-flash-lite` | Modelo padrão dos agentes |
-| `GEMINI_API_KEY` | vazio | Obrigatória em `live` e `record` |
-| `LLM_TIMEOUT_SECONDS` | 60 | Tempo máximo de uma chamada |
-
-## Interface
-
-Textos de erro na tela de progresso:
-
-| `error_code` | Texto |
-|---|---|
-| `llm_rate_limited` | O modelo recebeu pedidos demais em pouco tempo. Tente de novo em alguns minutos. |
-| `llm_quota_exhausted` | O limite diário do modelo gratuito acabou. Tente de novo amanhã. |
-| `llm_unavailable` | O modelo não respondeu. Tente de novo em alguns minutos. |
-| `llm_invalid_response` | O modelo respondeu fora do formato esperado. |
-| `llm_auth_failed`, `llm_request_rejected` | O modelo recusou o pedido. |
-| `llm_recording_missing` | Não há resposta gravada para esse pedido. |
-
 ## Como funciona
 
 - `app/integrations/llm/`: `llm_client.py` (pedido, resposta, interface e erros), `gemini_client.py`, `recordings.py` (leitor e gravador), `structured.py` (`generate_structured`) e `build.py` (escolhe o cliente pelo modo).
 - `app/modules/executions/llm_calls.py`: `StepLlmClient`, que registra cada chamada com commit próprio, e `PERMANENT_LLM_ERRORS`.
 - O worker monta o cliente uma vez. `context.llm` só funciona dentro de uma etapa; fora dela, levanta `RuntimeError`.
+- Uma etapa pode chamar o modelo mais de uma vez, por isso `agent_calls` é uma tabela própria. A linha só é gravada quando a chamada termina, e `output_tokens` inclui o raciocínio.
+- A gravação é escrita em um arquivo temporário e renomeada, para que uma interrupção não a deixe pela metade.
 - O `replay` não tem cliente HTTP, então não há como ele chamar a rede.
 - O commit de `StepLlmClient` grava tudo o que estiver pendente na sessão. Um fluxo só deve adicionar linhas próprias depois da última chamada da etapa.
-- No Gemini, `finishReason` diferente de `STOP` vira `LlmInvalidResponseError`. Partes de raciocínio saem do texto, mas contam em `output_tokens`.
+- No Gemini, `finishReason` diferente de `STOP` vira `LlmInvalidResponseError`. Partes de raciocínio saem do texto.

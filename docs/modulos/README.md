@@ -11,7 +11,7 @@ Cada etapa tem uma skill em `.claude/skills/`, que guarda o passo a passo (D-163
 3. **Dividir** (`/tarefas`). Issues pequenas no GitHub, uma milestone por módulo, com critérios de aceite e dependências (D-164). O responsável aprova a lista antes da publicação.
 4. **Implementar** (`/implementar`). Uma tarefa por branch: teste, código, verificação no navegador, revisão e explicação. Cada situação tratada em "Concorrência, transações e idempotência" ganha um teste. A tela pronta é comparada com o protótipo.
 5. **Entregar.** Um PR por tarefa, com o CI verde. O responsável aprova e faz o merge (D-165).
-6. **Fechar** (`/fechar-modulo`). Teste manual do responsável, revisão do conjunto e documento enxuto: completar "Como funciona" e apagar critérios de aceite, lista de testes, questões em aberto e relatos de verificação. O módulo ganha uma tag do git (D-157).
+6. **Fechar** (`/fechar-modulo`). Teste manual do responsável, revisão do conjunto e documento enxuto: completar "Como funciona" e apagar critérios de aceite, lista de testes, questões em aberto, relatos de verificação e o que se lê direto no código (tabelas e colunas, rotas, contratos, textos de tela). O que tiver um motivo que o código não mostra fica em uma linha. O módulo ganha uma tag do git (D-157).
 
 Módulo sem tela pula a etapa 2.
 

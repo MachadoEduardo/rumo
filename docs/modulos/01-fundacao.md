@@ -14,12 +14,6 @@ Base do projeto: ambiente local com Docker Compose, esqueletos da API e do front
 4. Os tokens de design ficam definidos em um único arquivo de tema (`web/src/app/globals.css`), e nenhum componente usa cor fixa fora desses tokens.
 5. As fontes são carregadas com `next/font`, que as hospeda junto da aplicação, sem chamadas externas em tempo de execução.
 
-## API
-
-| Método | Rota | Resposta |
-|---|---|---|
-| GET | `/health` | `{ "status": "ok", "database": "ok", "redis": "ok", "storage": "ok" }`. Cada dependência informa `ok` ou `unavailable`. Se alguma falhar, `status` vira `degraded` e a resposta é HTTP 503 |
-
 ## Identidade visual
 
 ### Personalidade
@@ -62,31 +56,31 @@ Somente tema claro (D-047). Proporção 60-30-10, com o destaque sendo um azul m
 | Azul da marca | 30% | Áreas de destaque suave, seleção, ícones, cabeçalhos de seção, mascote |
 | Azul intenso | 10% | Botão principal (um por tela), foco e avisos importantes |
 
-**Tokens** (nomes compatíveis com o shadcn/ui):
+**Tokens** (nomes compatíveis com o shadcn/ui; os valores estão em `web/src/app/globals.css`):
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--background` | `#FFFFFF` | Fundo da página |
-| `--surface` | `#F6F8FC` | Seções alternadas, painéis |
-| `--muted` | `#EDF1F7` | Fundos de apoio, skeletons |
-| `--foreground` | `#0F1B2D` | Texto principal |
-| `--muted-foreground` | `#55637A` | Texto secundário |
-| `--border` | `#D8E0EC` | Divisores e bordas decorativas |
-| `--input` | `#7A879E` | Borda de campos de formulário |
-| `--brand-50` | `#EEF4FF` | Fundo de destaque suave |
-| `--brand-100` | `#DCE8FF` | Seleção, badges |
-| `--brand-500` | `#4C86F0` | Ícones e elementos gráficos da marca |
-| `--brand-600` | `#2F6BE0` | Links |
-| `--brand-700` | `#1F4FB8` | Texto sobre `brand-50` |
-| `--brand-800` | `#1C3F8F` | Texto sobre `brand-100` |
-| `--brand-200` | `#B9CFFF` | Texto secundário sobre `navy` sólido |
-| `--navy` | `#0B1B5C` | Seções escuras de destaque e bloco da chamada final |
-| `--navy-gradient` | `#0B1B5C` a `#2A55E8` | Fundo do bloco de chamada final |
-| `--primary` | `#1D4ED8` | Botão principal, anel de foco |
-| `--primary-hover` | `#1E40AF` | Botão principal ao passar o mouse ou pressionar |
-| `--success` / `--success-bg` | `#166534` / `#E8F7EE` | Requisito atendido |
-| `--warning` / `--warning-bg` | `#92400E` / `#FFF5E0` | Requisito parcial, resultado incerto |
-| `--danger` / `--danger-bg` | `#B42318` / `#FDECEA` | Requisito ausente, erro |
+| Token | Uso |
+|---|---|
+| `--background` | Fundo da página |
+| `--surface` | Seções alternadas, painéis |
+| `--muted` | Fundos de apoio, skeletons |
+| `--foreground` | Texto principal |
+| `--muted-foreground` | Texto secundário |
+| `--border` | Divisores e bordas decorativas |
+| `--input` | Borda de campos de formulário |
+| `--brand-50` | Fundo de destaque suave |
+| `--brand-100` | Seleção, badges |
+| `--brand-500` | Ícones e elementos gráficos da marca |
+| `--brand-600` | Links |
+| `--brand-700` | Texto sobre `brand-50` |
+| `--brand-800` | Texto sobre `brand-100` |
+| `--brand-200` | Texto secundário sobre `navy` sólido |
+| `--navy` | Seções escuras de destaque e bloco da chamada final |
+| `--navy-gradient-end` | Fim do gradiente que começa em `navy`, no bloco de chamada final |
+| `--primary` | Botão principal, anel de foco |
+| `--primary-hover` | Botão principal ao passar o mouse ou pressionar |
+| `--success` / `--success-bg` | Requisito atendido |
+| `--warning` / `--warning-bg` | Requisito parcial, resultado incerto |
+| `--danger` / `--danger-bg` | Requisito ausente, erro |
 
 **Contraste calculado (WCAG 2.x):**
 
@@ -140,7 +134,7 @@ Os estados de requisito nunca dependem só da cor: cada um tem ícone e rótulo 
 | Elemento | Descrição | Uso |
 |---|---|---|
 | Padrão de pontos | Grade de pontos discreta (`border` com baixa opacidade) no fundo | Hero e seções de demonstração |
-| Bloco escuro | Fundo `navy` ou `navy-gradient`, texto branco, cantos de 24px quando é um cartão | Seção de problema (cartão) e chamada final com o rodapé (largura toda), no máximo duas por página |
+| Bloco escuro | Fundo `navy` ou gradiente de `navy` a `navy-gradient-end`, texto branco, cantos de 24px quando é um cartão | Seção de problema (cartão) e chamada final com o rodapé (largura toda), no máximo duas por página |
 | Anel de score | Anel circular com o número em Manrope no centro, cor pelo estado (success, warning, danger) mais um rótulo em texto | Demonstração e tela de resultado |
 | Cartões de anotação | Cartões pequenos, levemente inclinados (até 3 graus), com fundo `success-bg` ou `danger-bg`, apontando um trecho do currículo | Demonstração de evidências |
 | Chips de competência | Chips arredondados com fundo `success-bg` destacando termos encontrados | Mockups e resultado |
@@ -192,21 +186,11 @@ Uso: `<GuidedEmptyState title description action dumoState demo />`. `action` é
 
 ## Landing page (D-052)
 
-Rota `/`. Página única, com navegação por âncoras e um botão principal "Analisar meu currículo" que leva ao cadastro.
+Rota `/`. Página única, com navegação por âncoras e um botão principal, "Analisar meu currículo", que leva ao cadastro. As seções e a ordem delas estão em `web/src/features/landing/landing-page.tsx` (D-059).
 
-Estrutura (D-059): `web/src/features/landing/landing-page.tsx` compõe as seções, cada uma em `features/landing/sections/` (`header-section.tsx`, `hero-section.tsx` e assim por diante). `web/src/app/page.tsx` só renderiza `<LandingPage />`.
-
-| Ordem | Seção | Conteúdo |
-|---|---|---|
-| 1 | Cabeçalho | Logo, links das seções, "Entrar" e o botão principal. No celular, o botão só aparece depois que o botão da abertura sai da tela e some quando a chamada final aparece |
-| 2 | Hero | Título curto e concreto sobre o que a pessoa ganha, subtítulo, botão principal e um cartão com um trecho do currículo ligado à conclusão que ele sustenta, com o mascote. "Ver um exemplo" (leva à demonstração) aparece a partir de 640 px (D-161) |
-| 3 | Demonstração | O mesmo currículo alternando entre duas vagas. No desktop, cartões de anotação ao redor do currículo; abaixo de 1024 px, a pessoa toca em um trecho e a conclusão abre logo abaixo dele. Mensagem central: cada conclusão mostra de onde veio |
-| 4 | Problema | Três dores em uma frase cada: o que destacar, quanto atende à vaga, o que desenvolver |
-| 5 | Como funciona | Quatro passos: envie o currículo, confira o que foi lido, cole a vaga, veja o diagnóstico. A partir de 768 px, cada passo tem uma ilustração animada; no celular, viram uma lista compacta. Abaixo, as etapas da análise como aparecem no produto, com o aviso de que dá para sair da página |
-| 6 | Diferenciais | Rota de voo com três paradas: a nota vem das evidências; dúvida aparece como dúvida; o código está no GitHub. No desktop, o Dumo percorre a rota conforme a rolagem |
-| 7 | Perguntas frequentes | Quatro perguntas: a nota é chance de contratação?; e se o Rumo ler algo errado?; quais formatos?; o que acontece com o currículo? A última diz que o texto vai para o Gemini no plano gratuito (D-071) e pede um currículo fictício ou sem dados pessoais |
-| 8 | Chamada final | Frase motivadora e o botão principal, no mesmo bloco escuro do rodapé |
-| 9 | Rodapé | Sobre o projeto (portfólio), link do GitHub, tecnologias usadas e o nome "Rumo" em tamanho grande |
+- No celular, o botão do cabeçalho só aparece depois que o da abertura sai da tela e some quando a chamada final aparece.
+- A demonstração usa o mesmo currículo em duas vagas. A mensagem central: cada conclusão mostra de onde veio.
+- As perguntas frequentes dizem que o texto do currículo vai para o Gemini no plano gratuito (D-071) e pedem um currículo fictício ou sem dados pessoais.
 
 **Regras de conteúdo:**
 - Sem números de prova social inventados ("milhares de currículos analisados"), depoimentos falsos ou preços. Isso fere o princípio de honestidade dos dados.

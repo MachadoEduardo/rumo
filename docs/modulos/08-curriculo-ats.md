@@ -88,56 +88,6 @@ O envio aberto a partir desta tela segue o caminho normal do módulo 5 (leitura 
 23. Caracteres de controle são removidos, porque o DOCX não os aceita.
 24. As respostas dos downloads não ficam em cache (`Cache-Control: no-store`), porque contêm dados pessoais.
 
-### Erros
-
-| Situação | Resposta | `code` | Texto |
-|---|---|---|---|
-| Currículo inexistente ou de outra pessoa | 404 | `resume_not_found` | Não encontramos esse currículo. |
-| Currículo ainda não confirmado | 409 | `resume_not_confirmed` | Confirme os dados do currículo antes de baixar em formato ATS. |
-| Storage fora, ao baixar o arquivo enviado | 503 | `storage_unavailable` | Não deu para buscar o arquivo agora. Tente de novo em instantes. |
-| Storage fora, na checagem de formatação | 503 | `storage_unavailable` | A tela não mostra o erro: só o aviso de formatação deixa de aparecer |
-
-### Exemplo da estrutura
-
-Dados fictícios. A prévia, o DOCX e o PDF seguem esta ordem.
-
-```text
-Ana Souza
-Recife, PE | (81) 90000-0000 | ana.souza@example.com | https://linkedin.com/in/ana-exemplo
-
-Resumo Profissional
-Desenvolvedora backend com quatro anos de experiência em APIs e dados.
-
-Habilidades
-Técnicas: Python, FastAPI, PostgreSQL, Docker
-Comportamentais: Comunicação, Organização
-
-Experiência Profissional
-Desenvolvedora Backend (03/2022 – Atual)
-Loja Exemplo
-• Criou a API de pedidos usada por três sistemas internos.
-• Reduziu o tempo de geração dos relatórios de vendas.
-Estagiária de Desenvolvimento (01/2021 – 02/2022)
-Empresa Fictícia
-• Automatizou a conferência diária de cadastros.
-
-Projetos
-Agenda Aberta
-• Aplicação web para marcar consultas.
-Tecnologias: TypeScript, Next.js
-https://github.com/ana-exemplo/agenda
-
-Formação Acadêmica
-Bacharelado em Ciência da Computação (2018 – 2022)
-Universidade Exemplo
-
-Certificações
-Fundamentos de Nuvem – Instituto Exemplo (2023)
-
-Idiomas
-Inglês: avançado
-```
-
 ### Base da estrutura
 
 Fontes lidas em 2026-12-22. "ATS" não é um formato único: cada sistema tem o próprio leitor, e as regras acima são o que as fontes têm em comum.
@@ -165,62 +115,18 @@ O repositório [modelos-curriculo-ats-brasil](https://github.com/genildoburgos/m
 O módulo só lê: não grava no banco, no storage nem na fila. Durante um download, novos cliques são ignorados.
 
 - **Currículo editado em outra aba.** Cada download usa os dados confirmados daquele momento e pode sair mais novo que a prévia aberta. Limite conhecido; a prévia se atualiza quando a pessoa volta à aba.
-- **Currículo excluído em outra aba.** O download responde 404, e a tela mostra o texto da tabela.
-
-## Dados
-
-Nenhuma tabela ou coluna nova.
-
-## API
-
-| Rota | Saída |
-|---|---|
-| `GET /resumes/{id}/ats` | Prévia: contato, seções em ordem e o que falta no contato |
-| `GET /resumes/{id}/ats/file?format=docx` ou `pdf` | O arquivo |
-| `GET /resumes/{id}/formatting` | `{"issues": ["tables", "columns", "text_boxes"]}`, só com o que foi detectado. Em PDF, lista vazia |
-| `GET /resumes/{id}/file` | O arquivo enviado |
-
-A prévia é uma lista de seções. Cada entrada é desenhada nesta ordem: título com o período, subtítulo, itens e texto corrido (`AtsResume`, em `api/app/modules/ats/schemas.py`).
+- **Currículo excluído em outra aba.** O download responde 404, e a tela mostra o motivo.
 
 ## Interface
 
-Rotas: `/ats` (escolha) e `/ats/<id>` (prévia). A organização é a da opção escolhida (D-172).
+A organização das telas é a da D-172, e a do menu, a da D-173. O que elas fazem por um motivo que não aparece na tela:
 
-**Menu (D-173).** Muda em todas as telas de quem entrou na conta, com Painel, Currículos, Vagas e Currículo ATS, cada um com seu ícone.
-- **A partir de 1024 px:** barra lateral fixa à esquerda, com a marca no topo e, embaixo, "Recolher menu" e a conta. Recolhida, mostra só os ícones, e o nome aparece ao passar o mouse ou ao receber o foco. A escolha fica guardada no navegador.
-- **Abaixo de 1024 px:** topo com a marca, o botão "Menu" e a conta. O botão abre a lista por cima da página. Escolher um item, tocar fora ou apertar Esc fecha, e o Esc devolve o foco ao botão.
-- **Movimento:** o destaque desliza até o item escolhido, e a barra abre e fecha em cerca de 0,3 s. Com "reduzir movimento" ligado no sistema, a troca é imediata.
-
-**Escolha.** Os currículos confirmados, do confirmado mais recentemente ao mais antigo, e "Enviar outro currículo".
-
-**Sem currículo confirmado.** As quatro situações da Nova análise, na mesma ordem (D-145):
-
-| Situação | Título | Texto | Ação |
-|---|---|---|---|
-| Esperando conferência | Falta conferir seu currículo | Confirme os dados que o Rumo leu. O arquivo em formato ATS é feito com eles. | Revisar dados |
-| Leitura em andamento | Seu currículo ainda está sendo lido | Quando a leitura terminar, confira os dados para baixar o arquivo. | Acompanhar a leitura |
-| Só leituras que falharam | A leitura do seu currículo não terminou | Tente ler o arquivo de novo ou envie outro currículo. | Ver currículos |
-| Nenhum enviado | Envie um currículo primeiro | O arquivo em formato ATS é feito com os dados que você conferir. | Enviar currículo |
-
-**Prévia.** No computador, a folha fica à esquerda e as ações e os avisos, à direita. No celular, os botões de baixar ficam fixos embaixo, os avisos começam recolhidos em uma linha ("2 avisos antes de baixar") e a dica do DOCX vem acima da folha.
-- Nome do currículo, "Trocar currículo" e "Editar dados".
-- "Baixar DOCX", como ação principal, e "Baixar PDF", que no celular mostra só "PDF" e, durante o download, o ícone girando. Abaixo: "A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF."
-- Avisos, quando houver: edições não salvas, contato faltando ("Falta seu telefone.") e formatação ("O arquivo que você enviou tem tabelas e colunas. Alguns sistemas de triagem leem esse conteúdo fora de ordem.").
-- A página do currículo, com a nota de que as quebras de página podem mudar no arquivo.
-- "Analisar uma vaga" ou "Continuar a análise".
-
-**Estados.** Skeleton ao carregar. Durante o download, o botão diz "Baixando..." e ignora novos cliques. No fim, um toast: "Arquivo baixado." Na falha, um toast com o erro, e o botão volta a funcionar.
-
-**Atalhos.**
-
-| Lugar | Texto |
-|---|---|
-| Menu de cada currículo confirmado, na lista | Baixar em formato ATS |
-| Página do currículo confirmado | Baixar em formato ATS |
-| Resultado da análise, em link discreto | Baixar currículo em formato ATS |
-| Menu de cada currículo, em qualquer estado | Baixar arquivo enviado |
-
-A partir do resultado, o arquivo usa os dados confirmados atuais, e não a cópia guardada na análise.
+- **Sem currículo confirmado.** As quatro situações da Nova análise, na mesma ordem (D-145).
+- **DOCX em destaque.** A dica ao lado dos botões cita a recomendação da Gupy e diz para usar o PDF se a vaga pedir.
+- **Quebras de página.** A folha avisa que elas podem mudar no arquivo.
+- **Checagem de formatação.** Com o storage fora, a tela não mostra erro: só o aviso deixa de aparecer.
+- **Atalho no resultado da análise.** O arquivo usa os dados confirmados atuais, e não a cópia guardada na análise.
+- **Arquivo enviado.** Pode ser baixado em qualquer estado do currículo, pelo menu dele na lista.
 
 ## Como funciona
 

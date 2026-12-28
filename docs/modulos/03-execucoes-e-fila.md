@@ -38,7 +38,7 @@ sequenceDiagram
     W->>A: POST da rota do módulo (ex.: /resumes)
     A->>DB: cria execução (pending) e etapas (pending)
     A->>Q: LPUSH job {execution_id}
-    A-->>W: 202 com a execução
+    A-->>W: 201 com a execução
     W->>A: GET /executions/{id}/events (SSE)
     A->>Q: SUBSCRIBE canal da execução
     A-->>W: snapshot inicial
@@ -70,106 +70,28 @@ sequenceDiagram
 7. A pessoa só vê as próprias execuções. A de outra pessoa responde 404, inclusive no SSE.
 8. Para a pessoa, o erro aparece por `error_code` com texto definido no frontend. O detalhe técnico (`error_detail`, com a exceção inteira) fica só no banco, nunca na resposta nem no log, porque a mensagem pode citar o currículo ou a vaga. O log do worker traz o id da execução, o tipo do erro, o ponto do código e, numa recusa do Postgres, o código e a restrição; numa tentativa que falhou, também o número dela e o `error_code`.
 
-## Dados
-
-Três tabelas, normalizadas até a 3FN (D-070): a execução é o pedido, a tentativa é cada vez que o worker o processa, e a etapa é cada passo dentro de uma tentativa.
-
-```mermaid
-erDiagram
-    USERS ||--o{ AGENT_EXECUTIONS : starts
-    AGENT_EXECUTIONS ||--o{ AGENT_EXECUTION_ATTEMPTS : "tried in"
-    AGENT_EXECUTION_ATTEMPTS ||--o{ AGENT_EXECUTION_STEPS : contains
-```
-
-Tabela `agent_executions`:
-
-| Campo | Tipo | Restrição |
-|---|---|---|
-| `id` | UUID | Chave primária, UUIDv7 |
-| `user_id` | UUID | FK `users.id`, obrigatório, indexado |
-| `flow_type` | `varchar(40)` | Obrigatório (ex.: `resume.import`) |
-| `status` | `varchar(20)` | Obrigatório, com `CHECK` limitando aos estados válidos |
-| `next_attempt_at` | `timestamptz` | Preenchido só em `retry_scheduled` |
-| `created_at`, `updated_at` | `timestamptz` | |
-
-Índice único parcial `uq_agent_executions_one_active_per_user` em `user_id` onde `status in ('pending', 'running', 'retry_scheduled')`.
-
-O `status` é uma redundância intencional: daria para deduzi-lo das tentativas, mas ele é a máquina de estados oficial e o índice único parcial só funciona sobre uma coluna da própria tabela.
-
-Tabela `agent_execution_attempts`:
-
-| Campo | Tipo | Restrição |
-|---|---|---|
-| `id` | UUID | Chave primária |
-| `execution_id` | UUID | FK com `on delete cascade` |
-| `number` | `integer` | 1, 2 ou 3; único junto com `execution_id` |
-| `status` | `varchar(20)` | `running`, `succeeded`, `failed` (com `CHECK`) |
-| `error_code` | `varchar(60)` | Preenchido em `failed` |
-| `error_detail` | `text` | Interno, nunca exposto |
-| `started_at`, `finished_at` | `timestamptz` | |
-
-Tabela `agent_execution_steps`:
-
-| Campo | Tipo | Restrição |
-|---|---|---|
-| `id` | UUID | Chave primária |
-| `attempt_id` | UUID | FK com `on delete cascade` |
-| `position` | `integer` | Único junto com `attempt_id` |
-| `step_key` | `varchar(40)` | Ex.: `reading_resume` |
-| `status` | `varchar(20)` | `pending`, `running`, `succeeded`, `failed` (com `CHECK`) |
-| `error_code` | `varchar(60)` | |
-| `started_at`, `finished_at` | `timestamptz` | |
-
-Número de tentativas, início, fim e duração são calculados na leitura. Os textos das etapas ficam no frontend; o banco guarda a chave.
-
-Chaves no Redis (prefixo `rumo:`):
-
-| Chave | Tipo | Uso |
-|---|---|---|
-| `rumo:queue:executions:ready` | lista | Jobs prontos |
-| `rumo:queue:executions:processing:<worker_id>` | lista | Jobs reservados por um worker |
-| `rumo:queue:executions:delayed` | sorted set | Retentativas, pontuação = horário |
-| `rumo:workers:<worker_id>` | string com TTL | Heartbeat |
-| `rumo:executions:<id>` | canal pub/sub | Aviso de mudança |
-
-Configuração: `APP_ENV` (`development`, `test`, `production`) e `REDIS_DB` (padrão 0; os testes usam o 15).
-
-## API
-
-| Método e rota | Sucesso | Erros |
-|---|---|---|
-| `GET /executions/{id}` | 200 `ExecutionPublic` | 404 `execution_not_found` |
-| `GET /executions/{id}/events` | `text/event-stream` com eventos `snapshot` | 404 antes de abrir o stream |
-
-Toda rota que cria uma execução usa os mesmos textos, que servem para leitura e análise:
-- 409 `execution_in_progress`: "Já há uma leitura ou análise em andamento. Espere ela terminar e tente de novo." Além de `code` e `message`, o `detail` traz `active_execution: { flow_type, subject_id }`, em que `subject_id` é o currículo (`resume.import`) ou a análise (`match.analyze`) que está rodando. É o que permite à tela levar a pessoa até lá. Cada fluxo informa o seu `subject_id`, porque este módulo não conhece currículos nem análises.
-- 503 `queue_unavailable`: "Não deu para começar agora. Tente de novo em instantes."
-
-
-`ExecutionPublic`: `{ id, flow_type, status, attempt_number, max_attempts, next_attempt_at, error_code, created_at, steps: [{ key, status, started_at, finished_at }] }`. `attempt_number`, `error_code` e `steps` vêm da tentativa mais recente.
-
-Organização no backend:
-- `app/integrations/queue/`: `job_queue.py` (interface `JobQueue` e o tipo `Job`) e `redis_job_queue.py` (implementação). É a fronteira externa trocável.
-- `app/modules/executions/`: `models.py`, `schemas.py`, `service.py` (ler e iniciar, usado pela API), `processing.py` (tentativas e recuperação, usado pelo worker), `flows.py` (`Flow`, `ExecutionContext` com `with context.step("reading_resume"):` e os tipos de erro), `registry.py` (catálogo `flow_type` -> fluxo), `notifier.py` (pub/sub), `error_logging.py` (o que do erro vai para o log), `job_handler.py` (trata um job: processa, agenda a nova tentativa, confirma), `events.py` (gerador do SSE), `dependencies.py` (fila e posse da execução) e `router.py`.
-- `app/worker.py`: o laço do worker, o heartbeat numa thread e o encerramento com Ctrl+C esperando o job atual terminar.
-
 ## Interface
 
-Organização (o acompanhamento subiu para `shared/` com o segundo uso, D-045): `web/src/shared/executions/` com `api.ts`, `execution-copy.ts` (os textos que cada fluxo informa: título, etapas, erros próprios e aviso de saída), `execution-text.ts` (rótulos, mensagens de erro, durações), `execution-view.ts` (estado do Dumo, etapa atual, contagem, anúncio para leitor de tela), `hooks/use-execution-stream.ts` (abre o `EventSource`, grava cada snapshot no cache do TanStack Query, fecha no estado final e reabre sozinho até 5 vezes quando o navegador desiste), e `components/execution-progress.tsx` (a tela do acompanhamento, que os módulos seguintes reaproveitam).
+A tela de progresso é o `ExecutionProgress`, usado pela importação e pela análise. Cada fluxo informa os próprios textos, e pode trocar o "Tentar de novo" da falha por outra ação (`failureAction`).
 
-### Progresso da execução
-
-- **Rota de voo vertical:** as etapas ficam numa linha tracejada, como na seção de diferenciais da landing, e o Dumo voa até a etapa atual. Concluídas ganham um check verde, a atual um indicador girando, as futuras um círculo vazio e a que falhou um X vermelho. Com movimento reduzido, o Dumo aparece parado ao lado da etapa atual.
-- **Estado do Dumo:** `processing` enquanto roda, `uncertain` esperando nova tentativa, `success` ao concluir e `error` na falha.
-- **Textos das etapas** vêm de um mapa no frontend (`reading_resume` vira "Lendo o currículo"). Cada etapa concluída mostra quanto tempo levou.
-- **Nova tentativa agendada:** um aviso diz "Uma etapa falhou. Tentando de novo em 5 s (tentativa 2 de 3)", com contagem regressiva.
-- **Falha final:** mensagem pelo `error_code` e a ação "Tentar de novo". O fluxo pode trocar essa ação por outra (`failureAction`), que é um link (`href`) ou uma função assíncrona (`onClick`). Com função, o botão fica ocupado e sem novo clique enquanto ela não termina, e, se ela falhar, a mensagem do erro aparece abaixo do botão, que volta a funcionar.
-- **Conexão:** se o SSE cair, aparece "Reconectando..." discreto enquanto o `EventSource` tenta de novo; ao voltar, o estado completo chega no primeiro evento.
-- **Acessibilidade:** as mudanças de etapa são anunciadas numa região `aria-live="polite"`, e a lista usa `<ol>` com o estado de cada etapa em texto, não só em ícone.
-- **Carregando:** skeleton da lista enquanto o primeiro snapshot não chega.
+- As mudanças de etapa são anunciadas a quem usa leitor de tela, e o estado de cada etapa está em texto, não só em ícone.
+- Uma queda da conexão aparece como "Reconectando...", sem parecer falha da análise.
 
 ## Como funciona
 
+| Parte | Onde está |
+|---|---|
+| Fila: interface e implementação no Redis | `api/app/integrations/queue/` |
+| Início e leitura de uma execução, usados pela API | `api/app/modules/executions/service.py` |
+| Tentativas e recuperação, usadas pelo worker | `processing.py` e `job_handler.py`, no mesmo módulo |
+| Fluxos, etapas e tipos de erro | `flows.py`; o catálogo fica em `registry.py` |
+| SSE e avisos | `events.py` e `notifier.py` |
+| Laço do worker e heartbeat | `api/app/worker.py` |
+| Tela de progresso e reconexão | `web/src/shared/executions/` |
+
+- **Status repetido de propósito.** Daria para deduzir o `status` da execução pelas tentativas, mas o índice único parcial só funciona sobre uma coluna da própria tabela (D-070).
+- **Execução ativa no 409.** O erro `execution_in_progress` traz `active_execution`, com o fluxo e o `subject_id` (o currículo ou a análise), para a tela levar a pessoa até lá (D-144). Cada fluxo informa o seu, porque este módulo não conhece currículos nem análises.
+- **Encerramento.** Com Ctrl+C, o worker termina o job atual antes de sair.
 - **Ordem das gravações.** Uma nova tentativa entra em `delayed` antes de o job ser confirmado. Numa queda entre os dois passos, o job fica duplicado em vez de perdido. A cópia é inofensiva: execução terminada é ignorada, e uma que espera nova tentativa só começa antes da hora.
 - **Resultado recusado pelo banco.** O resultado e a conclusão da etapa são gravados no mesmo commit. Se o banco recusar, tudo é desfeito, a etapa falha com o erro real e a nova tentativa segue as esperas normais.
 - **Tentativa abandonada.** Uma tentativa ainda `running` quando o job volta significa worker morto. Ela é fechada como `worker_lost`.
