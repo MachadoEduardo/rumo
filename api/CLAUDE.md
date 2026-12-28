@@ -6,5 +6,6 @@
 - **O score é calculado em código.** O LLM classifica requisitos com evidência e nunca gera o número final.
 - **LLM** por uma interface com duas implementações: respostas gravadas (dia a dia e testes) e o Gemini gratuito. Mudar modelo, prompt ou schema invalida a gravação (ver `README.md`, na raiz).
 - **Python que se lê de cima a baixo.** O desenvolvedor conhece pouco Python: prefira a forma direta à compacta (laço simples em vez de compreensão aninhada, função em vez de decorador próprio). Type hints em tudo.
+- **Campo novo em `ParsedResume`**, ou nos modelos dentro dele, vem com valor padrão ou com migration que preenche os dados antigos. O contrato é também o formato dos currículos e das análises já salvos, e um campo obrigatório a mais impede de abri-los.
 - JWT é com PyJWT; nunca use `python-jose`.
 - Testes: `uv run pytest tests/test_x.py` para a parte alterada. Precisam do `docker compose up -d --wait` e nunca chamam um provedor real.
