@@ -1,0 +1,42 @@
+{
+  "personal_information": {
+    "name": "Ana Souza",
+    "email": "ana@example.com",
+    "phone": "(11) 90000-0000",
+    "location": "São Paulo, SP",
+    "links": ["https://example.com/ana"]
+  },
+  "summary": "Desenvolvedora de sistemas web.",
+  "experiences": [
+    {
+      "company": "Empresa Exemplo",
+      "role": "Desenvolvedora",
+      "start_date": "2022-03",
+      "end_date": null,
+      "description": ["Criei APIs em Python."]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Agenda",
+      "description": ["Aplicativo de tarefas."],
+      "technologies": ["React"],
+      "link": "https://example.com/agenda"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Universidade Exemplo",
+      "course": "Sistemas de Informação",
+      "level": "undergraduate",
+      "start_date": "2018",
+      "end_date": "2021-12"
+    }
+  ],
+  "skills": [{ "name": "Python", "category": "technical", "evidence": "experience" }],
+  "languages": [{ "name": "Inglês", "level": "advanced" }],
+  "certifications": [{ "name": "Certificação Exemplo", "issuer": "Emissor Exemplo", "year": 2023 }],
+  "extraction_warnings": [
+    { "field": "experiences.0.end_date", "message": "Confira se este é o trabalho atual." }
+  ]
+}
