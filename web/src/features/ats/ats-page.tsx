@@ -3,11 +3,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
+import { Notice } from "@/shared/components/notice";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { ATS_PATH, type AtsResume, type FormattingIssue } from "./api";
-import { AtsNotice, type Notice } from "./components/ats-notice";
+import { AtsNotice, type AtsNoticeContent } from "./components/ats-notice";
 import { DownloadButtons } from "./components/download-buttons";
 import { ResumeSheet } from "./components/resume-sheet";
 import { contactNoticeText } from "./contact-notice-text";
@@ -39,7 +40,7 @@ export function AtsPage({
   formattingIssues,
   analyzeJobButton,
 }: AtsPageProps) {
-  const notices: Notice[] = [];
+  const notices: AtsNoticeContent[] = [];
   if (hasUnsavedEdits) {
     notices.push({
       message: "Há alterações que você ainda não salvou.",
@@ -111,13 +112,9 @@ export function AtsPage({
           <DownloadButtons resumeId={resumeId} />
           {formatTip}
           {notices.map((notice) => (
-            <div
-              key={notice.message}
-              className="flex gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-warning"
-            >
-              <TriangleAlert aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+            <Notice key={notice.message} tone="warning" size="sm" className="rounded-xl py-2.5">
               <AtsNotice {...notice} href={editHref} />
-            </div>
+            </Notice>
           ))}
           {editButton}
           {analyzeJobButton}

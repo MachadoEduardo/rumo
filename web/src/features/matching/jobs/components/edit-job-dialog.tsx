@@ -1,10 +1,10 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { FormDialog, FormDialogBody, FormDialogFooter } from "@/shared/components/form-dialog";
+import { LoadingButton } from "@/shared/components/loading-button";
 import { TextField } from "@/shared/components/text-field";
 import { Button } from "@/shared/ui/button";
 
@@ -85,15 +85,9 @@ export function EditJobDialog({ job, onSave, onClose }: EditJobDialogProps) {
           >
             Cancelar
           </Button>
-          <Button type="submit" disabled={isSaving} className="max-sm:flex-1">
-            {isSaving && (
-              <LoaderCircle
-                aria-hidden="true"
-                className="animate-spin motion-reduce:animate-none"
-              />
-            )}
+          <LoadingButton type="submit" isPending={isSaving} className="max-sm:flex-1">
             {isSaving ? "Salvando..." : "Salvar"}
-          </Button>
+          </LoadingButton>
         </FormDialogFooter>
       </form>
     </FormDialog>

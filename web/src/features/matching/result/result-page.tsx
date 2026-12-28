@@ -1,12 +1,13 @@
 "use client";
 
-import { Loader2, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
+import { LoadingButton } from "@/shared/components/loading-button";
 import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
@@ -167,18 +168,14 @@ export function ResultPage({
             title="O currículo mudou depois desta análise"
             description="A nota ainda é da versão anterior. Suas correções na vaga continuam na nova análise, e as respostas também, menos “Está no currículo”."
           >
-            <Button
-              onClick={isAnalyzingAgain ? undefined : onAnalyzeAgain}
-              aria-disabled={isAnalyzingAgain}
+            <LoadingButton
+              isPending={isAnalyzingAgain}
+              icon={<RefreshCw aria-hidden="true" />}
+              onClick={onAnalyzeAgain}
               className="w-full aria-disabled:opacity-80 sm:w-auto"
             >
-              {isAnalyzingAgain ? (
-                <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-              ) : (
-                <RefreshCw aria-hidden="true" />
-              )}
               Analisar de novo
-            </Button>
+            </LoadingButton>
           </ResultNotice>
         )
       )}

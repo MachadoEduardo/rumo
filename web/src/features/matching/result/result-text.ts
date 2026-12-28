@@ -1,4 +1,5 @@
 import type { ScoreBand } from "@/shared/api";
+import { countOf } from "@/shared/lib/count-of";
 
 import type {
   GapAnswer,
@@ -7,10 +8,6 @@ import type {
   MatchResult,
   RequirementUncertainty,
 } from "../match-result";
-
-export function countOf(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
 
 export const bandNames: Record<ScoreBand, string> = {
   good: "Boa aderência",

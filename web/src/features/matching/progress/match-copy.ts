@@ -1,6 +1,5 @@
 import type { ExecutionCopy } from "@/shared/executions/execution-copy";
-
-import { countOf } from "../result/result-text";
+import { countOf } from "@/shared/lib/count-of";
 
 /** Known once the first step ends, or from the start when the job was analyzed before. */
 export type FoundJob = { title: string | null; company: string | null; requirementCount: number };

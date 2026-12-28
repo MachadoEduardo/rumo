@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowRight, Check, Loader2, RotateCw, X } from "lucide-react";
+import { ArrowRight, Check, Loader2, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
 
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
+import { LoadingButton } from "@/shared/components/loading-button";
+import { RetryButton } from "@/shared/components/retry-button";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -246,17 +248,14 @@ export function ExecutionProgress({
 
       {execution.status === "failed" && failureAction && "onClick" in failureAction && (
         <>
-          <Button
+          <LoadingButton
             ref={finalActionRef}
-            onClick={failureAction.isPending ? undefined : failureAction.onClick}
-            aria-disabled={failureAction.isPending}
+            isPending={failureAction.isPending}
+            onClick={failureAction.onClick}
             className="mt-4 w-full scroll-mb-6 aria-disabled:opacity-80 sm:w-auto"
           >
-            {failureAction.isPending && (
-              <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-            )}
             {failureAction.label}
-          </Button>
+          </LoadingButton>
           {failureAction.error && (
             <p role="alert" className="mt-3 leading-6 font-medium text-danger">
               {failureAction.error}
@@ -266,15 +265,12 @@ export function ExecutionProgress({
       )}
 
       {execution.status === "failed" && onRetry && !failureAction && (
-        <Button
+        <RetryButton
           ref={finalActionRef}
-          onClick={isRetrying ? undefined : onRetry}
-          aria-disabled={isRetrying}
+          onRetry={onRetry}
+          isRetrying={isRetrying}
           className="mt-4 w-full scroll-mb-6 sm:w-auto"
-        >
-          <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
-          Tentar de novo
-        </Button>
+        />
       )}
 
       {execution.status === "succeeded" && successAction && (

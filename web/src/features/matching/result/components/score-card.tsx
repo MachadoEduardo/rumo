@@ -3,11 +3,12 @@ import type { Ref } from "react";
 
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { ScoreRing } from "@/shared/components/diagnosis/score-ring";
+import { Notice } from "@/shared/components/notice";
+import { countOf } from "@/shared/lib/count-of";
 
 import type { MatchItem, MatchResult, ScorePart } from "../../match-result";
 import {
   bandNames,
-  countOf,
   formatValue,
   groupItems,
   missingRequiredText,
@@ -112,20 +113,23 @@ export function ScoreCard({ result, ref }: ScoreCardProps) {
             </div>
           </div>
           {missingRequired && (
-            <p className="mt-4 flex items-start gap-2 rounded-lg bg-danger-bg px-3 py-2 leading-5 font-semibold text-danger">
-              <CircleX aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+            <Notice
+              tone="danger"
+              size="sm"
+              icon={CircleX}
+              className="mt-4 text-base leading-5 font-semibold"
+            >
               {missingRequired}
-            </p>
+            </Notice>
           )}
           {uncertainCount > 0 && (
-            <p className="mt-2 flex items-start gap-2 rounded-lg bg-warning-bg px-3 py-2 text-sm leading-5 font-medium text-warning">
-              <CircleHelp aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
+            <Notice tone="warning" size="sm" icon={CircleHelp} className="mt-2">
               {countOf(
                 uncertainCount,
                 "requisito que não conseguimos confirmar",
                 "requisitos que não conseguimos confirmar",
               )}
-            </p>
+            </Notice>
           )}
           <ScoreExplanation result={result} score={score} />
         </>

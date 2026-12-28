@@ -1,14 +1,11 @@
-import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { Notice } from "@/shared/components/notice";
 
 export function FormAlert({ children }: { children: ReactNode }) {
   return (
-    <div
-      role="alert"
-      className="flex items-start gap-3 rounded-xl bg-danger-bg px-4 py-3 text-sm leading-5 font-medium text-danger"
-    >
-      <CircleAlert aria-hidden="true" className="mt-px size-5 shrink-0" />
-      <p>{children}</p>
-    </div>
+    <Notice tone="danger" size="sm" role="alert" className="gap-3 rounded-xl px-4 py-3">
+      {children}
+    </Notice>
   );
 }

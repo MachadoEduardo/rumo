@@ -1,7 +1,6 @@
-import { RotateCw } from "lucide-react";
-
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
-import { Button } from "@/shared/ui/button";
+
+import { RetryButton } from "./retry-button";
 
 type LoadErrorProps = { title: string; onRetry: () => void; isRetrying: boolean };
 
@@ -18,14 +17,7 @@ export function LoadError({ title, onRetry, isRetrying }: LoadErrorProps) {
           A conexão com o servidor falhou. Seus dados continuam salvos.
         </p>
       </div>
-      <Button
-        onClick={isRetrying ? undefined : onRetry}
-        aria-disabled={isRetrying}
-        className="w-full sm:w-auto"
-      >
-        <RotateCw aria-hidden="true" className={isRetrying ? "animate-spin" : undefined} />
-        Tentar de novo
-      </Button>
+      <RetryButton onRetry={onRetry} isRetrying={isRetrying} className="w-full sm:w-auto" />
     </div>
   );
 }

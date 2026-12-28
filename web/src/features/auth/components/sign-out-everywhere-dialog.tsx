@@ -1,9 +1,10 @@
 "use client";
 
-import { LoaderCircle, MonitorSmartphone } from "lucide-react";
+import { MonitorSmartphone } from "lucide-react";
 import type { RefObject } from "react";
 import { toast } from "sonner";
 
+import { LoadingButton } from "@/shared/components/loading-button";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -60,10 +61,9 @@ export function SignOutEverywhereDialog({
               Cancelar
             </Button>
           </AlertDialogCancel>
-          <Button variant="danger" onClick={confirm} disabled={isLeaving}>
-            {isLeaving && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          <LoadingButton variant="danger" isPending={isLeaving} onClick={confirm}>
             {isLeaving ? "Saindo..." : "Sair de todos"}
-          </Button>
+          </LoadingButton>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

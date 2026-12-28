@@ -1,9 +1,9 @@
 "use client";
 
-import { Download, LoaderCircle } from "lucide-react";
+import { Download } from "lucide-react";
 
+import { LoadingButton } from "@/shared/components/loading-button";
 import { useFileDownload } from "@/shared/hooks/use-file-download";
-import { Button } from "@/shared/ui/button";
 
 import { type AtsFileFormat, downloadAtsFile } from "../api";
 
@@ -25,25 +25,20 @@ function DownloadButton({ resumeId, format }: { resumeId: string; format: AtsFil
   const label = isDownloading ? "Baixando..." : `Baixar ${format.toUpperCase()}`;
 
   return (
-    <Button
+    <LoadingButton
       size="lg"
       variant={isMain ? "default" : "outline"}
-      // Not `disabled`, which would take the focus away from the keyboard.
-      aria-disabled={isDownloading}
+      isPending={isDownloading}
+      icon={<Download aria-hidden="true" />}
       onClick={download}
       className="w-full max-lg:px-5"
     >
-      {isDownloading ? (
-        <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-      ) : (
-        <Download aria-hidden="true" />
-      )}
       <span className={isMain ? undefined : "max-lg:sr-only"}>{label}</span>
       {!isMain && (
         <span aria-hidden="true" className="lg:hidden">
           PDF
         </span>
       )}
-    </Button>
+    </LoadingButton>
   );
 }
