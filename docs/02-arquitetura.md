@@ -46,6 +46,7 @@ A API e o worker são **o mesmo projeto Python** iniciado de duas formas: um pro
 | JWT | PyJWT | Mantida e recomendada pela documentação do FastAPI; `python-jose` está abandonada e tem falhas sem correção |
 | Hash de senha | pwdlib com Argon2 (D-062) | Sucessor mantido do `passlib`, que não funciona no Python 3.13+ |
 | Lint e formatação Python | Ruff | Uma ferramenta substitui várias (flake8, isort, black) |
+| Tipos do Python | ty (D-181) | Mesma empresa do uv e do Ruff; entende o Pydantic sem plugin |
 | Testes Python | pytest | Padrão da comunidade |
 | Formatação do frontend | Prettier (D-078) | Formatação automática, equivalente ao `ruff format` |
 | Integração contínua | GitHub Actions e hook de pre-commit (D-077) | Gratuito em repositório público; roda as mesmas verificações a cada push |

@@ -134,7 +134,7 @@ def import_execution(db: Session, resume: Resume) -> AgentExecution | None:
     return db.get(AgentExecution, resume.import_execution_id)
 
 
-def status_of(resume: Resume, execution_status: ExecutionStatus | None) -> ResumeStatus:
+def status_of(resume: Resume, execution_status: str | None) -> ResumeStatus:
     if execution_status in ACTIVE_EXECUTION_STATUSES:
         return ResumeStatus.IMPORTING
     if resume.confirmed_at is not None:

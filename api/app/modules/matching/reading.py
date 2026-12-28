@@ -2,6 +2,7 @@
 every read."""
 
 from collections import defaultdict
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import ColumnElement
@@ -41,7 +42,7 @@ from app.modules.resumes.models import Resume
 Items = list[tuple[JobMatchItem, JobRequirement]]
 
 
-def status_of(execution_status: ExecutionStatus | None) -> MatchStatus:
+def status_of(execution_status: str | None) -> MatchStatus:
     if execution_status in ACTIVE_EXECUTION_STATUSES:
         return MatchStatus.ANALYZING
     if execution_status == ExecutionStatus.SUCCEEDED:
@@ -155,7 +156,7 @@ def finished_matches_of_the_pair(db: Session, match: JobMatch) -> list[JobMatch]
 
 
 def describe_item(
-    item: JobMatchItem, requirement: JobRequirement, resume: ParsedResume, points: float
+    item: JobMatchItem, requirement: JobRequirement, resume: ParsedResume, points: Decimal
 ) -> MatchItemPublic:
     return MatchItemPublic(
         id=item.id,

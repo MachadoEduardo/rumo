@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 from redis import Redis
 
@@ -44,7 +45,10 @@ class RedisJobQueue:
     def promote_due(self, now: datetime | None = None) -> int:
         """Move delayed jobs whose time has come into the ready list."""
         moment = (now or datetime.now(UTC)).timestamp()
-        due_messages: list[str] = self._client.zrangebyscore(self._delayed_key, "-inf", moment)
+        # The types of the library ignore `decode_responses`, which makes every answer a str.
+        due_messages = cast(
+            list[str], self._client.zrangebyscore(self._delayed_key, "-inf", moment)
+        )
         promoted = 0
         for message in due_messages:
             # Only the worker whose ZREM actually removed the job pushes it, so two workers
@@ -56,7 +60,8 @@ class RedisJobQueue:
 
     def reserve(self, worker_id: str, wait: timedelta) -> ReservedJob | None:
         self.promote_due()
-        message: str | None = self._client.blmove(
+        # Redis accepts fractions of a second, but the library declares the timeout as int.
+        message: str | None = self._client.blmove(  # ty: ignore[no-matching-overload]
             self._ready_key,
             self._processing_key(worker_id),
             timeout=wait.total_seconds(),

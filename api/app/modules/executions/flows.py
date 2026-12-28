@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from uuid import UUID
@@ -88,7 +88,7 @@ class ExecutionContext:
         self._notify(self._attempt.execution_id)
 
     @contextmanager
-    def step(self, step_key: str) -> Iterator[None]:
+    def step(self, step_key: str) -> Generator[None]:
         """Marks the step running, then succeeded or failed depending on how the block ends:
 
         with context.step("reading_resume"):

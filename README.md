@@ -78,6 +78,7 @@ Para rodar tudo à mão:
 cd api
 uv run ruff check .
 uv run ruff format --check .
+uv run ty check
 uv run alembic check   # compara os modelos com o banco, depois do alembic upgrade head
 uv run pytest   # precisa do docker compose up: cria e usa o banco rumo_test
 uvx pip-audit --path .venv\Lib\site-packages

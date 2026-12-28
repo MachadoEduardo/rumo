@@ -22,6 +22,7 @@ def create_app() -> FastAPI:
         title="Rumo API",
         version="0.1.0",
         exception_handlers={
+            RequestValidationError: describe_invalid_request,
             **AUTH_ERRORS,
             **EXECUTION_ERRORS,
             **RESUME_ERRORS,
@@ -29,7 +30,6 @@ def create_app() -> FastAPI:
             **MATCHING_ERRORS,
         },
     )
-    app.add_exception_handler(RequestValidationError, describe_invalid_request)
     app.include_router(health_router)
     app.include_router(auth_router)
     app.include_router(executions_router)
