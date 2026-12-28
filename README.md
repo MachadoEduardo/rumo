@@ -39,6 +39,17 @@ pnpm install
 pnpm dev
 ```
 
+## Ver uma análise sem chave
+
+O projeto vem em `replay`: o modelo de linguagem não é chamado, e as respostas saem de gravações. Um par de arquivos fictícios tem o caminho inteiro gravado, do envio à nota.
+
+1. Crie uma conta no site. Qualquer email serve, como `teste@example.com`.
+2. Envie o currículo `api/tests/fixtures/resumes/word.docx` e abra "Revisar dados".
+3. Clique em "Confirmar dados" **sem editar nada** e siga para "Analisar uma vaga".
+4. Cole o texto inteiro de `evals/matching/tech-junior/job.txt` e clique em "Analisar vaga". A nota é 50.
+
+A gravação só vale para o conteúdo exato. Editar os dados do currículo, mudar a vaga ou usar outro par termina em "Não há resposta gravada para esse pedido". Outros currículos e vagas, sempre fictícios, pedem uma chave do Gemini e o modo `live`, explicado abaixo.
+
 ## Modelo de linguagem
 
 O worker chama o modelo (Gemini, plano gratuito) conforme o `LLM_MODE` do `.env`, lido na partida. O log do worker mostra o modo e o modelo em uso.
