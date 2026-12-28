@@ -3,3 +3,10 @@ minimumReleaseAge: 4320
 allowBuilds:
   sharp: false
   unrs-resolver: false
+
+# The generator of the API types pins versions with known vulnerabilities. Remove each line when
+# it moves to a fixed version.
+overrides:
+  "@hey-api/json-schema-ref-parser>js-yaml": 4.3.3
+  "@hey-api/shared>cross-spawn": 7.1.2
+  "@hey-api/shared>semver": 7.8.6
