@@ -190,7 +190,7 @@ A análise é assíncrona: a API grava vaga, análise e execução, enfileira e 
 O que o código não deixa óbvio:
 
 - A nota não é gravada. Ela é calculada a cada leitura, por isso corrigir a vaga muda a nota de todas as análises dela.
-- `matching` cria e altera vagas e requisitos só pelas funções de `jobs/service.py`. No sentido contrário, `resumes` e `jobs` usam `matching/links.py`, que conta as análises ligadas e apaga as execuções delas.
+- `matching` cria e altera vagas e requisitos só pelas funções de `jobs/service.py`. No sentido contrário, `resumes` e `jobs` não importam `matching`: recebem na partida, por `app/module_wiring.py`, as funções de `matching/links.py` que contam as análises ligadas e apagam as execuções delas (D-182).
 - `GET /jobs` é respondido pelo módulo `matching`, porque a lista mostra o resultado da análise.
 - `job_matches` não repete `user_id`: o dono da análise é o dono da vaga. O estado da análise sai da execução.
 - `created_at` da análise é também a data até onde conta um emprego atual na soma de períodos.

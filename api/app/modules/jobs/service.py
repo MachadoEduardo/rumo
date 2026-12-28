@@ -5,9 +5,9 @@ from uuid import UUID
 from sqlmodel import Session, col, select
 
 from app.agents.job_analyst.contract import JobRequirement as ExtractedRequirement
+from app.modules.jobs.linked_analyses import mark_linked_analyses_for_deletion
 from app.modules.jobs.models import JobOpportunity, JobRequirement, RequirementUncertainty
 from app.modules.jobs.schemas import JobDetail, JobUpdate, RequirementPublic, RequirementUpdate
-from app.modules.matching.links import mark_match_executions_for_deletion
 from app.shared.clock import utc_now
 
 MIN_JOB_TEXT_LENGTH = 200
@@ -121,6 +121,6 @@ def update_requirement(db: Session, requirement: JobRequirement, update: Require
 
 
 def delete_job(db: Session, job: JobOpportunity) -> None:
-    mark_match_executions_for_deletion(db, job_id=job.id)
+    mark_linked_analyses_for_deletion(db, job.id)
     db.delete(job)
     db.commit()

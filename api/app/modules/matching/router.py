@@ -22,7 +22,7 @@ from app.modules.resumes.dependencies import get_owned_resume
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 # The job list shows the state and the score of an analysis, so it is answered from here: the
-# jobs module does not know about analyses.
+# jobs module cannot import this one.
 job_list_router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 
