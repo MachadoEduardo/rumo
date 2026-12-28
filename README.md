@@ -1,6 +1,6 @@
 # Rumo
 
-Plataforma de inteligência de carreira: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de portfólio e aprendizado sobre arquitetura agêntica.
+Plataforma de inteligência de carreira: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de portfólio e aprendizado sobre pipeline de LLM com verificação: o modelo lê e classifica em passos de ordem fixa, e o código confere as respostas e calcula a nota.
 
 ## Pré-requisitos
 

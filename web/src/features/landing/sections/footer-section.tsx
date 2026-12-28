@@ -13,8 +13,8 @@ export function FooterSection() {
     <footer className="overflow-hidden bg-navy text-white">
       <Container className="grid gap-10 border-t border-white/15 py-12 md:grid-cols-[2fr_1fr_1fr]">
         <p className="max-w-sm leading-6 text-brand-200">
-          Projeto de portfólio sobre análise de currículos com agentes de IA. Os exemplos desta
-          página usam dados fictícios.
+          Projeto de portfólio sobre análise de currículos com IA. Os exemplos desta página usam
+          dados fictícios.
         </p>
 
         <nav aria-label="Seções do rodapé">

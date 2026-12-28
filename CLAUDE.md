@@ -1,6 +1,6 @@
 # Rumo (agentic-curriculum)
 
-Plataforma de inteligência de carreira com arquitetura agêntica: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de **portfólio e aprendizado**, desenvolvido por uma pessoa.
+Plataforma de inteligência de carreira construída sobre um pipeline de LLM com verificação: o usuário envia o currículo e uma vaga e recebe um diagnóstico de compatibilidade baseado em evidências. Projeto de **portfólio e aprendizado**, desenvolvido por uma pessoa.
 
 A documentação está em `docs/` e começa por `docs/README.md`; as decisões, em `docs/07-decisoes.md`. O estado entre conversas fica em `docs/andamento.md`, e a fila de trabalho, nas issues do GitHub. `api/` e `web/` têm o próprio `CLAUDE.md`.
 

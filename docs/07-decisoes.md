@@ -8,7 +8,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 |---|---|
 | D-001 | Produto híbrido: empregabilidade e inteligência de carreira |
 | D-002 | Público B2C: quem procura emprego e quem já está empregado |
-| D-003 | Arquitetura agêntica com orquestrador e agentes especializados |
+| D-003 | Pipeline de LLM com verificação: agentes especializados, chamados em ordem fixa por um orquestrador, e código que confere cada resposta. "Agente" é o passo que chama o modelo com prompt e contrato próprios. O projeto não se apresenta como arquitetura agêntica, porque nenhum agente decide o próximo passo |
 | D-004 | Mercado inicial: Brasil |
 | D-005 | Objetivo: portfólio e aprendizado em primeiro lugar; produto comercial se viável |
 | D-006 | Modelo futuro: SaaS independente |
