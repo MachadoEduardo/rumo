@@ -3,6 +3,7 @@ with the final texts. The preview and the files only draw what comes from here."
 
 import re
 import unicodedata
+from collections.abc import Sequence
 
 from app.agents.resume_parser.contract import (
     Certification,
@@ -82,7 +83,7 @@ def filled(text: str | None) -> str | None:
     return clean(text or "") or None
 
 
-def without_blanks(texts: list[str | None]) -> list[str]:
+def without_blanks(texts: Sequence[str | None]) -> list[str]:
     cleaned = [clean(text or "") for text in texts]
     return [text for text in cleaned if text]
 

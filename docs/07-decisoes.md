@@ -190,6 +190,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-178 | Os pesos e as faixas da nota são conferidos contra uma avaliação geral de cada par (boa, média ou baixa), feita sem ver a nota. Comparar com a nota do gabarito não serviria, porque ela usa os mesmos pesos. Só mudam com aprovação |
 | D-179 | O acesso a modelos fica atrás de uma só interface, que serve para qualquer provedor. Trocar de modelo é configuração, e um provedor novo é um cliente novo, sem mexer em agentes nem em fluxos. Motivo: preços, modelos e políticas de dados mudam em poucos meses. A interface cobre só o que os agentes usam, sem biblioteca que unifique provedores |
 | D-180 | Toda chamada paga passa por limites de uso no código: por minuto, por dia, por tamanho do pedido e da resposta. A chamada é contada no Redis antes de sair e, se o contador falhar, não é feita. O limite do painel do provedor é a última barreira. Motivo: um erro em laço ou um abuso não pode virar conta alta. O limite por pessoa vem com os créditos (D-132) |
+| D-181 | Os tipos do Python em `api/app` são conferidos pelo ty no CI, e um aviso já reprova. Foi comparado com mypy e pyright no próprio código: acusou menos ruído e dispensa plugin do Pydantic e exceções para o boto3. Uma versão nova pode apontar erros novos, então a atualização vai em PR próprio. Cada exceção leva o motivo ao lado |
 
 ## Pendentes
 

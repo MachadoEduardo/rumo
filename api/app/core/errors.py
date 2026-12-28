@@ -1,10 +1,11 @@
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable, Coroutine
+from typing import Any
 
 from fastapi import HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-ErrorHandler = Callable[[Request, Exception], Awaitable[JSONResponse]]
+ErrorHandler = Callable[[Request, Any], Coroutine[Any, Any, JSONResponse]]
 
 
 def api_error(status_code: int, code: str, message: str) -> HTTPException:

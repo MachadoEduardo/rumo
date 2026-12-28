@@ -37,6 +37,13 @@ select = ["E", "F", "I", "UP", "B", "SIM", "N"]
 [tool.ruff.lint.per-file-ignores]
 "migrations/versions/*" = ["F401"]
 
+[tool.ty.src]
+include = ["app"]
+
+# ReportLab has no types, and ty rejects the attributes it expects us to set, like keepWithNext.
+[tool.ty.analysis]
+replace-imports-with-any = ["reportlab.**"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -45,4 +52,5 @@ pythonpath = ["."]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
+    "ty>=1.5.0",
 ]

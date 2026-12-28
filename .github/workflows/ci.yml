@@ -48,6 +48,9 @@ jobs:
       - name: Format
         run: uv run ruff format --check .
 
+      - name: Types
+        run: uv run ty check
+
       # Tests use their own database, so this one is still empty here.
       - name: Migrations match the models
         run: |

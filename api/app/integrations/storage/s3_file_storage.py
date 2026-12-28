@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 
@@ -11,7 +11,7 @@ from app.integrations.storage.file_storage import (
 
 
 @contextmanager
-def translate_errors(key: str) -> Iterator[None]:
+def translate_errors(key: str) -> Generator[None]:
     """Turns the errors of boto3 into ours, so callers never depend on the library."""
     try:
         yield
