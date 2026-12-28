@@ -95,24 +95,6 @@ Pede confirmação, apaga a linha e a execução da importação, e depois o arq
 11. Links do currículo só são aceitos se começarem com `http://` ou `https://`, porque viram links clicáveis na tela. Os demais são descartados na etapa de conferência e recusados na revisão.
 12. O texto do currículo entra no prompt como dado, separado das instruções. O agente não tem ferramentas, e a resposta só vale se passar no contrato, então um currículo com instruções escondidas altera, no máximo, a própria extração.
 
-### Erros
-
-| Situação | Resposta | `code` | Texto |
-|---|---|---|---|
-| Mais de 5 MB | 413 | `file_too_large` | O arquivo passa de 5 MB. Envie uma versão menor. |
-| Não é PDF nem DOCX | 415 | `unsupported_file_type` | Envie o currículo em PDF ou DOCX. |
-| PDF com mais de 5 páginas | 422 | `too_many_pages` | O PDF tem mais de 5 páginas. Envie uma versão mais curta. |
-| Arquivo corrompido ou com senha | 422 | `unreadable_file` | Não deu para abrir o arquivo. Confira se ele abre no seu computador e se não tem senha. |
-| Execução ativa, ao enviar ou importar de novo | 409 | `execution_in_progress` | Já há uma leitura ou análise em andamento. Espere ela terminar e tente de novo. |
-| Excluir durante a leitura | 409 | `execution_in_progress` | Este currículo está sendo lido. Espere a leitura terminar para excluir. |
-| Revisar antes de a leitura terminar | 409 | `resume_not_imported` | Este currículo ainda não foi lido. Espere a leitura terminar para revisar. |
-| Importar de novo um currículo já lido | 409 | `resume_already_imported` | Este currículo já foi lido. |
-| Currículo inexistente ou de outra pessoa | 404 | `resume_not_found` | Não encontramos esse currículo. |
-| Fila fora, ao enviar ou importar de novo | 503 | `queue_unavailable` | Não deu para começar agora. Tente de novo em instantes. |
-| Storage fora | 503 | `storage_unavailable` | Não deu para guardar o arquivo agora. Tente de novo em instantes. |
-| PDF sem texto (na execução) | etapa falha | `resume_no_text` | Não encontramos texto no arquivo. Se ele for uma imagem escaneada, envie o PDF exportado do editor de texto. |
-| Currículo apagado (na execução) | etapa falha | `resume_not_found` | O currículo foi excluído antes de a leitura terminar. |
-
 ## Concorrência, transações e idempotência
 
 **Tratado:**
@@ -136,177 +118,15 @@ Pede confirmação, apaga a linha e a execução da importação, e depois o arq
 - Um PDF de duas colunas feito no Canva não foi testado.
 - O plano gratuito do Gemini às vezes responde 503. A nova tentativa automática costuma resolver; após três falhas, a pessoa usa "Tentar de novo".
 
-## Dados
-
-Tabela `resumes`:
-
-| Campo | Tipo | Restrição |
-|---|---|---|
-| `id` | UUID | Chave primária, UUIDv7 |
-| `user_id` | UUID | FK `users.id`, `on delete cascade`, indexado |
-| `title` | `varchar(120)` | Obrigatório |
-| `file_key` | `varchar(200)` | Chave no storage; única |
-| `file_type` | `varchar(10)` | `pdf` ou `docx` (`CHECK`) |
-| `import_execution_id` | UUID | FK `agent_executions.id`, `on delete set null`, único. A importação mais recente |
-| `extracted_text` | `text` | Nulo até a importação terminar |
-| `extraction` | `jsonb` | Saída do Parser depois das checagens; nulo até a importação terminar |
-| `confirmed_content` | `jsonb` | Nulo até a primeira confirmação |
-| `confirmed_at` | `timestamptz` | Nulo junto com `confirmed_content` (`CHECK`) |
-| `created_at` | `timestamptz` | Obrigatório |
-
-O estado não é coluna; a API o calcula:
-
-| Estado | Condição |
-|---|---|
-| `importing` | Execução `pending`, `running` ou `retry_scheduled` |
-| `import_failed` | Execução `failed` |
-| `ready_for_review` | Execução `succeeded` e `confirmed_at` nulo |
-| `confirmed` | `confirmed_at` preenchido |
-
-## API
-
-| Rota | Entrada | Saída |
-|---|---|---|
-| `POST /resumes` | `multipart/form-data` com `file` | 201 com o currículo e a execução |
-| `GET /resumes` | | Lista com o estado de cada um, do mais novo ao mais antigo |
-| `GET /resumes/{id}` | | Currículo, estado, execução, extração e conteúdo confirmado |
-| `POST /resumes/{id}/imports` | | 201 com a nova execução; só quando a última falhou (senão 409) |
-| `PUT /resumes/{id}/confirmed-content` | Conteúdo no formato do contrato | 200; 409 se a importação não terminou |
-| `DELETE /resumes/{id}` | | 204; 409 durante a importação |
-
-As rotas que devolvem um currículo usam o mesmo formato (`ResumeDetail`). `execution` só vem nulo se a fila falhar ao importar de novo; o estado continua `import_failed`, e a pessoa pode tentar outra vez.
-
-Organização no backend:
-- `app/modules/resumes/`: `router.py`, `dependencies.py` (currículo da pessoa autenticada), `service.py`, `models.py`, `schemas.py`, `documents.py` (checagem do arquivo e extração do texto), `docx_text.py` (leitura do Word), `import_flow.py` (o fluxo `resume.import`) e `extraction_checks.py` (a etapa 3: avisos, links e evidência).
-- `app/agents/resume_parser/`: `agent.py`, `prompts.py`, `contract.py`.
-- `app/modules/executions/`: `start_execution` passa a aceitar as linhas do chamador na mesma transação, e o contexto da execução informa o id dela, para o fluxo achar o currículo.
-
-## Agentes e contratos
-
-Resume Parser. Entrada: o texto extraído. Saída:
-
-```python
-class PersonalInformation(BaseModel):
-    name: str | None
-    email: str | None
-    phone: str | None
-    location: str | None
-    links: list[str]
-
-class Experience(BaseModel):
-    company: str
-    role: str
-    start_date: ResumeDate | None
-    end_date: ResumeDate | None  # None = atual
-    description: list[str]
-
-class Project(BaseModel):
-    name: str
-    description: list[str]
-    technologies: list[str]
-    link: str | None
-
-class Education(BaseModel):
-    institution: str
-    course: str
-    level: Literal["high_school", "technical", "undergraduate", "postgraduate",
-                   "masters", "doctorate", "other"]
-    start_date: ResumeDate | None
-    end_date: ResumeDate | None
-
-class Skill(BaseModel):
-    name: str
-    category: Literal["technical", "behavioral"]
-    # preenchido pelo código na etapa 3; fica fora do schema enviado ao modelo (D-095)
-    evidence: Literal["explicitly_listed", "experience", "project", "education"] = "explicitly_listed"
-
-class Language(BaseModel):
-    name: str
-    level: Literal["basic", "intermediate", "advanced", "fluent", "native"] | None
-
-class Certification(BaseModel):
-    name: str
-    issuer: str | None
-    year: int | None
-
-class ExtractionWarning(BaseModel):
-    field: str    # caminho do item, ex.: "experiences.2.end_date"
-    message: str  # em português, aparece na revisão
-
-class ParsedResume(BaseModel):
-    personal_information: PersonalInformation
-    summary: str | None
-    experiences: list[Experience]
-    projects: list[Project]
-    education: list[Education]
-    skills: list[Skill]
-    languages: list[Language]
-    certifications: list[Certification]
-    extraction_warnings: list[ExtractionWarning]
-```
-
-`ResumeDate` é um `str` com o padrão `AAAA-MM` ou `AAAA`. As categorias seguem as dos requisitos do Job Analyst, para o matching comparar os dois lados.
-
 ## Interface
 
-Siga `05-ux-ui.md`, a skill `laws-uiux` e a identidade de `01-fundacao.md`.
+O que cada tela faz por um motivo que não aparece nela:
 
-### Envio (`/curriculos/novo`)
-
-- Link "Meus currículos", título "Envie seu currículo" e uma frase sobre o que acontece com o arquivo.
-- Área de soltar o arquivo, com o Dumo e o botão "Escolher arquivo". Em telas de toque, o texto sobre arrastar dá lugar a "Escolha o arquivo do currículo". Abaixo: "PDF ou DOCX, até 5 MB. No PDF, até 5 páginas."
-- Depois de escolher: nome, tipo, tamanho, "Trocar" e "Enviar currículo", que recebe o foco. Durante o envio, os botões ignoram o clique.
-- Antes de enviar, a tela confere tipo, tamanho e se veio um arquivo só.
-- Erros aparecem dentro da área, com o texto da tabela. Problema do arquivo (`file_too_large`, `unsupported_file_type`, `too_many_pages`, `unreadable_file`): "Escolher outro arquivo". Os demais: "Tentar de novo", com o arquivo mantido.
-- Depois do envio, vai para `/curriculos/<id>`, que mostra o acompanhamento. Quem saiu da tela durante o envio não é levado para lá: encontra o currículo na lista.
-
-### Acompanhamento da importação (`/curriculos/<id>`)
-
-Aparece enquanto o estado é `importing` e continua na tela, com a página aberta, até a pessoa clicar em "Revisar dados". Reaproveita a rota de voo e os estados do [módulo 3](03-execucoes-e-fila.md#progresso-da-execução) (nova tentativa, conexão, falha). De cima para baixo:
-
-1. **Título** com o `title` do currículo. Na fila: "Na fila". Rodando: "Lendo curriculo-ana", com "Etapa 1 de 3." logo abaixo.
-2. **Aviso de saída**, na fila, rodando ou esperando nova tentativa: "Você pode sair desta página. A leitura continua, e o currículo fica na sua lista."
-3. **Rota do Dumo**, com uma linha fixa dizendo o que cada etapa faz, além do estado e da duração:
-
-| Etapa | Descrição |
-|---|---|
-| Lendo o arquivo | Tiramos o texto do PDF ou DOCX. |
-| Extraindo os dados | Separamos experiências, projetos, formação, competências, idiomas e certificações. |
-| Conferindo o resultado | Procuramos datas trocadas, competências repetidas e links inválidos. |
-
-4. **Prévia da revisão:** os cartões das seções, com o nome real de cada uma e skeleton no conteúdo, na mesma ordem da revisão. Fica fora da leitura de tela (`aria-hidden`), some na falha e não mostra nenhum dado antes do fim, porque a extração só é gravada na etapa 3.
-5. **Conclusão:** "Pronto para você conferir" e o botão "Revisar dados", que troca a prévia pela revisão e leva o foco ao título dela. Quem abre a página com a importação já concluída vê a revisão direto.
-
-**Falha:** "Tentar de novo". Quando o arquivo não tem texto (`resume_no_text`), repetir daria o mesmo resultado, e o botão é "Enviar outro arquivo".
-
-Sem porcentagem, sem estimativa de tempo (não há medição) e sem cancelar. Título, descrições das etapas e conclusão são informados por quem usa o `ExecutionProgress`, para o módulo 6 usar os próprios textos.
-
-### Revisão (`/curriculos/<id>`)
-
-A tela é a `ReviewPage`, em `web/src/features/resumes/review/`, que recebe o conteúdo e a função de salvar.
-
-- **Topo:** link "Meus currículos", título "Confira seus dados", o nome do currículo e a frase "Encontramos 3 experiências, 1 projeto, 1 formação e 10 competências." (D-123). Com quase nada extraído: "Encontramos poucos dados neste arquivo. Adicione abaixo o que faltar."
-- **Avisos:** um quadro "3 pontos para conferir" lista os avisos, cada um com link para o item. A mensagem aparece também junto do item, com `TriangleAlert`, em `text-warning`. O aviso some ao editar ou remover o item, ou em "Manter assim". Dá para confirmar com avisos pendentes (D-134).
-- **Seções** em cartões, na ordem do contrato. Cada item mostra os campos principais e as ações "Editar" e "Remover"; dados pessoais e resumo só têm "Editar". As listas têm "Adicionar".
-- **Editar e adicionar** abrem um formulário (painel inferior no celular, diálogo no desktop), com exemplos concretos nos campos (D-123). Datas aceitam `3/2022`, `03/2022` ou `2022`. Sem data de fim, é preciso marcar "Trabalho aqui atualmente" ou "Ainda estou cursando". Com algo digitado, clicar fora não fecha. Ao fechar, o foco volta ao botão de origem.
-- **Remover** tira o item na hora e mostra um toast com "Desfazer" por 8 segundos, que devolve o item e o aviso ao mesmo lugar. O toast some ao sair da revisão.
-- **Competências** em dois grupos: "Com exemplo no currículo" e "Só na lista de competências" (D-134). Um campo adiciona várias, separadas por vírgula, e recusa repetidas. O grupo só é recalculado depois de salvar, com a resposta da API.
-- **Rodapé fixo** com o estado ("Nada é salvo até você confirmar.", "Há alterações que ainda não foram salvas.", "Dados confirmados.") e o botão "Confirmar dados". Depois: toast "Dados confirmados" e o botão vira "Salvar alterações", desabilitado até haver mudança. Na falha, um toast mostra o erro e as edições continuam na tela. Sair para outra tela do app, por link ou pelo botão Voltar, guarda as edições em memória, por currículo, e elas voltam ao reabrir. O rascunho some ao salvar, ao excluir o currículo e ao sair da conta, e nunca vai para o `localStorage`, porque são dados pessoais. Fechar ou recarregar a aba com alterações pede confirmação.
-- **Depois de confirmar:** o próximo passo, que entra no módulo 6, está em [Depois de confirmar o currículo](06-vagas-e-matching.md#depois-de-confirmar-o-currículo).
-- **Estados:** skeleton ao carregar; importação em andamento mostra o acompanhamento acima; falha mostra a mensagem e "Tentar de novo".
-
-### Lista (`/curriculos`) e painel
-
-- Cada currículo: título, data de envio, tipo do arquivo e o estado em texto e ícone.
-- Estados: "Leitura em andamento", "A leitura não terminou", "Falta conferir os dados" e "Dados confirmados". A lista se atualiza a cada 3 segundos enquanto houver leitura em andamento.
-- Ação principal "Enviar currículo". Excluir fica no menu do item, em vermelho, com confirmação. Durante a leitura, o menu diz para esperar.
-- Painel: com currículos, mostra os três mais recentes, sem o menu de excluir, e "Ver todos".
-- Menu do topo: Painel e Currículos. Vagas (D-115) entra no módulo 6.
-- Vazio: estado guiado com o Dumo e "Enviar currículo", que já existe no painel e passa a funcionar.
-
-O acompanhamento de execução (`ExecutionProgress` e o hook do SSE) fica em `web/src/shared/executions/` (D-045). Já existem os textos da importação e o `ResumeImportProgress` (acompanhamento com a prévia da revisão), em `web/src/features/resumes/`. A `ResumePage` escolhe entre acompanhamento e revisão em `/curriculos/<id>`.
-
-**Páginas visitadas ficam guardadas.** Com `cacheComponents`, o Next esconde a página em vez de desmontá-la, e ela volta como estava: o envio preso em "Enviando..." e `id` repetidos entre dois currículos. O `FreshVisit`, em volta das páginas de currículos, remove o conteúdo enquanto a página está escondida.
+- **Envio.** Tipo, tamanho e quantidade de arquivos são conferidos antes de enviar. Problema do arquivo pede outro arquivo; os demais oferecem "Tentar de novo" com o mesmo. Quem sai da tela durante o envio não é levado ao acompanhamento: encontra o currículo na lista.
+- **Acompanhamento.** A prévia mostra só o nome das seções, porque a extração só é gravada na última etapa. Não há porcentagem nem estimativa de tempo, que não foram medidas. Sem texto no arquivo (`resume_no_text`), repetir daria o mesmo resultado, e a ação é "Enviar outro arquivo".
+- **Avisos da revisão.** Somem ao editar ou remover o item, ou em "Manter assim". Não impedem a confirmação (D-134).
+- **Competências.** Os dois grupos (D-134) só são recalculados depois de salvar, com a resposta da API.
+- **Rascunho.** As edições não salvas ficam em memória, por currículo, e voltam ao reabrir a revisão. Somem ao salvar, ao excluir o currículo e ao sair da conta. Nunca vão para o `localStorage`, porque são dados pessoais.
 
 ## Como funciona
 
@@ -323,6 +143,10 @@ O envio é síncrono só até enfileirar; a leitura roda no worker e a tela acom
 
 O que o código não deixa óbvio:
 
+- O estado do currículo não é coluna: a API o calcula a partir da execução da importação e de `confirmed_at`.
+- `execution` só vem nulo se a fila falhar ao importar de novo. O estado continua `import_failed`, e a pessoa pode tentar outra vez.
+- `Skill.evidence` é preenchido pelo código depois da resposta e fica fora do schema enviado ao modelo.
+- Com `cacheComponents`, o Next esconde a página em vez de desmontá-la, e ela voltaria como estava: o envio preso em "Enviando..." e `id` repetidos entre dois currículos. O `FreshVisit`, em volta das páginas que guardam estado, remove o conteúdo enquanto a página está escondida.
 - Os botões ocupados usam `aria-disabled` e ignoram o clique. Com `disabled`, o navegador tiraria o foco deles. Quando o botão sai da tela (nova tentativa), o foco vai para o título.
 - Em `replay`, só têm resposta gravada os arquivos de `api/tests/fixtures/resumes/`. Outro arquivo falha com "Não há resposta gravada para esse pedido".
 - O Parser separou nome e cargo nos dois PDFs de duas colunas testados com o Gemini real (um deles exportado pelo Word), mesmo quando o `pypdf` juntou os dois na mesma linha. Ele pode manter o nome em caixa alta, como está no arquivo.

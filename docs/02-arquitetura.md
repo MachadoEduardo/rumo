@@ -105,8 +105,8 @@ agentic-curriculum/
 | Pasta | Contém | Exemplos |
 |---|---|---|
 | `api/app/core/` | Infraestrutura da aplicação, configurada uma vez na inicialização | Configuração, sessão do banco, Redis, hash de senha e JWT, erros comuns |
-| `api/app/shared/` | Código de domínio reutilizado entre módulos | Paginação, enums comuns (categorias de competência) |
-| `web/src/shared/` | Interface e utilitários reutilizados entre features | Botões e diálogos do shadcn, `EmptyState`, cliente HTTP |
+| `api/app/shared/` | Código de domínio reutilizado entre módulos | Data e hora atuais, resposta de download, restrição de valores no banco |
+| `web/src/shared/` | Interface e utilitários reutilizados entre features | Botões e diálogos do shadcn, `GuidedEmptyState`, cliente HTTP |
 
 ### Dentro de um módulo do backend
 

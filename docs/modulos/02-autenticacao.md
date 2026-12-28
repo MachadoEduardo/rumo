@@ -51,50 +51,17 @@ flowchart LR
 11. Toda rota de dados de usuário declara `current_user: CurrentUser` (dependência `get_current_user`) e filtra as consultas por `user_id`. Um recurso de outro usuário responde 404, não 403, para não confirmar que ele existe.
 12. O redirecionamento `?next=` só aceita caminhos internos (começando com `/` e não com `//`), para não virar redirecionamento aberto para outro site.
 
-## Dados
+## Formato de erro da API
 
-Tabela `users`:
-
-| Campo | Tipo | Restrição |
-|---|---|---|
-| `id` | UUID | Chave primária, gerada como UUIDv7 (`uuid.uuid7()` do Python 3.14), que é ordenável por data de criação |
-| `name` | `varchar(80)` | Obrigatório |
-| `email` | `varchar(254)` | Obrigatório, único, normalizado |
-| `password_hash` | `varchar(255)` | Obrigatório |
-| `token_version` | `integer` | Obrigatório, padrão 0 |
-| `created_at` | `timestamptz` | Obrigatório, padrão agora |
-| `updated_at` | `timestamptz` | Obrigatório, atualizado a cada alteração |
-
-Variáveis de ambiente: `JWT_SECRET`, `SESSION_COOKIE_SECURE` (API) e `API_INTERNAL_URL` (frontend).
-
-## API
-
-Rotas na API sob `/auth`; o navegador as acessa como `/api/auth/...`, encaminhadas pelo Next.js.
-
-| Método e rota | Entrada | Sucesso | Erros |
-|---|---|---|---|
-| `POST /auth/register` | `{ name, email, password }` | 201, `UserPublic` e cookie | 409 `email_taken`, 422 validação |
-| `POST /auth/login` | `{ email, password }` | 200, `UserPublic` e cookie | 401 `invalid_credentials`, 422 |
-| `POST /auth/logout` | | 204, cookie apagado (funciona mesmo sem sessão) | |
-| `POST /auth/logout-all` | | 204, versão incrementada e cookie apagado | 401 `not_authenticated` |
-| `GET /auth/me` | | 200, `UserPublic` | 401 `not_authenticated` |
-
-`UserPublic`: `{ id, name, email, created_at }`.
-
-**Formato de erro da API** (vale para todos os módulos a partir daqui): `{ "detail": { "code": "email_taken", "message": "Já existe uma conta com este email." } }`. O `code` é estável e o frontend decide o que mostrar a partir dele; `message` é um texto padrão em português. Erros de validação mantêm o formato do FastAPI (422 com a lista de campos).
+Vale para todos os módulos: `{ "detail": { "code": "email_taken", "message": "Já existe uma conta com este email." } }`. O `code` é estável e o frontend decide o que mostrar a partir dele; `message` é um texto padrão em português. Erros de validação mantêm o formato do FastAPI (422 com a lista de campos).
 
 ## Interface
 
-### Telas de acesso (`/entrar` e `/cadastro`)
-
-- **Layout:** no desktop, duas colunas. À esquerda, o formulário sobre fundo branco; à direita, um painel com gradiente navy e o mesmo cartão de resultado da landing, lembrando o que a pessoa vai receber. No celular, só o formulário, com o logo no topo.
-- **Dumo acima do título**, reagindo ao formulário: trabalha enquanto envia, comemora no sucesso, mostra dúvida em credenciais erradas ou email já usado e cai de bico em falha do servidor.
-- **Títulos:** "Entrar no Rumo" e "Crie sua conta". Abaixo do formulário, o link para a outra tela ("Ainda não tem conta? Criar conta" / "Já tem conta? Entrar").
-- **Campos:** rótulo visível acima de cada campo, texto de 16 px (evita zoom automático no iOS), `autocomplete` correto (`name`, `email`, `current-password`, `new-password`) e botão de mostrar e esconder a senha (ícone `Eye`/`EyeOff`, com `aria-pressed`). No cadastro, a dica "Mínimo de 8 caracteres." fica visível abaixo da senha.
-- **Validação:** no envio e, depois do primeiro envio, a cada alteração. O erro aparece abaixo do campo, ligado por `aria-describedby`, e o foco vai para o primeiro campo com erro.
-- **Envio:** o botão mostra um indicador e muda o texto ("Entrando...", "Criando conta...") e fica desabilitado até a resposta, para evitar envio duplo.
-- **Erros do servidor:** `email_taken` aparece no campo de email com o link "Entrar com este email"; `invalid_credentials` aparece num aviso acima do botão; falha de conexão gera um toast "Não foi possível conectar. Tente de novo."; resposta 5xx (API fora do ar ou com erro) gera "O servidor não respondeu. Tente de novo em instantes.". O link "Entrar com este email" abre `/entrar?email=...` com o campo preenchido.
-- **Sucesso:** redirecionamento direto, sem toast; o painel já confirma o login com "Olá, {nome}".
+- O Dumo acima do título reage ao formulário: trabalha enquanto envia, comemora no sucesso, mostra dúvida em credenciais erradas ou email já usado e cai de bico em falha do servidor.
+- A validação acontece no envio e, depois do primeiro envio, a cada alteração. O foco vai para o primeiro campo com erro.
+- Os campos usam texto de 16 px, que evita o zoom automático no iOS.
+- `email_taken` traz um link que abre `/entrar` com o email preenchido.
+- O sucesso leva direto ao painel, sem toast: o "Olá, {nome}" já confirma o login.
 
 ## Como funciona
 

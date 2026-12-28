@@ -1,6 +1,6 @@
 # 04 — Modelo de dados
 
-Visão conceitual. Os campos, tipos e restrições de cada entidade são definidos no documento do módulo que a implementa ([modulos/](modulos/README.md)). Nomes de tabelas e colunas são em inglês, no plural e em `snake_case`.
+Visão conceitual. Os campos, tipos e restrições são definidos no documento do módulo ([modulos/](modulos/README.md)) enquanto ele é construído; com o módulo concluído, ficam no `models.py` dele. Nomes de tabelas e colunas são em inglês, no plural e em `snake_case`.
 
 ## Entidades do MVP 1
 
