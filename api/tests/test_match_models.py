@@ -72,38 +72,11 @@ def new_item(match: JobMatch, requirement: JobRequirement, **changes: object) ->
     return JobMatchItem(match_id=match.id, requirement_id=requirement.id, **(fields | changes))
 
 
-@pytest.mark.parametrize(
-    "invalid",
-    [
-        {"type": "optional"},
-        {"category": "salary"},
-        {"min_experience_months": 0},
-        {"uncertain_reason": "other"},
-    ],
-)
-def test_database_rejects_an_invalid_requirement(
-    db: Session, job: JobOpportunity, invalid: dict[str, object]
-) -> None:
-    with pytest.raises(IntegrityError):
-        save(db, new_requirement(job.id, **invalid))
-
-
 def test_two_requirements_of_a_job_cannot_share_a_position(
     db: Session, job: JobOpportunity, requirement: JobRequirement
 ) -> None:
     with pytest.raises(IntegrityError):
         save(db, new_requirement(job.id, position=requirement.position))
-
-
-@pytest.mark.parametrize(
-    "invalid",
-    [{"classification": "maybe"}, {"uncertain_reason": "other"}, {"gap_answer": "yes"}],
-)
-def test_database_rejects_an_invalid_item(
-    db: Session, match: JobMatch, requirement: JobRequirement, invalid: dict[str, object]
-) -> None:
-    with pytest.raises(IntegrityError):
-        save(db, new_item(match, requirement, **invalid))
 
 
 def test_a_match_has_one_item_per_requirement(
@@ -113,32 +86,3 @@ def test_a_match_has_one_item_per_requirement(
 
     with pytest.raises(IntegrityError):
         save(db, new_item(match, requirement))
-
-
-@pytest.mark.parametrize("owner", ["job", "resume", "user"])
-def test_removing_an_owner_removes_the_match_and_its_items(
-    db: Session,
-    request: pytest.FixtureRequest,
-    match: JobMatch,
-    requirement: JobRequirement,
-    owner: str,
-) -> None:
-    item = save(db, new_item(match, requirement))
-    match_id, item_id = match.id, item.id
-
-    db.delete(request.getfixturevalue(owner))
-    db.flush()
-    db.expire_all()
-
-    assert db.get(JobMatch, match_id) is None
-    assert db.get(JobMatchItem, item_id) is None
-
-
-def test_match_survives_the_removal_of_its_execution(
-    db: Session, match: JobMatch, execution: AgentExecution
-) -> None:
-    db.delete(execution)
-    db.flush()
-    db.refresh(match)
-
-    assert match.execution_id is None

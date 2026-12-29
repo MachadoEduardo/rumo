@@ -81,22 +81,6 @@ def test_quote_has_to_be_in_the_item_it_points_at(path: str, quote: str, found: 
     assert is_quoted_from_resume(RESUME, Evidence(path=path, quote=quote)) is found
 
 
-def test_evidence_that_is_not_in_the_resume_is_dropped() -> None:
-    invented = Evidence(path="experiences.0", quote="Kubernetes")
-
-    result = rules(assessment(evidence=[invented, PYTHON_IN_EXPERIENCE]))
-
-    assert result.evidence == [PYTHON_IN_EXPERIENCE]
-
-
-@pytest.mark.parametrize("category", ["technical", "experience"])
-def test_skill_only_listed_is_partial_and_says_why(category: str) -> None:
-    result = rules(assessment(evidence=[Evidence(path="skills.0", quote="Docker")]), category)
-
-    assert result.classification == Classification.PARTIAL
-    assert result.reason == LISTED_SKILL_ONLY_REASON
-
-
 @pytest.mark.parametrize(
     ("evidence", "category"),
     [

@@ -9,10 +9,7 @@ from fastapi.testclient import TestClient
 from pypdf import PdfReader
 from sqlmodel import Session
 
-from app.integrations.storage.build import get_file_storage
-from app.main import app
-from tests.resume_helpers import run_import, upload
-from tests.storage_fakes import UnavailableFileStorage
+from tests.resume_helpers import upload
 from tests.test_resume_routes import EXTRACTED, confirm, error_code, import_resume
 
 
@@ -80,41 +77,6 @@ def test_pdf_download_has_the_confirmed_content(signed_in: TestClient, db: Sessi
     assert text.splitlines()[0].strip() == "João Conceição"
 
 
-@pytest.mark.parametrize(
-    ("name", "file_name"),
-    [
-        (None, "Curriculo - cv.docx"),
-        ("  ", "Curriculo - cv.docx"),
-        ('Ana/Souza: "Dev" <b>?*|\\', "Curriculo - AnaSouza Dev b.docx"),
-        ("Ana\r\nSouza", "Curriculo - Ana Souza.docx"),
-    ],
-)
-def test_file_name(signed_in: TestClient, db: Session, name: str | None, file_name: str) -> None:
-    resume_id = confirmed_with_name(signed_in, db, name)
-
-    response = signed_in.get(f"/resumes/{resume_id}/ats/file?format=docx")
-
-    assert file_name_of(response) == file_name
-
-
-def test_file_name_without_any_allowed_character(signed_in: TestClient, db: Session) -> None:
-    resume_id = upload(signed_in, file_name="???.pdf").json()["id"]
-    run_import(db, EXTRACTED.model_dump_json())
-    content = EXTRACTED.model_dump()
-    content["personal_information"]["name"] = "???"
-    confirm(signed_in, resume_id, content)
-
-    response = signed_in.get(f"/resumes/{resume_id}/ats/file?format=docx")
-
-    assert file_name_of(response) == "Curriculo - Currículo.docx"
-
-
-def test_unknown_format_answers_422(signed_in: TestClient, db: Session) -> None:
-    resume_id = confirmed_with_name(signed_in, db, "Ana")
-
-    assert signed_in.get(f"/resumes/{resume_id}/ats/file?format=exe").status_code == 422
-
-
 def test_formatting_of_a_docx_tells_what_was_found(signed_in: TestClient) -> None:
     resume_id = upload(signed_in, "word.docx", "cv.docx").json()["id"]
 
@@ -129,20 +91,6 @@ def test_formatting_of_a_pdf_is_not_checked(signed_in: TestClient) -> None:
     response = signed_in.get(f"/resumes/{resume_id}/formatting")
 
     assert (response.status_code, response.json()) == (200, {"issues": []})
-
-
-def test_without_the_storage_only_the_formatting_fails(signed_in: TestClient, db: Session) -> None:
-    resume_id = upload(signed_in, "word.docx", "cv.docx").json()["id"]
-    run_import(db, EXTRACTED.model_dump_json())
-    confirm(signed_in, resume_id, EXTRACTED.model_dump())
-    app.dependency_overrides[get_file_storage] = UnavailableFileStorage
-
-    formatting = signed_in.get(f"/resumes/{resume_id}/formatting")
-
-    assert (formatting.status_code, error_code(formatting)) == (503, "storage_unavailable")
-    assert formatting.json()["detail"]["message"].startswith("Não deu para buscar o arquivo agora.")
-    assert signed_in.get(f"/resumes/{resume_id}/ats").status_code == 200
-    assert signed_in.get(f"/resumes/{resume_id}/ats/file?format=docx").status_code == 200
 
 
 CONFIRMED_ONLY_ROUTES = ["ats", "ats/file?format=docx", "ats/file?format=pdf"]

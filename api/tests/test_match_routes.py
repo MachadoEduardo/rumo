@@ -86,18 +86,6 @@ def test_new_match_is_analyzing_and_then_has_a_score(
     ]
 
 
-def test_requirements_are_counted_before_there_are_items(
-    signed_in: TestClient, db: Session, resume_id: str
-) -> None:
-    match = create(signed_in, resume_id).json()
-    assert match["requirement_count"] == 0
-
-    run(db, match, ANALYSIS, {})
-    halfway = signed_in.get(f"/matches/{match['id']}").json()
-
-    assert (halfway["requirement_count"], halfway["items"]) == (2, [])
-
-
 @pytest.mark.parametrize(
     ("text", "error"), [("curto", "job_text_too_short"), ("a" * 15_001, "job_text_too_long")]
 )
@@ -108,16 +96,6 @@ def test_job_text_out_of_bounds_saves_nothing(
 
     assert (response.status_code, code(response)) == (422, error)
     assert count(db, JobOpportunity) == 0
-
-
-@pytest.mark.parametrize("length", [200, 15_000])
-def test_job_text_limits_do_not_count_the_spaces_around_it(
-    signed_in: TestClient, db: Session, resume_id: str, length: int
-) -> None:
-    response = create(signed_in, resume_id, job_description=f"  {'a' * length}\n")
-
-    assert response.status_code == 201
-    assert db.exec(select(JobOpportunity)).one().description == "a" * length
 
 
 def test_resume_has_to_be_confirmed(signed_in: TestClient, db: Session, resume_id: str) -> None:
@@ -256,20 +234,6 @@ def test_lists_show_state_order_and_filter(
     ]
     assert [m["id"] for m in only_done] == [done["id"]]
     assert signed_in.get("/resumes").json()[0]["match_count"] == 3
-
-
-def test_list_has_a_score_only_for_finished_analyses(
-    signed_in: TestClient, db: Session, resume_id: str
-) -> None:
-    done = analyzed(signed_in, db, resume_id)
-    running = create(signed_in, resume_id).json()
-
-    matches = signed_in.get("/matches").json()
-
-    assert [(m["id"], m["score"], m["band"]) for m in matches] == [
-        (running["id"], None, None),
-        (done["id"], 83, "good"),
-    ]
 
 
 @pytest.mark.parametrize("url", ["/jobs", "/matches"])

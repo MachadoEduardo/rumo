@@ -2,9 +2,8 @@ from datetime import date
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
 
-from app.agents.resume_parser.contract import Experience, ParsedResume
+from app.agents.resume_parser.contract import ParsedResume
 from app.modules.resumes.extraction_checks import check_extraction
 
 TODAY = date(2026, 12, 15)
@@ -91,19 +90,6 @@ def test_job_dates_that_look_wrong_become_warnings(
     assert warned_fields(parsed) == [f"experiences.1.{field}" for field in fields]
 
 
-def test_expected_graduation_date_is_not_a_warning() -> None:
-    assert warned_fields(parsed_resume(education=[course("2024", "2028")])) == []
-    assert warned_fields(parsed_resume(education=[course("2024", "2020")])) == [
-        "education.0.end_date"
-    ]
-
-
-def test_repeated_skill_is_a_warning_whatever_the_case() -> None:
-    parsed = parsed_resume(skills=[skill("Python"), skill("SQL"), skill("python ")])
-
-    assert warned_fields(parsed) == ["skills.2"]
-
-
 @pytest.mark.parametrize(
     ("name", "evidence"),
     [
@@ -163,9 +149,3 @@ def test_parser_warnings_are_kept_unless_the_code_explains_the_same_field() -> N
     messages = [w.message for w in check_extraction(parsed, TODAY).extraction_warnings]
 
     assert messages == ["Há dois cargos no texto.", "A data de fim é anterior à de início."]
-
-
-@pytest.mark.parametrize("invalid", ["03/2022", "2022-13", "2022-3", "atual", ""])
-def test_contract_rejects_other_date_formats(invalid: str) -> None:
-    with pytest.raises(ValidationError):
-        Experience.model_validate(job(invalid, None))

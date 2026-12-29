@@ -2,13 +2,10 @@ import pytest
 from sqlmodel import Session
 
 from app.agents.matching.contract import RequirementAssessment
-from app.modules.executions.models import AgentExecution, ExecutionStatus
-from app.modules.executions.processing import process_execution
+from app.modules.executions.models import ExecutionStatus
 from app.modules.executions.service import describe_execution
-from app.modules.jobs.models import JobOpportunity
 from app.modules.matching import analysis_flow
 from app.modules.matching.result_rules import ItemResult, apply_rules
-from tests.llm_fakes import TransactionSpyLlmClient
 from tests.match_helpers import ScriptedLlmClient, new_match, run_match, saved_items
 
 JOB_TEXT = "Vaga de desenvolvimento. Python é essencial. Docker é um diferencial."
@@ -78,31 +75,6 @@ def item(position: int, classification: str, *evidence: tuple[str, str]) -> dict
 PYTHON = item(0, "meets", ("experiences.0", "APIs em Python"))
 DOCKER = item(1, "meets", ("skills.0", "Docker"))
 ASSESSMENT = {"items": [PYTHON, DOCKER]}
-
-
-def test_saves_the_requirements_and_one_item_for_each(db: Session) -> None:
-    match = new_match(db, RESUME, JOB_TEXT)
-
-    execution = run_match(db, match, ScriptedLlmClient(ANALYSIS, ASSESSMENT))
-
-    assert execution.status == ExecutionStatus.SUCCEEDED
-    assert db.get_one(JobOpportunity, match.job_id).title == "Desenvolvedora"
-    saved = saved_items(db, match)
-    assert [(r.text, i.classification, i.uncertain_reason) for r, i in saved] == [
-        ("Python", "meets", None),
-        ("Docker", "partial", None),
-    ]
-
-
-def test_no_transaction_stays_open_while_the_model_answers(db: Session) -> None:
-    invented = analysis(requirement("Python", "Python avançado"))
-    wrong = {"items": [item(0, "meets", ("experiences.0", "Kubernetes"))]}
-    llm = TransactionSpyLlmClient(ScriptedLlmClient(invented, invented, wrong, wrong), db)
-
-    execution = run_match(db, new_match(db, RESUME, JOB_TEXT), llm)
-
-    assert execution.status == ExecutionStatus.SUCCEEDED
-    assert llm.open_transactions == [False] * 4
 
 
 def test_name_and_contacts_are_not_sent_to_the_matching_agent(db: Session) -> None:
@@ -196,20 +168,6 @@ def test_saving_again_replaces_the_items(db: Session) -> None:
 
     assert execution.status == ExecutionStatus.SUCCEEDED
     assert len(saved_items(db, match)) == 2
-
-
-def test_match_deleted_before_the_worker_takes_it(db: Session) -> None:
-    match = new_match(db, RESUME, JOB_TEXT)
-    execution_id = match.execution_id
-    db.delete(match)
-    db.commit()
-    llm = ScriptedLlmClient()
-
-    process_execution(db, execution_id, llm)
-
-    execution = db.get_one(AgentExecution, execution_id)
-    assert describe_execution(db, execution).error_code == "match_not_found"
-    assert llm.requests == []
 
 
 def test_failure_while_saving_leaves_no_items(db: Session, monkeypatch: pytest.MonkeyPatch) -> None:

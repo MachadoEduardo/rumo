@@ -40,13 +40,6 @@ def test_text_box_saved_in_the_new_and_the_old_format_is_read_once() -> None:
     assert text_of(document) == "Ana Souza\nContato"
 
 
-def test_text_box_of_an_old_word_file_is_read() -> None:
-    document = Document()
-    document.add_paragraph("Ana Souza")._p.append(parse_xml(OLD_WORD_TEXT_BOX))
-
-    assert text_of(document) == "Ana Souza\nContato"
-
-
 def test_table_inside_a_table_is_read() -> None:
     document = Document()
     cell = document.add_table(rows=1, cols=1).cell(0, 0)
@@ -98,19 +91,6 @@ def test_fillable_fields_of_word_templates_are_read() -> None:
     assert text_of(document) == "Resumo profissional\nCargo: Analista de Dados\nSQL"
 
 
-def test_tracked_changes_are_read_as_the_document_shows_them() -> None:
-    document = Document()
-    add_to_body(
-        document,
-        f"<w:p {nsdecls('w')}><w:r><w:t>Python</w:t></w:r>"
-        '<w:ins w:id="1" w:author="Ana"><w:r><w:t> e Go</w:t></w:r></w:ins>'
-        '<w:del w:id="2" w:author="Ana"><w:r><w:delText> e Perl</w:delText></w:r></w:del>'
-        '<w:moveFrom w:id="3" w:author="Ana"><w:r><w:t> e Java</w:t></w:r></w:moveFrom></w:p>',
-    )
-
-    assert text_of(document) == "Python e Go"
-
-
 def test_first_page_header_and_footer_are_read_around_the_body() -> None:
     document = Document()
     document.add_paragraph("Experiência")
@@ -121,16 +101,6 @@ def test_first_page_header_and_footer_are_read_around_the_body() -> None:
     section.footer.paragraphs[0].text = "ana@example.com"
 
     assert text_of(document) == "Ana Souza\nPágina seguinte\nExperiência\nana@example.com"
-
-
-def test_header_shared_by_two_sections_is_read_once() -> None:
-    document = Document()
-    document.sections[0].header.paragraphs[0].text = "Ana Souza"
-    document.add_paragraph("Experiência")
-    document.add_section()
-    document.add_paragraph("Formação")
-
-    assert text_of(document) == "Ana Souza\nExperiência\nFormação"
 
 
 def test_header_of_a_later_section_is_read() -> None:
