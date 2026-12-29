@@ -51,6 +51,12 @@ flowchart LR
 11. Toda rota de dados de usuário declara `current_user: CurrentUser` (dependência `get_current_user`) e filtra as consultas por `user_id`. Um recurso de outro usuário responde 404, não 403, para não confirmar que ele existe.
 12. O redirecionamento `?next=` só aceita caminhos internos (começando com `/` e não com `//`), para não virar redirecionamento aberto para outro site.
 
+## Demonstração pública
+
+Com `DEMO_MODE` ligado, `POST /demo` cria uma conta temporária "Visitante" com um currículo e uma análise de exemplo, ou devolve a conta de quem já tem uma (D-187). A senha dela não confere com nada. Cadastro, envio e edição de currículo e vaga colada respondem 403 `closed_in_demo`. Contas com mais de 24 horas são apagadas, até 20 por vez, quando alguém começa outra. O código fica em `app/modules/demo/`.
+
+Limites conhecidos: dois pedidos simultâneos sem sessão criam duas contas, o teto de 300 pode ser ultrapassado por poucas unidades, e um só visitante insistente consegue enchê-lo.
+
 ## Formato de erro da API
 
 Vale para todos os módulos: `{ "detail": { "code": "email_taken", "message": "Já existe uma conta com este email." } }`. O `code` é estável e o frontend decide o que mostrar a partir dele; `message` é um texto padrão em português. Erros de validação mantêm o formato do FastAPI (422 com a lista de campos).

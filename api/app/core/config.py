@@ -34,6 +34,8 @@ class Settings(BaseSettings):
 
     jwt_secret: SecretStr = Field(min_length=32)
     session_cookie_secure: bool = False
+    # Public demonstration: temporary accounts with example data, and nothing personal is sent.
+    demo_mode: bool = False
 
     llm_mode: Literal["replay", "live", "record"] = "replay"
     llm_model: str = "gemini-3.5-flash-lite"

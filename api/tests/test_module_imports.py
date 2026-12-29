@@ -15,6 +15,7 @@ ALLOWED_IMPORTS = {
     "jobs": {"auth"},
     "matching": {"auth", "executions", "resumes", "jobs"},
     "ats": {"resumes"},
+    "demo": {"auth", "executions", "resumes", "jobs", "matching"},
 }
 
 
