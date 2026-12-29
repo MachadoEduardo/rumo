@@ -8,6 +8,8 @@ import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-
 import { LoadError } from "@/shared/components/load-error";
 import { toastExecutionError } from "@/shared/executions/toast-execution-error";
 import { isMissing, isSessionExpired } from "@/shared/lib/api-client";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
+import { DEFAULT_SIGNED_IN_PATH } from "@/shared/lib/safe-next-path";
 
 import { useMatch, useRetryMatch } from "./hooks/use-match";
 import { FollowedMatch, MatchNotStarted } from "./progress/followed-match";
@@ -32,7 +34,11 @@ export function MatchScreen({ matchId }: { matchId: string }) {
         dumoState="error"
         title="Não encontramos essa análise"
         description="Ela pode ter sido excluída, ou o endereço está incompleto."
-        action={{ label: "Nova análise", href: "/analises/nova" }}
+        action={
+          IS_DEMO_MODE
+            ? { label: "Ir para o painel", href: DEFAULT_SIGNED_IN_PATH }
+            : { label: "Nova análise", href: "/analises/nova" }
+        }
       />
     );
   }

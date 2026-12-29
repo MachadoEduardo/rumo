@@ -1,11 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 
 import { Container } from "../components/container";
 import { ProofCard } from "../components/hero/proof-card";
-import { SIGN_UP_HREF } from "../landing-links";
+import { SIGN_UP_HREF, SIGN_UP_LABEL } from "../landing-links";
 
 export function HeroSection() {
   return (
@@ -19,13 +20,16 @@ export function HeroSection() {
             Veja o quanto seu currículo atende à vaga, requisito por requisito
           </h1>
           <p className="max-w-xl text-lg leading-7 text-muted-foreground">
-            Envie seu currículo e cole a descrição da vaga. Para cada requisito, o Rumo mostra o
-            trecho do currículo que comprova ou avisa o que está faltando.
+            {IS_DEMO_MODE
+              ? "Abra a demonstração sem cadastro, com currículo e vaga fictícios. "
+              : "Envie seu currículo e cole a descrição da vaga. "}
+            Para cada requisito, o Rumo mostra o trecho do currículo que comprova ou avisa o que
+            está faltando.
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button size="lg" asChild>
               <Link href={SIGN_UP_HREF} data-hero-cta>
-                Analisar meu currículo
+                {SIGN_UP_LABEL}
                 <ArrowRight />
               </Link>
             </Button>

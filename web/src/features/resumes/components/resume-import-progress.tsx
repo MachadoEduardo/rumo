@@ -2,6 +2,7 @@
 
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { ExecutionProgress } from "@/shared/executions/components/execution-progress";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 
 import { resumeImportCopy } from "../import-copy";
 import { withReturnPath } from "../return-path";
@@ -32,7 +33,7 @@ export function ResumeImportProgress({
         execution={execution}
         copy={resumeImportCopy(resumeTitle)}
         isReconnecting={isReconnecting}
-        onRetry={onRetry}
+        onRetry={IS_DEMO_MODE ? undefined : onRetry}
         isRetrying={isRetrying}
         failureAction={
           execution.error_code === "resume_no_text"

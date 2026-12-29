@@ -10,6 +10,7 @@ import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { LoadingButton } from "@/shared/components/loading-button";
 import { PageTitle } from "@/shared/components/page-title";
 import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 
@@ -236,9 +237,11 @@ export function ResultPage({
                     ? "Antes de se candidatar, confira os itens que o currículo não permite avaliar."
                     : "Não há nada para incluir no currículo para esta vaga."}
                 </p>
-                <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
-                  <Link href="/analises/nova">Analisar outra vaga</Link>
-                </Button>
+                {!IS_DEMO_MODE && (
+                  <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
+                    <Link href="/analises/nova">Analisar outra vaga</Link>
+                  </Button>
+                )}
               </div>
             </section>
           )}

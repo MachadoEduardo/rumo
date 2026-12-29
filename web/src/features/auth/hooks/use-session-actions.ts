@@ -3,7 +3,15 @@ import { useRouter } from "next/navigation";
 
 import { safeNextPath } from "@/shared/lib/safe-next-path";
 
-import { currentUserQueryKey, signIn, signOut, signOutEverywhere, signUp, type User } from "../api";
+import {
+  currentUserQueryKey,
+  signIn,
+  signOut,
+  signOutEverywhere,
+  signUp,
+  startDemo,
+  type User,
+} from "../api";
 import { leaveSignedOutMessage } from "@/shared/lib/signed-out-message";
 
 function nextPathFromUrl(): string {
@@ -26,6 +34,20 @@ export function useSignIn() {
 
 export function useSignUp() {
   return useMutation({ mutationFn: signUp, onSuccess: useStartSession() });
+}
+
+export function useStartDemo() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: startDemo,
+    onSuccess: ({ user, match_id }) => {
+      queryClient.setQueryData(currentUserQueryKey, user);
+      const hasNext = new URLSearchParams(window.location.search).has("next");
+      router.replace(hasNext ? nextPathFromUrl() : `/analises/${match_id}`);
+    },
+  });
 }
 
 function useEndSession(endSession: () => Promise<void>, message: string) {

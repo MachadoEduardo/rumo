@@ -2,9 +2,11 @@ import { ArrowRight, CircleAlert, LoaderCircle, ScanSearch } from "lucide-react"
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { DemoRestart } from "@/features/auth/components/demo-restart";
 import type { ResumeObstacle as Obstacle } from "@/features/resumes/resume-choice";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { PageTitle } from "@/shared/components/page-title";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -58,7 +60,7 @@ export function MatchesDashboard({
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageTitle>Olá, {firstName}</PageTitle>
-        {hasMatches && (
+        {hasMatches && !IS_DEMO_MODE && (
           <Button asChild className="w-full sm:w-auto">
             <Link href="/analises/nova">
               <ScanSearch aria-hidden="true" />
@@ -151,7 +153,9 @@ export function MatchesDashboard({
       )}
 
       {!hasMatches &&
-        (obstacle ? (
+        (IS_DEMO_MODE ? (
+          <DemoRestart title="Nenhuma análise para mostrar" />
+        ) : obstacle ? (
           <ResumeObstacle {...obstacle} />
         ) : (
           <GuidedEmptyState

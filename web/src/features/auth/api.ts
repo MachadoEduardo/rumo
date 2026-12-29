@@ -25,6 +25,13 @@ export function signUp(data: SignUpData): Promise<User> {
   });
 }
 
+// TODO: replace with the generated `DemoSession` of "@/shared/api" once the types are regenerated.
+type DemoSession = { user: UserPublic; match_id: string };
+
+export function startDemo(): Promise<DemoSession> {
+  return apiRequest<DemoSession>("/demo", { method: "POST" });
+}
+
 export function signOut(): Promise<void> {
   return apiRequest<void>("/auth/logout", { method: "POST" });
 }

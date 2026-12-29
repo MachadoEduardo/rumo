@@ -1,5 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
+
 import { Container } from "../components/container";
 
 const questions = [
@@ -10,18 +12,23 @@ const questions = [
   },
   {
     question: "E se o Rumo ler algo errado no meu currículo?",
-    answer:
-      "Depois da leitura, você confere experiências, formação e competências e corrige o que precisar. A análise da vaga usa os dados que você confirmou.",
+    answer: IS_DEMO_MODE
+      ? "Depois da leitura, a pessoa confere experiências, formação e competências e corrige o que precisar. Na demonstração, os dados do currículo de exemplo já vêm conferidos e a edição fica fechada."
+      : "Depois da leitura, você confere experiências, formação e competências e corrige o que precisar. A análise da vaga usa os dados que você confirmou.",
   },
   {
     question: "Quais arquivos posso enviar?",
-    answer:
-      "PDF ou DOCX de até 5 MB, com no máximo 5 páginas no PDF. Um currículo escaneado como imagem não funciona, porque o Rumo lê o texto do arquivo.",
+    answer: IS_DEMO_MODE
+      ? "Nenhum na demonstração: o currículo e a vaga já vêm prontos e são fictícios. O Rumo completo lê PDF ou DOCX de até 5 MB, com no máximo 5 páginas no PDF."
+      : "PDF ou DOCX de até 5 MB, com no máximo 5 páginas no PDF. Um currículo escaneado como imagem não funciona, porque o Rumo lê o texto do arquivo.",
   },
   {
-    question: "O que acontece com o meu currículo?",
-    answer:
-      "O arquivo fica na sua conta e você pode excluí-lo. Para organizar os dados, o texto é enviado ao Gemini, modelo de IA do Google, em um plano gratuito que permite ao Google usar esse conteúdo em treinamento. Por isso, nesta fase do projeto, use um currículo fictício ou sem dados pessoais.",
+    question: IS_DEMO_MODE
+      ? "Preciso enviar algum dado meu?"
+      : "O que acontece com o meu currículo?",
+    answer: IS_DEMO_MODE
+      ? "Não. A demonstração não pede cadastro nem currículo. A conta temporária usa dados fictícios e é apagada em cerca de 24 horas. As respostas da IA foram gravadas antes, então nada é enviado ao modelo durante a visita."
+      : "O arquivo fica na sua conta e você pode excluí-lo. Para organizar os dados, o texto é enviado ao Gemini, modelo de IA do Google, em um plano gratuito que permite ao Google usar esse conteúdo em treinamento. Por isso, nesta fase do projeto, use um currículo fictício ou sem dados pessoais.",
   },
 ];
 

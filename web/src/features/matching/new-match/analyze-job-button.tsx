@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 
 import { readJobDraft } from "./job-draft";
@@ -25,5 +26,6 @@ function LinkButton({ resumeId, userId }: { resumeId: string; userId: string }) 
 
 export function AnalyzeJobButton({ resumeId }: { resumeId: string }) {
   const { user } = useCurrentUser();
-  return user ? <LinkButton resumeId={resumeId} userId={user.id} /> : null;
+  // It leads to pasting a job, which the demo keeps closed.
+  return user && !IS_DEMO_MODE ? <LinkButton resumeId={resumeId} userId={user.id} /> : null;
 }

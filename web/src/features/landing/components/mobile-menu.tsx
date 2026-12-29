@@ -12,7 +12,7 @@ import {
   SheetTrigger,
 } from "@/shared/ui/sheet";
 
-import { SIGN_IN_HREF, SIGN_UP_HREF, sectionLinks } from "../landing-links";
+import { SIGN_IN_HREF, SIGN_UP_HREF, SIGN_UP_LABEL, sectionLinks } from "../landing-links";
 
 export function MobileMenu() {
   return (
@@ -51,7 +51,7 @@ export function MobileMenu() {
             <Link href={SIGN_IN_HREF}>Entrar</Link>
           </Button>
           <Button asChild>
-            <Link href={SIGN_UP_HREF}>Analisar meu currículo</Link>
+            <Link href={SIGN_UP_HREF}>{SIGN_UP_LABEL}</Link>
           </Button>
         </div>
       </SheetContent>
