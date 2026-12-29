@@ -6,7 +6,7 @@ import { AtsScreen } from "@/features/ats/ats-screen";
 import { AnalyzeJobButton } from "@/features/matching/new-match/analyze-job-button";
 import { FreshVisit } from "@/shared/components/fresh-visit";
 
-export const metadata: Metadata = { title: "Currículo ATS | Rumo" };
+export const metadata: Metadata = { title: "Currículo ATS" };
 
 export default function Page({ params }: PageProps<"/ats/[id]">) {
   return (

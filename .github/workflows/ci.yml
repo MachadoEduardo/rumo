@@ -64,6 +64,9 @@ jobs:
     name: Web
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      # The production build refuses to run without the public address.
+      SITE_URL: https://rumo.example
     defaults:
       run:
         working-directory: web
