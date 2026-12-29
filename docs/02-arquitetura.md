@@ -155,6 +155,21 @@ Não há uma camada de repositório genérica. Se uma consulta ficar complexa ou
 
 Escopo mínimo da fila manual (D-023): listas do Redis no padrão produtor/consumidor, worker em espera bloqueante, lista de "em processamento" para não perder jobs se o worker cair, e o status oficial sempre no banco. Uma biblioteca pronta só substitui a implementação se trouxer ganho real (D-016).
 
+## Publicação
+
+A demonstração roda em planos gratuitos (D-130), com `LLM_MODE=replay`:
+
+| Parte | Onde | Configuração |
+|---|---|---|
+| Site | Vercel, pasta `web` | Variáveis do projeto na Vercel |
+| API com o worker, e Redis | Render, Virgínia | `render.yaml`, na raiz |
+| Postgres e arquivos | Neon, `us-east-1` | Senhas digitadas no painel do Render |
+
+- **Site:** `API_INTERNAL_URL` com o endereço da API no Render, `SITE_URL` com o endereço público, `NEXT_PUBLIC_DEMO_MODE=true` e `ENABLE_EXPERIMENTAL_COREPACK=1`, para a Vercel usar a versão do pnpm do `package.json`.
+- **API:** o Render publica quando o CI da `main` passa. As variáveis com `sync: false` no `render.yaml` ficam só no painel.
+- **Banco:** a conexão confere o certificado do Neon e usa o host direto, sem `-pooler`, por causa das migrations. Uma migration nova roda na partida, então precisa funcionar com a versão anterior do código, que segue no ar até a troca.
+- O armazenamento de arquivos do Neon não existe em todas as regiões. O cliente S3 assina os pedidos com `us-east-1`; em outra região, mude `s3_client.py`.
+
 ## Provedor de LLM
 
 O dia a dia e os testes usam respostas gravadas; execuções reais usam o plano gratuito do Gemini (D-036, D-071). O módulo 7 compara o Gemini com dois modelos pagos de custo muito baixo, dentro do limite da D-040, e adota o vencedor (D-175). A interface serve para qualquer provedor (D-179), e toda chamada paga passa por limites de uso (D-180). Detalhes em [04 — Provedor de LLM](modulos/04-provedor-de-llm.md).
