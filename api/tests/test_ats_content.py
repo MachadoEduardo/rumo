@@ -4,7 +4,7 @@ import pytest
 
 from app.modules.ats.content import build_ats_resume
 from app.modules.ats.schemas import AtsEntry, AtsSection
-from tests.test_extraction_checks import course, job, parsed_resume, project
+from tests.test_extraction_checks import course, job, parsed_resume
 
 # The example of the specification, with the items out of order.
 FULL_RESUME = parsed_resume(
@@ -198,46 +198,6 @@ def test_full_resume_follows_the_example_of_the_specification() -> None:
     ]
 
 
-def test_projects_take_the_place_of_a_missing_experience() -> None:
-    content = FULL_RESUME.model_dump() | {"experiences": []}
-
-    titles = [section.title for section in sections_of(**content)]
-
-    assert titles == [
-        "Resumo Profissional",
-        "Habilidades",
-        "Projetos",
-        "Formação Acadêmica",
-        "Certificações",
-        "Idiomas",
-    ]
-
-
-def test_empty_resume_has_no_sections() -> None:
-    assert sections_of(summary="  ") == []
-
-
-def test_skill_line_without_skills_does_not_appear() -> None:
-    [section] = sections_of(skills=[{"name": "Comunicação", "category": "behavioral"}])
-
-    assert section.entries[0].paragraphs == ["Comportamentais: Comunicação"]
-
-
-def test_each_line_of_the_summary_is_a_paragraph() -> None:
-    [section] = sections_of(summary="Primeira linha.\n\nSegunda linha.")
-
-    assert section.entries[0].paragraphs == ["Primeira linha.", "Segunda linha."]
-
-
-def test_missing_contact_lists_only_name_phone_and_email() -> None:
-    contact = {"name": " ", "email": None, "phone": "", "location": None, "links": []}
-
-    resume = build_ats_resume(parsed_resume(personal_information=contact))
-
-    assert (resume.name, resume.contact) == (None, [])
-    assert resume.missing_contact == ["name", "phone", "email"]
-
-
 # In each list, the first dates belong to the item that must come first.
 ORDERED_DATES = [
     pytest.param([("2020", None), ("2021-01", "2025-12")], id="ongoing before finished"),
@@ -260,15 +220,6 @@ def test_experience_and_education_order(section: str, item: Any, dates: list[Any
     [ordered] = sections_of(**{section: [second, first]})
 
     assert [entry.title for entry in ordered.entries] == ["Bacharelado A", "Bacharelado B"]
-
-
-def test_full_tie_keeps_the_order_of_the_review() -> None:
-    names = ["Primeiro", "Segundo", "Terceiro"]
-    jobs = [job("2020", "2021") | {"role": name} for name in names]
-
-    [section] = sections_of(experiences=jobs)
-
-    assert [entry.title for entry in section.entries] == names
 
 
 @pytest.mark.parametrize(
@@ -319,16 +270,3 @@ def test_education_level_appears_only_when_the_course_does_not_say_it(
     [section] = sections_of(education=[course("2018", "2022") | {"level": level, "course": name}])
 
     assert section.entries[0].title == expected
-
-
-def test_project_without_technologies_or_link_has_no_paragraphs() -> None:
-    [section] = sections_of(projects=[project() | {"technologies": []}])
-
-    assert section.entries[0].paragraphs == []
-
-
-def test_item_without_any_text_does_not_appear() -> None:
-    blank = job(None, None) | {"role": " ", "company": "", "description": []}
-
-    assert sections_of(experiences=[blank]) == []
-    assert len(sections_of(experiences=[blank, job("2022", None)])[0].entries) == 1

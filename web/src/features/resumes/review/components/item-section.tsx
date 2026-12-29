@@ -75,9 +75,10 @@ type ItemSectionProps<Key extends EditableSection> = {
   items: DraftItem<SectionItems[Key]>[];
   warnings: DraftWarning[];
   onDismissWarning: (warning: DraftWarning) => void;
-  onEdit: (item: DraftItem<SectionItems[Key]>) => void;
-  onAdd: () => void;
-  onRemove: (item: DraftItem<SectionItems[Key]>) => void;
+  /** Without the three handlers the section is only for reading. */
+  onEdit?: (item: DraftItem<SectionItems[Key]>) => void;
+  onAdd?: () => void;
+  onRemove?: (item: DraftItem<SectionItems[Key]>) => void;
 };
 
 export function ItemSection<Key extends EditableSection>({
@@ -96,7 +97,7 @@ export function ItemSection<Key extends EditableSection>({
       id={key}
       title={title}
       Icon={Icon}
-      add={adding && { label: adding.label, onClick: onAdd }}
+      add={adding && onAdd && { label: adding.label, onClick: onAdd }}
     >
       {items.length === 0 && (
         <p className="mt-3 leading-6 text-muted-foreground">{adding?.emptyText}</p>
@@ -112,17 +113,19 @@ export function ItemSection<Key extends EditableSection>({
                 warnings={warnings.filter(({ itemId }) => itemId === item.id)}
                 onDismiss={onDismissWarning}
               />
-              <div className="mt-2 -ml-4 flex">
-                <Button
-                  variant="ghost"
-                  className="px-4 text-brand-700"
-                  aria-label={`Editar ${name}`}
-                  onClick={() => onEdit(item)}
-                >
-                  <Pencil aria-hidden="true" className="size-4" />
-                  Editar
-                </Button>
-                {adding && (
+              <div className="mt-2 -ml-4 flex empty:hidden">
+                {onEdit && (
+                  <Button
+                    variant="ghost"
+                    className="px-4 text-brand-700"
+                    aria-label={`Editar ${name}`}
+                    onClick={() => onEdit(item)}
+                  >
+                    <Pencil aria-hidden="true" className="size-4" />
+                    Editar
+                  </Button>
+                )}
+                {adding && onRemove && (
                   <Button
                     variant="ghost"
                     className="px-4 text-muted-foreground"

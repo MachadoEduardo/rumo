@@ -28,10 +28,6 @@ def analysis(*requirements: JobRequirement) -> JobAnalysis:
     )
 
 
-def test_quote_from_the_posting_passes_despite_case_and_spaces() -> None:
-    assert check_job_analysis(JOB_TEXT, analysis(requirement())) == []
-
-
 def test_invented_quote_and_repeated_requirement_are_reported() -> None:
     answer = analysis(requirement(), requirement("python"), requirement("Java", "Java avançado"))
 

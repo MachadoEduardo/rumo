@@ -2,11 +2,11 @@
 
 import { ChevronDown, LogOut, MonitorSmartphone } from "lucide-react";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { SignOutEverywhereDialog } from "@/features/auth/components/sign-out-everywhere-dialog";
 import { useCurrentUser } from "@/features/auth/hooks/use-current-user";
 import { useSignOut } from "@/features/auth/hooks/use-session-actions";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { cn } from "@/shared/lib/utils";
 import {
   DropdownMenu,
@@ -30,16 +30,9 @@ function initialsOf(name: string): string {
 export function AccountMenu({ placement }: { placement: "header" | "sidebar" }) {
   const isInSidebar = placement === "sidebar";
   const { user } = useCurrentUser();
-  const signOut = useSignOut();
+  const { signOut, isPending: isSigningOut } = useSignOut();
   const [isConfirmingSignOutEverywhere, setIsConfirmingSignOutEverywhere] = useState(false);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
-
-  function handleSignOut() {
-    const toastId = toast.loading("Saindo da conta...");
-    signOut.mutate(undefined, {
-      onError: (error) => toast.error(error.message, { id: toastId }),
-    });
-  }
 
   if (!user) {
     return <Skeleton className={cn("size-11 rounded-full", isInSidebar && "ml-0.5")} />;
@@ -87,21 +80,23 @@ export function AccountMenu({ placement }: { placement: "header" | "sidebar" }) 
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            disabled={signOut.isPending}
-            onSelect={handleSignOut}
+            disabled={isSigningOut}
+            onSelect={signOut}
             className="data-disabled:pointer-events-none data-disabled:opacity-50"
           >
             <LogOut aria-hidden="true" />
             Sair
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => setIsConfirmingSignOutEverywhere(true)}
-            variant="danger"
-            className="[&_svg]:text-danger"
-          >
-            <MonitorSmartphone aria-hidden="true" />
-            Sair de todos os dispositivos
-          </DropdownMenuItem>
+          {!IS_DEMO_MODE && (
+            <DropdownMenuItem
+              onSelect={() => setIsConfirmingSignOutEverywhere(true)}
+              variant="danger"
+              className="[&_svg]:text-danger"
+            >
+              <MonitorSmartphone aria-hidden="true" />
+              Sair de todos os dispositivos
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

@@ -1,13 +1,20 @@
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import timedelta
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
+from redis.exceptions import ConnectionError as RedisConnectionError
+from sqlalchemy import Connection, text
+from sqlmodel import Session
 
-from app import server
+from app import server, worker
 from app.core.config import Settings, get_settings
-from app.main import create_app
+from app.main import MAX_REQUEST_SIZE, create_app
 
 
 def production_settings(**values: Any) -> Settings:
@@ -68,3 +75,56 @@ def test_worker_finishes_its_job_before_the_server_exits(monkeypatch: pytest.Mon
 
     assert server.serve(http, threading.Event()) == 0
     assert finished == ["job"]
+
+
+@pytest.mark.parametrize(("revision", "migrates"), [(None, True), ("from_the_future", False)])
+def test_start_after_a_newer_version_already_migrated(
+    db: Session, monkeypatch: pytest.MonkeyPatch, revision: str | None, migrates: bool
+) -> None:
+    if revision is not None:
+        db.connection().execute(
+            text("UPDATE alembic_version SET version_num = :r"), {"r": revision}
+        )
+
+    @contextmanager
+    def connect() -> Iterator[Connection]:
+        yield db.connection()
+
+    targets: list[str] = []
+    monkeypatch.setattr(server, "get_engine", lambda: SimpleNamespace(connect=connect))
+    monkeypatch.setattr(server.command, "upgrade", lambda config, target: targets.append(target))
+
+    server.migrate_database()
+
+    assert targets == (["head"] if migrates else [])
+
+
+def test_worker_waits_for_a_redis_that_is_down_at_the_start(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stopping = threading.Event()
+    calls: list[str] = []
+
+    class QueueDownAtFirst:
+        def beat(self, worker_id: str, ttl: timedelta) -> None:
+            calls.append("beat")
+            if len(calls) == 1:
+                raise RedisConnectionError("Redis is starting")
+
+        def reserve(self, worker_id: str, wait: timedelta) -> None:
+            calls.append("reserve")
+            stopping.set()
+
+    monkeypatch.setattr(worker, "RedisJobQueue", lambda client: QueueDownAtFirst())
+    monkeypatch.setattr(worker, "recover_jobs", lambda *args: None)
+    monkeypatch.setattr(worker, "REDIS_DOWN_PAUSE", timedelta(0))
+
+    worker.run_worker(stopping)
+
+    assert calls == ["beat", "beat", "reserve"]
+
+
+def test_huge_request_is_refused_before_filling_the_memory(api: TestClient) -> None:
+    response = api.post("/auth/login", content=b"x" * (MAX_REQUEST_SIZE + 1))
+
+    assert response.status_code == 413

@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Public demo of the API, on free plans. The site is on Vercel; the database and the files, on Neon.
+services:
+  - type: web
+    name: rumo-api
+    runtime: docker
+    plan: free
+    region: virginia
+    rootDir: api
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: LLM_MODE
+        value: replay
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+
+      # The direct host, without "-pooler": migrations need a session of their own.
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_DB
+        value: rumo
+      - key: POSTGRES_USER
+        value: rumo
+      - key: POSTGRES_PASSWORD
+        sync: false
+      # Read by the Postgres driver itself.
+      - key: PGSSLMODE
+        value: verify-full
+      - key: PGSSLROOTCERT
+        value: /etc/ssl/certs/ca-certificates.crt
+
+      - key: STORAGE_ENDPOINT_URL
+        sync: false
+      - key: STORAGE_BUCKET
+        value: rumo-files
+      - key: STORAGE_ACCESS_KEY
+        sync: false
+      - key: STORAGE_SECRET_KEY
+        sync: false
+
+      - key: REDIS_HOST
+        fromService:
+          type: keyvalue
+          name: rumo-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: keyvalue
+          name: rumo-redis
+          property: port
+      # Only reachable from the private network, where Render asks for no password.
+      - key: REDIS_PASSWORD
+        value: ""
+
+  - type: keyvalue
+    name: rumo-redis
+    plan: free
+    region: virginia
+    ipAllowList: []
+    # The queue must never lose a job to make room for another.
+    maxmemoryPolicy: noeviction

@@ -2,6 +2,7 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 
 import { Logo } from "@/shared/components/brand/logo";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 import {
   Sheet,
@@ -12,7 +13,7 @@ import {
   SheetTrigger,
 } from "@/shared/ui/sheet";
 
-import { SIGN_IN_HREF, SIGN_UP_HREF, sectionLinks } from "../landing-links";
+import { SIGN_IN_HREF, SIGN_UP_HREF, SIGN_UP_LABEL, sectionLinks } from "../landing-links";
 
 export function MobileMenu() {
   return (
@@ -47,11 +48,13 @@ export function MobileMenu() {
         </nav>
 
         <div className="mt-auto flex flex-col gap-3">
-          <Button variant="outline" asChild>
-            <Link href={SIGN_IN_HREF}>Entrar</Link>
-          </Button>
+          {!IS_DEMO_MODE && (
+            <Button variant="outline" asChild>
+              <Link href={SIGN_IN_HREF}>Entrar</Link>
+            </Button>
+          )}
           <Button asChild>
-            <Link href={SIGN_UP_HREF}>Analisar meu currículo</Link>
+            <Link href={SIGN_UP_HREF}>{SIGN_UP_LABEL}</Link>
           </Button>
         </div>
       </SheetContent>

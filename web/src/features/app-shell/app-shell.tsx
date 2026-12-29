@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/shared/components/brand/logo";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { DEFAULT_SIGNED_IN_PATH } from "@/shared/lib/safe-next-path";
 
 import { AccountMenu } from "./account-menu";
@@ -35,6 +36,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <AccountMenu placement="header" />
           </div>
         </header>
+
+        {IS_DEMO_MODE && (
+          <p className="border-b border-border bg-brand-50 px-5 py-2 text-center text-sm leading-5 text-pretty text-brand-800 md:px-8">
+            Demonstração com currículo e vaga fictícios. A conta vale por 24 horas e depois é
+            apagada.
+          </p>
+        )}
 
         <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 md:px-8 md:py-12">
           {children}

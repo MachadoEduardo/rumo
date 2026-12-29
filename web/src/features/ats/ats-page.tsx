@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { BackLink } from "@/shared/components/back-link";
 import { Notice } from "@/shared/components/notice";
 import { PageTitle } from "@/shared/components/page-title";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -52,12 +53,14 @@ export function AtsPage({
   if (formattingIssues.length > 0) {
     notices.push({ message: formattingNoticeText(formattingIssues) });
   }
+  // The actions of the notices lead to editing, which the demo keeps closed.
+  const shownNotices = IS_DEMO_MODE ? notices.map(({ message }) => ({ message })) : notices;
   const formatTip = (
     <p className="text-sm leading-5 text-muted-foreground">
       A Gupy recomenda enviar em DOCX. Se a vaga pedir PDF, use o PDF.
     </p>
   );
-  const editButton = (
+  const editButton = !IS_DEMO_MODE && (
     <Button asChild variant="outline" className="w-full">
       <Link href={editHref}>
         <Pencil aria-hidden="true" />
@@ -90,7 +93,7 @@ export function AtsPage({
                 />
               </summary>
               <div className="grid gap-3 px-3 pt-1 pb-2.5">
-                {notices.map((notice) => (
+                {shownNotices.map((notice: AtsNoticeContent) => (
                   <AtsNotice key={notice.message} {...notice} href={editHref} />
                 ))}
               </div>
@@ -112,7 +115,7 @@ export function AtsPage({
         <aside aria-label="Ações e avisos" className="sticky top-8 grid gap-3 max-lg:hidden">
           <DownloadButtons resumeId={resumeId} />
           {formatTip}
-          {notices.map((notice) => (
+          {shownNotices.map((notice: AtsNoticeContent) => (
             <Notice key={notice.message} tone="warning" size="sm" className="rounded-xl py-2.5">
               <AtsNotice {...notice} href={editHref} />
             </Notice>

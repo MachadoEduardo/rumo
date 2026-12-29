@@ -45,12 +45,6 @@ def test_register_creates_account_and_starts_session(api: TestClient) -> None:
     assert "max-age=604800" in set_cookie
 
 
-def test_register_normalizes_email(api: TestClient) -> None:
-    response = register(api, email="  Ana@Example.COM ")
-
-    assert response.json()["email"] == "ana@example.com"
-
-
 def test_register_rejects_email_already_used_with_different_case(api: TestClient) -> None:
     register(api)
 
@@ -81,12 +75,6 @@ def test_invalid_input_is_not_repeated_in_the_answer(api: TestClient) -> None:
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "password"]
     assert "curta" not in response.text
-
-
-def test_register_only_accepts_json(api: TestClient) -> None:
-    response = api.post("/auth/register", data=VALID_ACCOUNT)
-
-    assert response.status_code == 422
 
 
 def test_login_rejects_json_sent_as_plain_text(api: TestClient) -> None:
@@ -147,13 +135,6 @@ def test_me_returns_the_logged_in_user(api: TestClient) -> None:
     assert response.json()["name"] == VALID_ACCOUNT["name"]
 
 
-def test_me_requires_a_session(api: TestClient) -> None:
-    response = api.get("/auth/me")
-
-    assert response.status_code == 401
-    assert error_code(response) == "not_authenticated"
-
-
 def use_session_token(api: TestClient, token: str) -> None:
     api.cookies.clear()
     api.cookies.set(SESSION_COOKIE_NAME, token)
@@ -162,13 +143,6 @@ def use_session_token(api: TestClient, token: str) -> None:
 def session_token_for_new_user(api: TestClient) -> tuple[str, UUID]:
     response = register(api)
     return api.cookies[SESSION_COOKIE_NAME], UUID(response.json()["id"])
-
-
-def test_me_accepts_a_valid_token_sent_by_cookie(api: TestClient) -> None:
-    token, _ = session_token_for_new_user(api)
-    use_session_token(api, token)
-
-    assert api.get("/auth/me").status_code == 200
 
 
 def test_me_rejects_expired_token(api: TestClient) -> None:

@@ -1,4 +1,5 @@
 import { ResultMockup } from "@/shared/components/diagnosis/result-mockup";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 
 /**
  * The content is absolutely positioned so the panel never makes the page taller than the
@@ -18,11 +19,12 @@ export function BrandPanel() {
             id="brand-panel-title"
             className="text-3xl leading-10 font-extrabold short:text-2xl short:leading-8"
           >
-            Cada requisito da vaga, com a evidência do seu currículo
+            Cada requisito da vaga, com a evidência do {IS_DEMO_MODE ? "" : "seu "}currículo
           </h2>
           <p className="mt-4 text-lg leading-7 text-pretty text-white short:hidden">
-            Envie o currículo e a vaga. O diagnóstico mostra o que você atende, o que falta e de
-            onde veio cada conclusão.
+            {IS_DEMO_MODE
+              ? "O diagnóstico mostra o que o currículo de exemplo atende, o que falta e de onde veio cada conclusão."
+              : "Envie o currículo e a vaga. O diagnóstico mostra o que você atende, o que falta e de onde veio cada conclusão."}
           </p>
 
           <ResultMockup showDumo={false} className="mt-10 text-foreground short:mt-6" />

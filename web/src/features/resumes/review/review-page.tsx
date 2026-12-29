@@ -12,6 +12,7 @@ import { LoadingButton } from "@/shared/components/loading-button";
 import { PageTitle } from "@/shared/components/page-title";
 import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
 import { countOf } from "@/shared/lib/count-of";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 
 import type { ResumeContent } from "../resume-content";
@@ -99,7 +100,10 @@ export function ReviewPage({
   const [hasJustSaved, setHasJustSaved] = useState(false);
   const confirmedBarRef = useRef<HTMLDivElement>(null);
 
-  const { sections, warnings } = draft;
+  const { sections } = draft;
+  // The demo keeps editing and confirming closed, so there is nothing to check either.
+  const isReadOnly = IS_DEMO_MODE;
+  const warnings = isReadOnly ? [] : draft.warnings;
   const hasChanges = sections !== savedDraft.sections;
   const canSave = !wasConfirmed || hasChanges;
   // Whoever kept editing while it was being saved stays until that is saved too.
@@ -198,10 +202,14 @@ export function ReviewPage({
       items: sections[definition.key] as DraftItem<SectionItems[Key]>[],
       warnings,
       onDismissWarning: dismiss,
-      onAdd: () => edit(definition, null),
-      onEdit: (item: DraftItem<SectionItems[Key]>) => edit(definition, item),
-      onRemove: (item: DraftItem<SectionItems[Key]>) =>
-        remove(definition.key, item.id, definition.adding?.removedText ?? ""),
+      onAdd: isReadOnly ? undefined : () => edit(definition, null),
+      onEdit: isReadOnly
+        ? undefined
+        : (item: DraftItem<SectionItems[Key]>) => edit(definition, item),
+      onRemove: isReadOnly
+        ? undefined
+        : (item: DraftItem<SectionItems[Key]>) =>
+            remove(definition.key, item.id, definition.adding?.removedText ?? ""),
     };
   }
 
@@ -225,11 +233,14 @@ export function ReviewPage({
       <BackLink {...back} />
 
       <PageTitle ref={titleRef} tabIndex={-1} className="mt-2">
-        Confira seus dados
+        {isReadOnly ? "Dados do currículo" : "Confira seus dados"}
       </PageTitle>
       <p className="mt-1 leading-6 [overflow-wrap:anywhere] text-muted-foreground">{title}</p>
       <p className="mt-4 text-lg leading-7 text-pretty">
-        {foundSummary(content)} A comparação com a vaga usa o que você confirmar aqui.
+        {foundSummary(content)}{" "}
+        {isReadOnly
+          ? "O currículo é fictício e a edição fica fechada na demonstração."
+          : "A comparação com a vaga usa o que você confirmar aqui."}
       </p>
       {wasConfirmed && (
         <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
@@ -277,14 +288,18 @@ export function ReviewPage({
           skills={sections.skills}
           warnings={warnings.filter(({ section }) => section === "skills")}
           onDismissWarning={dismiss}
-          onAdd={addSkills}
-          onRemove={({ id, value }) => remove("skills", id, `${value.name}: competência removida`)}
+          onAdd={isReadOnly ? undefined : addSkills}
+          onRemove={
+            isReadOnly
+              ? undefined
+              : ({ id, value }) => remove("skills", id, `${value.name}: competência removida`)
+          }
         />
         <ItemSection {...sectionProps(languageSection)} />
         <ItemSection {...sectionProps(certificationSection)} />
       </div>
 
-      {showsConfirmedBar ? (
+      {isReadOnly ? null : showsConfirmedBar ? (
         <div ref={confirmedBarRef} className="contents">
           {confirmedBar}
         </div>

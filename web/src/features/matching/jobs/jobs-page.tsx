@@ -1,9 +1,11 @@
 import { ScanSearch } from "lucide-react";
 import Link from "next/link";
 
+import { DemoRestart } from "@/features/auth/components/demo-restart";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { PageTitle } from "@/shared/components/page-title";
 import { countOf } from "@/shared/lib/count-of";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 
@@ -25,7 +27,7 @@ export function JobsPage({ jobs }: JobsPageProps) {
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageTitle>Minhas vagas</PageTitle>
-        {jobs && jobs.length > 0 && (
+        {!IS_DEMO_MODE && jobs && jobs.length > 0 && (
           <Button asChild className="w-full sm:w-auto">
             <Link href="/analises/nova">
               <ScanSearch aria-hidden="true" />
@@ -52,7 +54,8 @@ export function JobsPage({ jobs }: JobsPageProps) {
             }))}
           />
         )}
-        {jobs?.length === 0 && (
+        {jobs?.length === 0 && IS_DEMO_MODE && <DemoRestart title="Nenhuma vaga por aqui" />}
+        {jobs?.length === 0 && !IS_DEMO_MODE && (
           <GuidedEmptyState
             title="Nenhuma vaga por aqui"
             description="Cole o texto de uma vaga para comparar com o seu currículo. Ela fica guardada aqui com a nota."

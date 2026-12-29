@@ -1,5 +1,6 @@
 import type { ScoreBand } from "@/shared/api";
 import { countOf } from "@/shared/lib/count-of";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 
 import type {
   GapAnswer,
@@ -21,7 +22,9 @@ export const gapAnswers: { value: GapAnswer; label: string; effect: string }[] =
   {
     value: "has_not_listed",
     label: "Tenho, mas não está no currículo",
-    effect: "Inclua no currículo para a próxima análise encontrar.",
+    effect: IS_DEMO_MODE
+      ? "Na demonstração, a edição do currículo fica fechada."
+      : "Inclua no currículo para a próxima análise encontrar.",
   },
   {
     value: "does_not_have",
@@ -31,8 +34,9 @@ export const gapAnswers: { value: GapAnswer; label: string; effect: string }[] =
   {
     value: "is_in_resume",
     label: "Está no currículo",
-    effect:
-      "A análise pode ter errado. A nota não muda, mas você pode deixar esse trecho mais claro e analisar de novo.",
+    effect: IS_DEMO_MODE
+      ? "A análise pode ter errado. A nota não muda."
+      : "A análise pode ter errado. A nota não muda, mas você pode deixar esse trecho mais claro e analisar de novo.",
   },
 ];
 

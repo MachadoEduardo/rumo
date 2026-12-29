@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { countOf } from "@/shared/lib/count-of";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 
 import type { MatchItem } from "../../match-result";
@@ -30,18 +31,27 @@ export function NextStep({ gaps, hasResumeChanged, resumeHref }: NextStepProps) 
               <li key={id}>{text}</li>
             ))}
           </ul>
-          <p className="mt-3 leading-6">
-            {hasResumeChanged
-              ? "O currículo já mudou depois desta análise. Confira se estes itens entraram."
-              : "Escreva onde você usou isso e salve. Depois, volte aqui para analisar de novo."}
-          </p>
-          <Button
-            asChild
-            variant={hasResumeChanged ? "outline" : "default"}
-            className="mt-4 w-full sm:w-auto"
-          >
-            <Link href={resumeHref}>Editar currículo</Link>
-          </Button>
+          {IS_DEMO_MODE ? (
+            <p className="mt-3 leading-6">
+              Em uma conta própria, o próximo passo seria escrever isso no currículo e analisar de
+              novo. Na demonstração, a edição fica fechada.
+            </p>
+          ) : (
+            <>
+              <p className="mt-3 leading-6">
+                {hasResumeChanged
+                  ? "O currículo já mudou depois desta análise. Confira se estes itens entraram."
+                  : "Escreva onde você usou isso e salve. Depois, volte aqui para analisar de novo."}
+              </p>
+              <Button
+                asChild
+                variant={hasResumeChanged ? "outline" : "default"}
+                className="mt-4 w-full sm:w-auto"
+              >
+                <Link href={resumeHref}>Editar currículo</Link>
+              </Button>
+            </>
+          )}
         </>
       ) : unanswered > 0 ? (
         <>
@@ -62,9 +72,11 @@ export function NextStep({ gaps, hasResumeChanged, resumeHref }: NextStepProps) 
           <p className="mt-2 leading-6">
             Pelas suas respostas, o currículo já mostra o que você tem para esta vaga.
           </p>
-          <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
-            <Link href="/analises/nova">Analisar outra vaga</Link>
-          </Button>
+          {!IS_DEMO_MODE && (
+            <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
+              <Link href="/analises/nova">Analisar outra vaga</Link>
+            </Button>
+          )}
         </>
       )}
     </section>

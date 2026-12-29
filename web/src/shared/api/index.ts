@@ -9,6 +9,7 @@ export type {
   Certification,
   Classification,
   ClientOptions,
+  DemoSession,
   Education,
   EvidencePublic,
   ExecutionPublic,

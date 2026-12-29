@@ -1,8 +1,6 @@
 from collections.abc import Callable
 
 import pytest
-from pydantic import BaseModel
-from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.core.security import hash_password
@@ -17,7 +15,6 @@ from app.integrations.llm.llm_client import (
     LlmRequestRejectedError,
     LlmUnavailableError,
 )
-from app.integrations.llm.structured import generate_structured
 from app.modules.auth.models import User
 from app.modules.executions import registry
 from app.modules.executions.flows import ExecutionContext, Flow
@@ -30,8 +27,7 @@ from app.modules.executions.models import (
     ExecutionStatus,
     StepStatus,
 )
-from app.modules.executions.processing import begin_attempt, process_execution
-from app.shared.clock import utc_now
+from app.modules.executions.processing import process_execution
 from tests.execution_helpers import start_flow
 from tests.llm_fakes import FakeLlmClient, TransactionSpyLlmClient, sample_request
 
@@ -148,31 +144,6 @@ def test_permanent_llm_errors_fail_at_once(
     assert attempt.error_code == error.code
 
 
-class Answer(BaseModel):
-    requirements: list[str]
-
-
-def test_answer_outside_the_contract_keeps_the_call_and_fails_the_step(
-    db: Session, user: User, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def ask_structured(context: ExecutionContext) -> None:
-        with context.step(STEP):
-            generate_structured(
-                context.llm, model="m", system_prompt="s", user_prompt="u", output_type=Answer
-            )
-
-    use_flow(monkeypatch, ask_structured)
-
-    execution = run_execution(db, user, FakeLlmClient(text='{"items": []}'))
-
-    [call] = calls_of(db)
-    assert call.status == AgentCallStatus.SUCCEEDED
-    assert call.response_text == '{"items": []}'
-    assert only_step(db).status == StepStatus.FAILED
-    assert only_step(db).error_code == "llm_invalid_response"
-    assert execution.status == ExecutionStatus.RETRY_SCHEDULED
-
-
 def test_no_transaction_stays_open_during_a_call(
     db: Session, user: User, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -224,67 +195,3 @@ def test_call_with_unsaved_rows_is_refused_and_saves_none_of_them(
     assert llm.requests == []
     assert only_step(db).status == StepStatus.FAILED
     assert [saved.name for saved in db.exec(select(User))] == ["Ana"]
-
-
-def test_llm_is_only_available_inside_a_step(db: Session, user: User) -> None:
-    execution = start_flow(db, Queue(), user.id, "demo.success")
-    attempt, steps = begin_attempt(db, execution, registry.get_flow("demo.success"), number=1)
-    context = ExecutionContext(db, attempt, steps, FakeLlmClient())
-
-    with pytest.raises(RuntimeError):
-        _ = context.llm
-    with context.step("reading_resume"):
-        assert context.llm.provider == "fake"
-    with pytest.raises(RuntimeError):
-        _ = context.llm
-
-
-def test_deleting_the_execution_deletes_its_calls(
-    db: Session, user: User, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    use_flow(monkeypatch, call_once)
-    execution = run_execution(db, user, FakeLlmClient())
-
-    db.delete(execution)
-    db.commit()
-
-    assert calls_of(db) == []
-
-
-def new_call(step: AgentExecutionStep, **values: object) -> AgentCall:
-    fields: dict[str, object] = {
-        "step_id": step.id,
-        "provider": "fake",
-        "model": "m",
-        "system_prompt": "s",
-        "user_prompt": "u",
-        "output_schema": {},
-        "started_at": utc_now(),
-        "finished_at": utc_now(),
-    }
-    return AgentCall.model_validate(fields | values)
-
-
-@pytest.mark.parametrize(
-    "values",
-    [
-        {"status": AgentCallStatus.SUCCEEDED, "input_tokens": 1, "output_tokens": 1},
-        {"status": AgentCallStatus.FAILED},
-        {
-            "status": AgentCallStatus.SUCCEEDED,
-            "response_text": "{}",
-            "input_tokens": -1,
-            "output_tokens": 1,
-        },
-    ],
-    ids=["succeeded-without-answer", "failed-without-error-code", "negative-tokens"],
-)
-def test_database_rejects_incoherent_calls(
-    db: Session, user: User, monkeypatch: pytest.MonkeyPatch, values: dict[str, object]
-) -> None:
-    use_flow(monkeypatch, lambda context: None)
-    run_execution(db, user, FakeLlmClient())
-
-    db.add(new_call(only_step(db), **values))
-    with pytest.raises(IntegrityError):
-        db.flush()

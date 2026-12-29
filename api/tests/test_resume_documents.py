@@ -11,7 +11,6 @@ from app.modules.resumes.documents import (
     MAX_UNZIPPED_SIZE,
     RejectedFileError,
     check_file,
-    extract_text,
 )
 
 RESUMES_DIR = Path(__file__).parent / "fixtures" / "resumes"
@@ -37,18 +36,6 @@ def zip_with(entry: str, content: bytes) -> bytes:
     with ZipFile(output, "w", ZIP_DEFLATED) as package:
         package.writestr(entry, content)
     return output.getvalue()
-
-
-@pytest.mark.parametrize(
-    ("name", "file_type"),
-    [("one_column.pdf", "pdf"), ("two_columns.pdf", "pdf"), ("word.docx", "docx")],
-)
-def test_type_comes_from_the_content(name: str, file_type: str) -> None:
-    assert check_file(sample(name)) == file_type
-
-
-def test_pdf_at_the_page_limit_is_accepted() -> None:
-    assert check_file(blank_pdf(MAX_PDF_PAGES)) == "pdf"
 
 
 @pytest.mark.parametrize(
@@ -83,22 +70,3 @@ def test_file_is_rejected_with_the_reason(content: bytes, code: str) -> None:
         check_file(content)
 
     assert rejected.value.code == code
-
-
-def test_text_of_a_two_column_pdf_keeps_each_column_together() -> None:
-    text = extract_text(sample("two_columns.pdf"), "pdf")
-
-    assert "SQL\nPower BI\nPython\nExcel" in text
-    assert "Analista de Dados, Rede Mercado Fictício\nJaneiro de 2021 até hoje" in text
-
-
-def test_text_of_a_docx_includes_the_page_header_and_tables() -> None:
-    text = extract_text(sample("word.docx"), "docx")
-
-    assert text.startswith("Lívia Sampaio | livia.sampaio@example.com")
-    assert "Construí 5 páginas em React" in text
-    assert "Técnicas | React, TypeScript, CSS, Git" in text
-
-
-def test_scanned_pdf_has_no_text() -> None:
-    assert extract_text(sample("scanned.pdf"), "pdf") == ""

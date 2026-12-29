@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
 import { PageTitle } from "@/shared/components/page-title";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -30,6 +31,7 @@ export function JobPage({ job, onRename, onDelete, onDeleted }: JobPageProps) {
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const isAnalyzing = job.matches.some(({ status }) => status === "analyzing");
   const hasMatches = job.matches.length > 0;
+  const otherResumeLabel = IS_DEMO_MODE ? "Analisar de novo" : "Analisar com outro currículo";
   // The first step of the analysis is what fills in the title and the company.
   const isBeingRead = isAnalyzing && job.title === null;
 
@@ -46,10 +48,10 @@ export function JobPage({ job, onRename, onDelete, onDeleted }: JobPageProps) {
         <Button asChild>
           <Link href={`/analises/nova?vaga=${job.id}`}>
             <ScanSearch aria-hidden="true" />
-            {hasMatches ? "Analisar com outro currículo" : "Analisar com um currículo"}
+            {hasMatches ? otherResumeLabel : "Analisar com um currículo"}
           </Link>
         </Button>
-        {!isBeingRead && (
+        {!isBeingRead && !IS_DEMO_MODE && (
           <Button variant="outline" onClick={() => setIsEditing(true)}>
             <Pencil aria-hidden="true" />
             Editar cargo e empresa

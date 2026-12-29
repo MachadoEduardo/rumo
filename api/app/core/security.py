@@ -21,6 +21,11 @@ def hash_password(password: str) -> str:
     return _password_hash.hash(password)
 
 
+# For accounts that nobody signs in to with a password. It has the format of a real hash, so
+# checking it fails like a wrong password, and no password produces an all-zero digest.
+UNUSABLE_PASSWORD_HASH = f"$argon2id$v=19$m=19456,t=2,p=1${'A' * 22}${'A' * 43}"
+
+
 def verify_password(password: str, password_hash: str) -> bool:
     return _password_hash.verify(password, password_hash)
 

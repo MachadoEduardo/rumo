@@ -1,4 +1,4 @@
-import type { LoginRequest, RegisterRequest, UserPublic } from "@/shared/api";
+import type { DemoSession, LoginRequest, RegisterRequest, UserPublic } from "@/shared/api";
 import { apiRequest } from "@/shared/lib/api-client";
 
 import type { SignInData, SignUpData } from "./schemas";
@@ -23,6 +23,10 @@ export function signUp(data: SignUpData): Promise<User> {
     method: "POST",
     body: data satisfies RegisterRequest,
   });
+}
+
+export function startDemo(): Promise<DemoSession> {
+  return apiRequest<DemoSession>("/demo", { method: "POST" });
 }
 
 export function signOut(): Promise<void> {

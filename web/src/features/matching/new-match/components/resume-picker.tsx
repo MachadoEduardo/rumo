@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import type { ResumeOption } from "@/features/resumes/resume-choice";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 
@@ -63,15 +64,17 @@ export function ResumePicker({
             Mostrar mais {resumes.length - VISIBLE_COUNT}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onSendAnother}
-          className="px-4 text-brand-700"
-        >
-          <Upload aria-hidden="true" />
-          Enviar outro currículo
-        </Button>
+        {!IS_DEMO_MODE && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onSendAnother}
+            className="px-4 text-brand-700"
+          >
+            <Upload aria-hidden="true" />
+            Enviar outro currículo
+          </Button>
+        )}
       </div>
 
       {unconfirmedCount > 0 && (

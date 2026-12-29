@@ -95,6 +95,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-092 | O acompanhamento da importação fica em `/curriculos/<id>`: diz qual currículo está sendo lido, avisa que dá para sair, explica cada etapa, mostra a prévia das seções da revisão e termina no botão "Revisar dados". Sem porcentagem nem estimativa de tempo |
 | D-093 | Ordem da landing: a demonstração vem logo depois do hero, e há perguntas frequentes. Nada que o produto ainda não faz aparece nela |
 | D-124 | Cada currículo tem uma só execução de importação. Importar de novo apaga a que falhou, e excluir o currículo apaga a execução junto, porque as chamadas ao modelo (`agent_calls`) guardam o texto dele. O custo é perder o histórico das importações que falharam |
+| D-184 | Testes da API só para o que, se quebrar, abre falha de segurança, perde dados, trava o fluxo principal, mostra resultado errado ou gera custo, sem repetir o que outro teste já pega. Os testes de aparência dos arquivos gerados, de comportamento de biblioteca e os repetidos foram retirados em 2026-12-29 porque custavam mais manutenção do que protegiam |
 
 ## Agentes e avaliação
 
@@ -195,6 +196,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-183 | Os módulos da API têm direção declarada ([tabela](02-arquitetura.md#direção-entre-os-módulos-do-backend-d-182)), e um teste reprova o import fora dela. O que um módulo de baixo precisa de um de cima é registrado na partida da API e do worker. Descartados: pôr `job_matches` em um módulo abaixo de `resumes` e `jobs`, que só esconderia a dependência em nomes de tabela, e mover as exclusões para `matching`, que tiraria a contagem de análises das respostas de currículo |
 | D-185 | Na publicação, a API e o worker rodam em um processo só (`app/server.py`), com o worker em uma thread, e as migrations rodam na partida. Motivo: com 0,1 CPU, dois processos carregam as bibliotecas duas vezes, e a primeira partida levou 174 s contra 31 s. Se um dos dois parar, o processo termina com erro e o Render reinicia o contêiner. Custo: ler um arquivo grande atrasa as respostas da API. No desenvolvimento os dois seguem separados |
 | D-186 | Hash de senha com o mínimo que a OWASP recomenda para o Argon2id (19 MB, 2 iterações, 1 thread), no lugar do padrão do pwdlib (64 MB, 3, 4). Motivo: com 0,1 CPU, conferir uma senha levava de 4 a 6 s, e agora leva 0,3 s. As senhas antigas continuam valendo, porque cada hash guarda os próprios parâmetros |
+| D-187 | A demonstração pública (`DEMO_MODE`) cria uma conta temporária por visitante, com currículo e vaga fictícios e análise respondida pelas gravações. A conta vale 24 h, há um teto de 300 contas ativas, e cadastro, envio de arquivos, releitura, edição do currículo, edição do cargo e da empresa e vaga colada ficam fechados. Motivo: ninguém envia dado pessoal antes da D-133, e uma conta única deixaria um visitante alterar o que outro vê |
 
 ## Pendentes
 

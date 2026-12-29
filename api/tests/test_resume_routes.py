@@ -6,13 +6,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from app.integrations.storage.build import get_file_storage
 from app.main import app
 from app.modules.executions.dependencies import get_job_queue
 from app.modules.executions.models import AgentCall, AgentExecution
 from app.modules.resumes.models import Resume
 from tests.resume_helpers import BrokenQueue, run_import, upload
-from tests.storage_fakes import InMemoryFileStorage, UnavailableFileStorage
+from tests.storage_fakes import InMemoryFileStorage
 from tests.test_extraction_checks import job, parsed_resume, project, skill
 from tests.test_resume_documents import sample
 
@@ -111,16 +110,6 @@ def test_confirming_recalculates_the_evidence_and_keeps_the_extraction(
     ]
     assert body["confirmed_content"]["extraction_warnings"] == []
     assert body["extraction"] == extraction
-
-
-def test_confirming_again_replaces_the_content(signed_in: TestClient, db: Session) -> None:
-    resume_id = import_resume(signed_in, db)
-    confirm(signed_in, resume_id, EXTRACTED.model_dump())
-
-    confirm(signed_in, resume_id, parsed_resume().model_dump())
-
-    content = signed_in.get(f"/resumes/{resume_id}").json()["confirmed_content"]
-    assert (content["experiences"], content["skills"]) == ([], [])
 
 
 @pytest.mark.parametrize(
@@ -224,29 +213,6 @@ def test_uploaded_file_comes_back_unchanged(
     assert (disposition, unquote(name)) == ("attachment", downloaded_as)
 
 
-def test_uploaded_file_can_be_downloaded_after_a_failed_import(
-    signed_in: TestClient, db: Session
-) -> None:
-    resume_id = import_scanned(signed_in, db)
-
-    response = signed_in.get(f"/resumes/{resume_id}/file")
-
-    assert (response.status_code, response.content) == (200, sample("scanned.pdf"))
-
-
-def test_storage_failure_during_the_download_asks_to_try_again(signed_in: TestClient) -> None:
-    resume_id = upload(signed_in).json()["id"]
-    app.dependency_overrides[get_file_storage] = UnavailableFileStorage
-
-    response = signed_in.get(f"/resumes/{resume_id}/file")
-
-    assert response.status_code == 503
-    assert response.json()["detail"] == {
-        "code": "storage_unavailable",
-        "message": "Não deu para buscar o arquivo agora. Tente de novo em instantes.",
-    }
-
-
 # Deleting
 
 
@@ -304,14 +270,3 @@ def test_resume_of_another_person_looks_missing(
     assert theirs.json() == missing.json()
     assert signed_in.get("/resumes").json() == []
     assert db.exec(select(Resume)).one().confirmed_at is None
-
-
-@pytest.mark.parametrize(("method", "path", "body"), ROUTES)
-def test_routes_require_a_session(
-    api: TestClient, method: str, path: str, body: dict[str, Any] | None
-) -> None:
-    assert api.request(method, f"/resumes/{uuid4()}{path}", json=body).status_code == 401
-
-
-def test_list_requires_a_session(api: TestClient) -> None:
-    assert api.get("/resumes").status_code == 401

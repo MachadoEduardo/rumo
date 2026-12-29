@@ -7,7 +7,7 @@ type AuthCardProps = {
   title: string;
   description: string;
   dumoState: DumoState;
-  footer: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
 };
 
@@ -22,7 +22,7 @@ export function AuthCard({ title, description, dumoState, footer, children }: Au
 
       <div className="mt-6">{children}</div>
 
-      <p className="mt-4 text-center text-muted-foreground">{footer}</p>
+      {footer && <p className="mt-4 text-center text-muted-foreground">{footer}</p>}
     </div>
   );
 }

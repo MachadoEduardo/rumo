@@ -4,10 +4,12 @@ import { Upload } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
+import { DemoRestart } from "@/features/auth/components/demo-restart";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { LoadError } from "@/shared/components/load-error";
 import { PageTitle } from "@/shared/components/page-title";
 import { isSessionExpired } from "@/shared/lib/api-client";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 
 import type { ResumeSummary } from "./api";
@@ -51,7 +53,7 @@ export function ResumesPage() {
         <PageTitle ref={titleRef} tabIndex={-1}>
           Meus currículos
         </PageTitle>
-        {resumes && resumes.length > 0 && (
+        {!IS_DEMO_MODE && resumes && resumes.length > 0 && (
           <Button asChild className="w-full sm:w-auto">
             <Link href="/curriculos/novo">
               <Upload aria-hidden="true" />
@@ -64,7 +66,10 @@ export function ResumesPage() {
       <div className="mt-6">
         {!resumes && <ResumeListSkeleton />}
         {resumes && resumes.length > 0 && <ResumeList resumes={resumes} onDelete={askToDelete} />}
-        {resumes?.length === 0 && (
+        {resumes?.length === 0 && IS_DEMO_MODE && (
+          <DemoRestart title="O currículo de exemplo foi excluído" />
+        )}
+        {resumes?.length === 0 && !IS_DEMO_MODE && (
           <GuidedEmptyState
             title="Nenhum currículo por aqui"
             description="Envie um PDF ou DOCX. O Rumo organiza os dados em seções para você conferir."

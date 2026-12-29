@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Depends, Response, status
 
 from app.core.database import DatabaseSession
+from app.core.demo_mode import refuse_in_demo
 from app.core.errors import api_error
 from app.core.security import create_access_token
 from app.modules.auth.dependencies import CurrentUser
@@ -20,7 +21,12 @@ def start_session(response: Response, user: User) -> None:
     set_session_cookie(response, create_access_token(user.id, user.token_version))
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserPublic)
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    response_model=UserPublic,
+    dependencies=[Depends(refuse_in_demo)],
+)
 def register(data: RegisterRequest, db: DatabaseSession, response: Response) -> User:
     user = register_user(db, data)
     start_session(response, user)

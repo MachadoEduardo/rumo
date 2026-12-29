@@ -9,6 +9,7 @@ import { PageTitle } from "@/shared/components/page-title";
 import { RetryButton } from "@/shared/components/retry-button";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { useFollowedExecution } from "@/shared/executions/hooks/use-followed-execution";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 
 import { type ResumeDetail, resumesQueryKey } from "../api";
 import { useImportResumeAgain } from "../hooks/use-resumes";
@@ -62,7 +63,9 @@ function ImportNotStarted({ onRetry, isRetrying }: { onRetry: () => void; isRetr
       <p className="mt-1 leading-6 text-muted-foreground">
         O arquivo está guardado. Tente de novo para o Rumo ler seus dados.
       </p>
-      <RetryButton onRetry={onRetry} isRetrying={isRetrying} className="mt-4 w-full sm:w-auto" />
+      {!IS_DEMO_MODE && (
+        <RetryButton onRetry={onRetry} isRetrying={isRetrying} className="mt-4 w-full sm:w-auto" />
+      )}
     </div>
   );
 }

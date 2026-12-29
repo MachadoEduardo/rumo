@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 
 import { isApiError, isSessionExpired } from "@/shared/lib/api-client";
 import { leaveSignedOutMessage } from "@/shared/lib/signed-out-message";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { signInPathFor } from "@/shared/lib/safe-next-path";
 import { Toaster } from "@/shared/ui/sonner";
 
@@ -16,7 +17,11 @@ import { Toaster } from "@/shared/ui/sonner";
  */
 async function endExpiredSession() {
   await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-  leaveSignedOutMessage("Sua sessão terminou. Entre de novo para continuar.");
+  leaveSignedOutMessage(
+    IS_DEMO_MODE
+      ? "Sua sessão terminou. Abra a demonstração de novo."
+      : "Sua sessão terminou. Entre de novo para continuar.",
+  );
   const currentPath = window.location.pathname + window.location.search;
   window.location.assign(signInPathFor(currentPath));
 }

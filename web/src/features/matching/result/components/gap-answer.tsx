@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
@@ -94,7 +95,7 @@ export function GapAnswer({ item, resumeHref, onAnswer }: GapAnswerProps) {
               <p className="text-sm leading-5 text-pretty text-muted-foreground">
                 {current.effect}
               </p>
-              {current.value === "is_in_resume" && (
+              {current.value === "is_in_resume" && !IS_DEMO_MODE && (
                 <Link
                   href={resumeHref}
                   className="inline-flex min-h-11 items-center rounded-md font-medium text-brand-700 underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"

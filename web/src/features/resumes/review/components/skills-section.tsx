@@ -14,8 +14,9 @@ type SkillsSectionProps = {
   skills: DraftItem<Skill>[];
   warnings: DraftWarning[];
   onDismissWarning: (warning: DraftWarning) => void;
-  onAdd: (names: string[]) => void;
-  onRemove: (skill: DraftItem<Skill>) => void;
+  /** Without the two handlers the section is only for reading. */
+  onAdd?: (names: string[]) => void;
+  onRemove?: (skill: DraftItem<Skill>) => void;
 };
 
 const groups = [
@@ -54,7 +55,7 @@ export function SkillsSection({
       else added.push(name);
       known.add(comparable(name));
     }
-    if (added.length > 0) onAdd(added);
+    if (added.length > 0) onAdd?.(added);
     setText(repeated.join(", "));
     if (repeated.length > 0) setError(`Já está na lista: ${repeated.join(", ")}.`);
     else setError(added.length === 0 ? "Digite uma competência." : null);
@@ -83,18 +84,21 @@ export function SkillsSection({
                     tabIndex={-1}
                     className={cn(
                       "flex scroll-mt-24 items-center rounded-full pl-4 font-medium outline-none",
+                      !onRemove && "py-2 pr-4",
                       hasWarning ? "bg-warning-bg text-warning" : "bg-brand-50 text-brand-800",
                     )}
                   >
                     <span className="[overflow-wrap:anywhere]">{skill.value.name}</span>
-                    <button
-                      type="button"
-                      aria-label={`Remover ${skill.value.name}`}
-                      onClick={() => onRemove(skill)}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-full outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/40"
-                    >
-                      <X aria-hidden="true" className="size-4" />
-                    </button>
+                    {onRemove && (
+                      <button
+                        type="button"
+                        aria-label={`Remover ${skill.value.name}`}
+                        onClick={() => onRemove(skill)}
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/40"
+                      >
+                        <X aria-hidden="true" className="size-4" />
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -105,26 +109,28 @@ export function SkillsSection({
 
       <WarningNotes warnings={warnings} onDismiss={onDismissWarning} />
 
-      <form noValidate onSubmit={handleSubmit} className="mt-5 flex items-start gap-2">
-        <TextField
-          name="new-skill"
-          label="Adicionar competência"
-          placeholder="Docker, trabalho em equipe"
-          hint="Separe por vírgula para adicionar várias."
-          error={error}
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            setError(null);
-          }}
-          autoComplete="off"
-          className="min-w-0 flex-1"
-        />
-        <Button type="submit" variant="outline" className="mt-6.5 px-4 md:h-12">
-          <Plus aria-hidden="true" className="max-sm:hidden" />
-          Adicionar
-        </Button>
-      </form>
+      {onAdd && (
+        <form noValidate onSubmit={handleSubmit} className="mt-5 flex items-start gap-2">
+          <TextField
+            name="new-skill"
+            label="Adicionar competência"
+            placeholder="Docker, trabalho em equipe"
+            hint="Separe por vírgula para adicionar várias."
+            error={error}
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+              setError(null);
+            }}
+            autoComplete="off"
+            className="min-w-0 flex-1"
+          />
+          <Button type="submit" variant="outline" className="mt-6.5 px-4 md:h-12">
+            <Plus aria-hidden="true" className="max-sm:hidden" />
+            Adicionar
+          </Button>
+        </form>
+      )}
     </SectionCard>
   );
 }

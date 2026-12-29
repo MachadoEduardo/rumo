@@ -41,7 +41,7 @@ flowchart LR
 1. O email é único e guardado normalizado (sem espaços nas pontas e em minúsculas). `Ana@Email.com` e `ana@email.com` são a mesma conta.
 2. Nome: de 2 a 80 caracteres, sem espaços nas pontas.
 3. Senha: de 8 a 128 caracteres, sem exigência de maiúsculas, números ou símbolos (recomendação do NIST SP 800-63B: tamanho protege mais que regras de composição).
-4. A senha é guardada só como hash Argon2 (`PasswordHash.recommended()` do `pwdlib`) e nunca aparece em resposta, log ou erro.
+4. A senha é guardada só como hash Argon2 (`pwdlib`, com os parâmetros da D-186) e nunca aparece em resposta, log ou erro.
 5. Login com email inexistente ou senha errada devolve a mesma mensagem ("Email ou senha incorretos.") e leva o mesmo tempo: quando o email não existe, a API verifica a senha contra um hash fixo, para que o tempo de resposta não revele quais emails têm conta.
 6. Cadastro com email já usado devolve erro específico, com link para entrar. Revelar que o email existe é inevitável no cadastro e aceitável sem limite de tentativas num ambiente local.
 7. O token é um JWT HS256 assinado com `JWT_SECRET` (mínimo de 32 caracteres, só no `.env`), com `sub` (id do usuário), `tv` (versão do token), `iat` e `exp` (7 dias). A decodificação exige `exp` e `sub` e aceita só o algoritmo `HS256`, o que bloqueia tokens com `alg: none`.
@@ -50,6 +50,12 @@ flowchart LR
 10. Proteção contra CSRF: `SameSite=Lax` impede que outro site envie o cookie em requisições `POST`, e as rotas que alteram dados só aceitam corpo JSON, que um formulário de outro site não consegue enviar sem passar pela checagem de CORS do navegador.
 11. Toda rota de dados de usuário declara `current_user: CurrentUser` (dependência `get_current_user`) e filtra as consultas por `user_id`. Um recurso de outro usuário responde 404, não 403, para não confirmar que ele existe.
 12. O redirecionamento `?next=` só aceita caminhos internos (começando com `/` e não com `//`), para não virar redirecionamento aberto para outro site.
+
+## Demonstração pública
+
+Com `DEMO_MODE` ligado, `POST /demo` cria uma conta temporária "Visitante" com um currículo e uma análise de exemplo, ou devolve a conta de quem já tem uma (D-187). A senha dela não confere com nada. Cadastro, envio e edição de currículo e vaga colada, além de mudar o cargo e a empresa da vaga, respondem 403 `closed_in_demo`. Cada conta faz até 20 análises. Contas com mais de 24 horas são apagadas, até 20 por vez, quando alguém começa outra. O código fica em `app/modules/demo/`.
+
+Limites conhecidos: dois pedidos simultâneos sem sessão criam duas contas, o teto de 300 pode ser ultrapassado por poucas unidades, e um só visitante insistente consegue enchê-lo. Sem visitantes novos, uma conta vencida fica guardada além das 24 horas.
 
 ## Formato de erro da API
 

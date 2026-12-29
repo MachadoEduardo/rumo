@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-import { SIGN_UP_HREF } from "../landing-links";
+import { SIGN_UP_HREF, SIGN_UP_LABEL } from "../landing-links";
 
 const HEADER_HEIGHT = 64;
 
@@ -51,8 +52,8 @@ export function HeaderCta() {
       )}
     >
       <Link href={SIGN_UP_HREF}>
-        <span className="sm:hidden">Analisar currículo</span>
-        <span className="hidden sm:inline">Analisar meu currículo</span>
+        <span className="sm:hidden">{IS_DEMO_MODE ? SIGN_UP_LABEL : "Analisar currículo"}</span>
+        <span className="hidden sm:inline">{SIGN_UP_LABEL}</span>
       </Link>
     </Button>
   );

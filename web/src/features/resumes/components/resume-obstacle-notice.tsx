@@ -1,4 +1,6 @@
+import { DemoRestart } from "@/features/auth/components/demo-restart";
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 
 import type { ResumeObstacle } from "../resume-choice";
 
@@ -17,6 +19,9 @@ type ResumeObstacleNoticeProps = {
 };
 
 export function ResumeObstacleNotice({ obstacle, href, descriptions }: ResumeObstacleNoticeProps) {
+  if (IS_DEMO_MODE && obstacle === "none-sent") {
+    return <DemoRestart title="O currículo de exemplo foi excluído" />;
+  }
   const { title, action } = texts[obstacle];
   return (
     <GuidedEmptyState

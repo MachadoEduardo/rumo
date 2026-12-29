@@ -11,6 +11,7 @@ import {
 } from "@/features/resumes/resume-choice";
 import { withReturnPath } from "@/features/resumes/return-path";
 import { PageTitle } from "@/shared/components/page-title";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -100,7 +101,7 @@ export function AtsChoicePage({ resumes }: AtsChoicePageProps) {
       <div className="mt-6">
         {confirmed ? <ResumeOptions resumes={confirmed} /> : <ResumeOptionsSkeleton />}
       </div>
-      {confirmed && (
+      {!IS_DEMO_MODE && confirmed && (
         <Button asChild variant="ghost" className="mt-2 px-4 text-brand-700">
           <Link href={withReturnPath("/curriculos/novo", ATS_PATH)}>
             <Upload aria-hidden="true" />
