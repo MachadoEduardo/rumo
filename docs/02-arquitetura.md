@@ -168,7 +168,7 @@ A demonstração roda em planos gratuitos (D-130), com `LLM_MODE=replay`:
 | API com o worker, e Redis | Render, Virgínia | `render.yaml`, na raiz |
 | Postgres e arquivos | Neon, `us-east-1` | Senhas digitadas no painel do Render |
 
-- **Site:** `API_INTERNAL_URL` com o endereço da API no Render, `SITE_URL` com o endereço público, `NEXT_PUBLIC_DEMO_MODE=true` e `ENABLE_EXPERIMENTAL_COREPACK=1`, para a Vercel usar a versão do pnpm do `package.json`.
+- **Site:** `API_INTERNAL_URL` com o endereço da API no Render, `SITE_URL` com o endereço público e `NEXT_PUBLIC_DEMO_MODE=true`. Os comandos do projeto chamam o Corepack: `npm install --global corepack@0.37.0 && corepack pnpm install --frozen-lockfile` na instalação e `corepack pnpm build` no build. Sem eles, a Vercel não encontra a versão do pnpm, que está no `package.json` de `web`, e usa uma antiga, que falha no Node 26.
 - **API:** o Render publica quando o CI da `main` passa. As variáveis com `sync: false` no `render.yaml` ficam só no painel.
 - **Banco:** a conexão confere o certificado do Neon e usa o host direto, sem `-pooler`, por causa das migrations. As migrations rodam na partida e precisam funcionar com a versão anterior do código, que segue no ar até a troca e pode voltar em um rollback. Se o banco já estiver em uma migration que a imagem não conhece, ela inicia sem migrar e avisa no log.
 - O armazenamento de arquivos do Neon não existe em todas as regiões. O cliente S3 assina os pedidos com `us-east-1`; em outra região, mude `s3_client.py`.
