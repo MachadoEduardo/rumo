@@ -60,7 +60,7 @@ def stop_on_signals(stopping: threading.Event) -> None:
     signal.signal(signal.SIGTERM, request_stop)
 
 
-def run_worker() -> None:
+def run_worker(stopping: threading.Event) -> None:
     connect_modules()
     worker_id = new_worker_id()
     # BLMOVE waits up to RESERVE_WAIT on purpose, so the socket must wait longer than that.
@@ -69,8 +69,6 @@ def run_worker() -> None:
     settings = get_settings()
     llm = build_llm_client(settings)
 
-    stopping = threading.Event()
-    stop_on_signals(stopping)
     # Beat before taking any job, so no one mistakes this worker for a dead one.
     queue.beat(worker_id, HEARTBEAT_TTL)
     threading.Thread(
@@ -104,8 +102,10 @@ def run_worker() -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    stopping = threading.Event()
+    stop_on_signals(stopping)
     try:
-        run_worker()
+        run_worker(stopping)
     except KeyboardInterrupt:
         logger.warning("Forced stop: the current job will be recovered by another worker")
 

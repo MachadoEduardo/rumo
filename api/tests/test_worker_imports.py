@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -29,6 +30,6 @@ def test_worker_registers_the_flows_when_it_starts(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(worker, "create_redis_client", stop_before_connecting)
 
     with pytest.raises(ConnectionError):
-        worker.run_worker()
+        worker.run_worker(threading.Event())
 
     assert set(registry.FLOWS) == {"resume.import", "match.analyze"}

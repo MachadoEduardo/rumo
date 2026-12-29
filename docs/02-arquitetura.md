@@ -22,7 +22,7 @@ flowchart LR
     W --> DB
 ```
 
-A API e o worker são **o mesmo projeto Python** iniciado de duas formas: um processo atende HTTP e o outro consome a fila (D-010).
+A API e o worker são **o mesmo projeto Python** iniciado de duas formas: um processo atende HTTP e o outro consome a fila (D-010). Na publicação, `api/Dockerfile` inicia os dois em um processo só, por `app/server.py`, que antes aplica as migrations (D-185).
 
 ## Stack
 
@@ -44,7 +44,7 @@ A API e o worker são **o mesmo projeto Python** iniciado de duas formas: um pro
 | Gerenciador de pacotes Python | uv | Rápido, um só comando para ambiente virtual e dependências |
 | Gerenciador de pacotes JS | pnpm (D-044) | Não executa scripts de instalação das dependências por padrão |
 | JWT | PyJWT | Mantida e recomendada pela documentação do FastAPI; `python-jose` está abandonada e tem falhas sem correção |
-| Hash de senha | pwdlib com Argon2 (D-062) | Sucessor mantido do `passlib`, que não funciona no Python 3.13+ |
+| Hash de senha | pwdlib com Argon2 (D-062, D-186) | Sucessor mantido do `passlib`, que não funciona no Python 3.13+ |
 | Lint e formatação Python | Ruff | Uma ferramenta substitui várias (flake8, isort, black) |
 | Tipos do Python | ty (D-181) | Mesma empresa do uv e do Ruff; entende o Pydantic sem plugin |
 | Testes Python | pytest | Padrão da comunidade |
