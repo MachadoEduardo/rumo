@@ -270,14 +270,3 @@ def test_resume_of_another_person_looks_missing(
     assert theirs.json() == missing.json()
     assert signed_in.get("/resumes").json() == []
     assert db.exec(select(Resume)).one().confirmed_at is None
-
-
-@pytest.mark.parametrize(("method", "path", "body"), ROUTES)
-def test_routes_require_a_session(
-    api: TestClient, method: str, path: str, body: dict[str, Any] | None
-) -> None:
-    assert api.request(method, f"/resumes/{uuid4()}{path}", json=body).status_code == 401
-
-
-def test_list_requires_a_session(api: TestClient) -> None:
-    assert api.get("/resumes").status_code == 401

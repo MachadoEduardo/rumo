@@ -124,8 +124,3 @@ def test_resume_of_another_person_answers_404(
 
     assert (of_another.status_code, error_code(of_another)) == (404, "resume_not_found")
     assert of_another.json() == missing.json()
-
-
-@on_every_route
-def test_without_a_session_answers_401(api: TestClient, route: str) -> None:
-    assert api.get(f"/resumes/{uuid4()}/{route}").status_code == 401

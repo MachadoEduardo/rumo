@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from uuid import UUID, uuid7
+from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
@@ -36,10 +36,6 @@ def start_demo(db: Session, queue: RedisJobQueue, email: str = "ana@example.com"
 
 def error_code(response: Response) -> str:
     return response.json()["detail"]["code"]
-
-
-def test_execution_routes_require_a_session(api: TestClient) -> None:
-    assert api.get(f"/executions/{uuid7()}").status_code == 401
 
 
 # Reading

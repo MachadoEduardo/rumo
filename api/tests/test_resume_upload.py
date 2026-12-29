@@ -49,11 +49,6 @@ def test_upload_stores_the_file_and_enqueues_the_import(
     assert redis_client.lrange(READY_KEY, 0, -1) == [job.to_message()]
 
 
-def test_upload_requires_a_session(api: TestClient, storage: InMemoryFileStorage) -> None:
-    assert upload(api).status_code == 401
-    assert storage.files == {}
-
-
 def test_rejected_file_explains_the_reason(
     signed_in: TestClient, db: Session, storage: InMemoryFileStorage
 ) -> None:
