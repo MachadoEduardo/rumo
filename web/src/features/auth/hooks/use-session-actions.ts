@@ -44,8 +44,8 @@ export function useStartDemo() {
     mutationFn: startDemo,
     onSuccess: ({ user, match_id }) => {
       queryClient.setQueryData(currentUserQueryKey, user);
-      const hasNext = new URLSearchParams(window.location.search).has("next");
-      router.replace(hasNext ? nextPathFromUrl() : `/analises/${match_id}`);
+      // Not the "next" address: it may belong to an expired account, which no longer exists.
+      router.replace(`/analises/${match_id}`);
     },
   });
 }
