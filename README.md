@@ -4,6 +4,8 @@ O Rumo compara um currículo com uma vaga e mostra, requisito por requisito, o q
 
 É um projeto de portfólio e aprendizado sobre pipeline de LLM com verificação: o modelo lê e classifica em passos de ordem fixa, e o código confere as respostas e calcula a nota. Na [medição](#quanto-o-modelo-acerta), 51 de 62 classificações (82%) foram iguais às do gabarito.
 
+**[Abrir a demonstração](https://rumo-roan.vercel.app)**, sem cadastro, com currículo e vaga de exemplo. O servidor é gratuito e desliga quando fica sem uso, então o primeiro acesso pode demorar mais.
+
 ![Demonstração: a pessoa escolhe um currículo, cola a vaga, acompanha a análise, vê a nota com os trechos citados e abre o currículo em formato ATS](docs/imagens/demonstracao.gif)
 
 Currículo, vaga e empresas são fictícios. A demonstração usa respostas gravadas do Gemini, por isso a análise termina em menos de um segundo. Com o modelo ao vivo, as da medição abaixo levaram de 6 a 20 segundos.
