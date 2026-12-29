@@ -175,6 +175,7 @@ pnpm lint
 pnpm format:check   # pnpm format corrige
 pnpm typecheck
 pnpm test
+$env:SITE_URL = "http://localhost:3000"   # o build de produção exige o endereço do site
 pnpm build
 pnpm audit
 ```

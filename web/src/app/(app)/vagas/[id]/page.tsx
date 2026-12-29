@@ -5,7 +5,7 @@ import { JobPageSkeleton } from "@/features/matching/jobs/job-page";
 import { JobScreen } from "@/features/matching/jobs/job-screen";
 import { FreshVisit } from "@/shared/components/fresh-visit";
 
-export const metadata: Metadata = { title: "Vaga | Rumo" };
+export const metadata: Metadata = { title: "Vaga" };
 
 export default function Page({ params }: PageProps<"/vagas/[id]">) {
   return (
