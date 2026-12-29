@@ -69,8 +69,6 @@ def run_worker(stopping: threading.Event) -> None:
     settings = get_settings()
     llm = build_llm_client(settings)
 
-    # Beat before taking any job, so no one mistakes this worker for a dead one.
-    queue.beat(worker_id, HEARTBEAT_TTL)
     threading.Thread(
         target=keep_beating, args=(queue, worker_id, stopping), name="heartbeat", daemon=True
     ).start()
@@ -78,10 +76,15 @@ def run_worker(stopping: threading.Event) -> None:
         "Worker %s waiting for jobs (LLM %s, %s)", worker_id, settings.llm_mode, settings.llm_model
     )
 
+    has_beaten = False
     next_recovery = 0.0
     try:
         while not stopping.is_set():
             try:
+                if not has_beaten:
+                    # Before taking any job, so no one mistakes this worker for a dead one.
+                    queue.beat(worker_id, HEARTBEAT_TTL)
+                    has_beaten = True
                 if time.monotonic() >= next_recovery:
                     recover_jobs(queue, worker_id, open_session)
                     next_recovery = time.monotonic() + RECOVERY_INTERVAL.total_seconds()

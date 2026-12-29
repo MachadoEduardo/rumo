@@ -1,6 +1,7 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
 from app.core.database import DatabaseSession
+from app.core.demo_mode import refuse_in_demo
 from app.modules.jobs.dependencies import OwnedJob, OwnedRequirement
 from app.modules.jobs.schemas import JobDetail, JobUpdate, RequirementUpdate
 from app.modules.jobs.service import delete_job, describe_job, update_job, update_requirement
@@ -13,7 +14,7 @@ def read(job: OwnedJob, db: DatabaseSession) -> JobDetail:
     return describe_job(db, job)
 
 
-@router.patch("/{job_id}")
+@router.patch("/{job_id}", dependencies=[Depends(refuse_in_demo)])
 def update(data: JobUpdate, job: OwnedJob, db: DatabaseSession) -> JobDetail:
     update_job(db, job, data)
     return describe_job(db, job)

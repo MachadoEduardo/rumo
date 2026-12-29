@@ -1,6 +1,6 @@
 """Temporary accounts of the public demonstration, born with a fictional resume and job."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import UUID
 
@@ -31,18 +31,23 @@ class DemoFullError(Exception):
     pass
 
 
-def find_latest_match_id(db: Session, user: User) -> UUID | None:
-    """The analysis a returning visitor goes back to. None for an account that is not of the
-    demonstration or has no analysis left."""
-    if not user.is_demo:
-        return None
-    latest = summaries(db, user.id, limit=1)
-    return latest[0].id if latest else None
+def start_demo(
+    db: Session, queue: JobQueue, storage: FileStorage, visitor: User | None
+) -> tuple[User, UUID]:
+    """The account and the analysis to open. A returning visitor goes back to theirs."""
+    if visitor is not None and visitor.is_demo and visitor.created_at > oldest_valid_creation():
+        latest = summaries(db, visitor.id, limit=1)
+        if latest:
+            return visitor, latest[0].id
+    return create_demo_account(db, queue, storage)
+
+
+def oldest_valid_creation() -> datetime:
+    return utc_now() - DEMO_ACCOUNT_LIFETIME
 
 
 def delete_expired_accounts(db: Session, storage: FileStorage) -> None:
-    created_before = utc_now() - DEMO_ACCOUNT_LIFETIME
-    users = lock_demo_users(db, created_before, MAX_DELETIONS_PER_START)
+    users = lock_demo_users(db, oldest_valid_creation(), MAX_DELETIONS_PER_START)
     file_keys = list_file_keys(db, [user.id for user in users])
     for user in users:
         # The database takes the resumes, jobs, analyses and executions along.
@@ -55,8 +60,10 @@ def delete_expired_accounts(db: Session, storage: FileStorage) -> None:
 def create_demo_account(db: Session, queue: JobQueue, storage: FileStorage) -> tuple[User, UUID]:
     """Returns the account and its first analysis. The storage, the database and the queue
     share no transaction, so a failure undoes the steps already taken."""
-    delete_expired_accounts(db, storage)
-    if count_demo_users(db, utc_now() - DEMO_ACCOUNT_LIFETIME) >= MAX_DEMO_ACCOUNTS:
+    active_accounts = count_demo_users(db, oldest_valid_creation())
+    # Gives the database connection back before the storage, which may be slow, is called.
+    db.commit()
+    if active_accounts >= MAX_DEMO_ACCOUNTS:
         raise DemoFullError
 
     resume_content = (EXAMPLE_DIR / "resume.json").read_text(encoding="utf-8")
@@ -73,6 +80,8 @@ def create_demo_account(db: Session, queue: JobQueue, storage: FileStorage) -> t
 
     storage.put(file_key, (EXAMPLE_DIR / "resume.pdf").read_bytes())
     try:
+        # Only now, when the storage has just answered: it still has to delete their files.
+        delete_expired_accounts(db, storage)
         db.add(user)
         db.flush()
         db.add(resume)

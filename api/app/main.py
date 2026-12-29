@@ -20,6 +20,10 @@ from app.modules.matching.router import router as matches_router
 from app.modules.resumes.error_handlers import ERROR_HANDLERS as RESUME_ERRORS
 from app.modules.resumes.router import router as resumes_router
 
+# Checked while the request arrives, before anything is kept in memory. It leaves room for the
+# largest resume, which has its own limit and error message.
+MAX_REQUEST_SIZE = 6 * 1024 * 1024
+
 
 def create_app() -> FastAPI:
     connect_modules()
@@ -27,6 +31,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Rumo API",
         version="0.1.0",
+        max_body_size=MAX_REQUEST_SIZE,
         # Without the schema, FastAPI does not serve /docs and /redoc either.
         openapi_url=None if in_production else "/openapi.json",
         exception_handlers={

@@ -64,6 +64,7 @@ agentic-curriculum/
 │   ├── app/
 │   │   ├── main.py              # cria a aplicação FastAPI e registra os routers
 │   │   ├── worker.py            # ponto de entrada do worker da fila
+│   │   ├── server.py            # produção: migrations, API e worker em um processo
 │   │   ├── module_wiring.py     # liga, na partida, os módulos que não podem se importar
 │   │   ├── core/                # como a aplicação roda: configuração, banco, Redis, segurança, erros
 │   │   ├── shared/              # o que dois ou mais módulos reutilizam (ver regra abaixo)
@@ -73,6 +74,7 @@ agentic-curriculum/
 │   │   │   ├── jobs/
 │   │   │   ├── matching/
 │   │   │   ├── ats/
+│   │   │   ├── demo/
 │   │   │   └── executions/
 │   │   ├── agents/              # orquestrador e um pacote por agente
 │   │   └── integrations/        # implementações das fronteiras externas
@@ -168,7 +170,7 @@ A demonstração roda em planos gratuitos (D-130), com `LLM_MODE=replay`:
 
 - **Site:** `API_INTERNAL_URL` com o endereço da API no Render, `SITE_URL` com o endereço público, `NEXT_PUBLIC_DEMO_MODE=true` e `ENABLE_EXPERIMENTAL_COREPACK=1`, para a Vercel usar a versão do pnpm do `package.json`.
 - **API:** o Render publica quando o CI da `main` passa. As variáveis com `sync: false` no `render.yaml` ficam só no painel.
-- **Banco:** a conexão confere o certificado do Neon e usa o host direto, sem `-pooler`, por causa das migrations. Uma migration nova roda na partida, então precisa funcionar com a versão anterior do código, que segue no ar até a troca.
+- **Banco:** a conexão confere o certificado do Neon e usa o host direto, sem `-pooler`, por causa das migrations. As migrations rodam na partida e precisam funcionar com a versão anterior do código, que segue no ar até a troca e pode voltar em um rollback. Se o banco já estiver em uma migration que a imagem não conhece, ela inicia sem migrar e avisa no log.
 - O armazenamento de arquivos do Neon não existe em todas as regiões. O cliente S3 assina os pedidos com `us-east-1`; em outra região, mude `s3_client.py`.
 
 ## Provedor de LLM

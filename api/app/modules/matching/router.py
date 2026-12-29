@@ -18,7 +18,12 @@ from app.modules.matching.schemas import (
     MatchStatus,
     MatchSummary,
 )
-from app.modules.matching.service import answer_gap, create_match, retry_match
+from app.modules.matching.service import (
+    answer_gap,
+    check_demo_match_limit,
+    create_match,
+    retry_match,
+)
 from app.modules.resumes.dependencies import get_owned_resume
 
 router = APIRouter(prefix="/matches", tags=["matches"])
@@ -37,6 +42,7 @@ def create(
     # A saved job stays open: only a pasted text could bring something personal.
     if data.job_description is not None:
         refuse_in_demo()
+    check_demo_match_limit(db, current_user)
     resume = get_owned_resume(data.resume_id, current_user, db)
     job = get_owned_job(data.job_id, current_user, db) if data.job_id else None
     match = create_match(db, queue, resume, job=job, job_text=data.job_description)

@@ -18,6 +18,7 @@ from app.modules.executions.dependencies import get_job_queue
 from app.modules.executions.models import AgentCall, AgentExecution
 from app.modules.executions.processing import process_execution
 from app.modules.jobs.models import JobOpportunity
+from app.modules.matching import service as matching_service
 from app.modules.matching.models import JobMatch, JobMatchItem
 from app.modules.resumes.models import Resume
 from app.shared.clock import utc_now
@@ -115,10 +116,11 @@ def test_personal_data_cannot_be_sent_in_the_demonstration(demo: TestClient, db:
         demo.post(f"{resume_url}/imports"),
         demo.put(f"{resume_url}/confirmed-content", json={}),
         demo.post("/matches", json=pasted),
+        demo.patch(f"/jobs/{match['job_id']}", json={"title": "Vaga da Ana"}),
     ]
 
     refusals = [(answer.status_code, code(answer)) for answer in answers]
-    assert refusals == [(403, "closed_in_demo")] * 5
+    assert refusals == [(403, "closed_in_demo")] * len(answers)
     assert [count(db, model) for model in (User, Resume, JobMatch)] == [1, 1, 1]
 
 
@@ -143,8 +145,8 @@ def test_starting_deletes_only_the_expired_demonstration_accounts(
     run_analysis(demo, db, expired["match_id"])
     assert count(db, JobMatchItem) > 0 and count(db, AgentCall) > 0
     age_accounts(db, timedelta(hours=25))
-    demo.cookies.clear()
 
+    # Still with the cookie of the expired account, which may disappear at any moment.
     fresh = demo.post("/demo").json()
 
     emails = db.exec(select(User.email).order_by(col(User.created_at))).all()
@@ -178,3 +180,17 @@ def test_queue_down_leaves_no_account_job_or_file(
     assert (response.status_code, code(response)) == (503, "queue_unavailable")
     assert [count(db, model) for model in EVERY_DEMO_TABLE] == [0] * len(EVERY_DEMO_TABLE)
     assert storage.files == {}
+
+
+def test_one_account_cannot_analyze_without_limit(
+    demo: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(matching_service, "MAX_DEMO_MATCHES", 1)
+    match = run_analysis(demo, db, demo.post("/demo").json()["match_id"])
+
+    refused = demo.post(
+        "/matches", json={"resume_id": match["resume_id"], "job_id": match["job_id"]}
+    )
+
+    assert (refused.status_code, code(refused)) == (429, "demo_match_limit")
+    assert count(db, JobMatch) == 1

@@ -1526,7 +1526,6 @@
           "demo"
         ],
         "summary": "Start",
-        "description": "A visitor who already has an account goes back to it.",
         "operationId": "start_demo_post",
         "parameters": [
           {

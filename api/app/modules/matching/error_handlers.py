@@ -3,12 +3,19 @@ from fastapi import status
 from app.core.errors import answer_with
 from app.modules.matching.links import AnalysisInProgressError
 from app.modules.matching.service import (
+    MAX_DEMO_MATCHES,
+    DemoMatchLimitError,
     MatchNotFailedError,
     NotAGapError,
     ResumeNotConfirmedError,
 )
 
 ERROR_HANDLERS = {
+    DemoMatchLimitError: answer_with(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "demo_match_limit",
+        f"Esta conta de demonstração chegou ao limite de {MAX_DEMO_MATCHES} análises.",
+    ),
     ResumeNotConfirmedError: answer_with(
         status.HTTP_409_CONFLICT,
         "resume_not_confirmed",
