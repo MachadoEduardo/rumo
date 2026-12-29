@@ -123,6 +123,7 @@ Um módulo só importa os que estão abaixo dele, e dois módulos nunca se impor
 | `resumes` | `auth`, `executions` |
 | `matching` | `auth`, `executions`, `resumes`, `jobs` |
 | `ats` | `resumes` |
+| `demo` | `auth`, `executions`, `resumes`, `jobs`, `matching` |
 
 Às vezes o módulo de baixo precisa de algo do de cima: `executions` roda os fluxos de currículo e de análise, e excluir um currículo apaga as execuções das análises dele. Nesses casos, o de baixo declara a função de que precisa, e `connect_modules`, em `app/module_wiring.py`, a registra quando a API e o worker sobem.
 
