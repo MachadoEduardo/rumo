@@ -40,6 +40,11 @@ export type Certification = {
 
 export type Classification = "meets" | "partial" | "missing" | "not_assessable";
 
+export type DemoSession = {
+  user: UserPublic;
+  match_id: string;
+};
+
 export type Education = {
   institution: string;
   course: string;
