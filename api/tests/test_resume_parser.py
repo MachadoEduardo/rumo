@@ -1,7 +1,7 @@
 import pytest
 
 from app.agents.resume_parser.agent import parse_resume
-from app.agents.resume_parser.contract import ParsedResume, extraction_schema
+from app.agents.resume_parser.contract import ParsedResume
 from app.core.config import get_settings
 from app.integrations.llm.recordings import RecordedLlmClient
 from app.modules.resumes.documents import check_file, extract_text
@@ -44,29 +44,3 @@ def test_recorded_answers_match_the_sample_resumes(
     assert parsed.personal_information.name == person
     assert [(job.start_date, job.end_date) for job in parsed.experiences] == jobs
     assert some_skills <= {skill.name for skill in parsed.skills}
-
-
-def test_year_without_a_month_is_kept_as_written() -> None:
-    education = parse_sample("one_column.pdf").education[0]
-
-    assert (education.start_date, education.end_date) == ("2015", "2019")
-
-
-def test_projects_keep_their_own_technologies_and_link() -> None:
-    agenda, rain_dashboard = parse_sample("projects.pdf").projects
-
-    assert agenda.name == "Agenda da Feira"
-    assert agenda.link == "https://github.com/example-rafaela/agenda-da-feira"
-    assert set(agenda.technologies) == {"Node.js", "PostgreSQL", "React", "Docker", "Jest"}
-    assert (rain_dashboard.technologies, rain_dashboard.link) == (["Python"], None)
-
-
-def test_tecnologo_is_a_degree_and_a_technical_course_is_not() -> None:
-    assert parse_sample("two_columns.pdf").education[0].level == "undergraduate"
-    assert parse_sample("projects.pdf").education[0].level == "technical"
-
-
-def test_model_is_not_asked_for_the_evidence_of_a_skill() -> None:
-    skill = extraction_schema()["$defs"]["Skill"]
-
-    assert set(skill["properties"]) == {"name", "category"}

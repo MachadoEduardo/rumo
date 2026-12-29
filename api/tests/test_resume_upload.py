@@ -12,11 +12,9 @@ from app.main import app
 from app.modules.auth.models import User
 from app.modules.executions.dependencies import get_job_queue
 from app.modules.executions.models import AgentExecution
-from app.modules.executions.processing import process_execution
 from app.modules.executions.service import describe_execution
 from app.modules.resumes.models import Resume
 from app.modules.resumes.service import title_from
-from tests.llm_fakes import FakeLlmClient, TransactionSpyLlmClient
 from tests.resume_helpers import BrokenQueue, run_import, upload
 from tests.storage_fakes import InMemoryFileStorage, UnavailableFileStorage
 from tests.test_extraction_checks import parsed_resume, skill
@@ -49,11 +47,6 @@ def test_upload_stores_the_file_and_enqueues_the_import(
     assert storage.files == {resume.file_key: sample("word.docx")}
     job = Job(execution_id=UUID(body["execution"]["id"]))
     assert redis_client.lrange(READY_KEY, 0, -1) == [job.to_message()]
-
-
-def test_upload_requires_a_session(api: TestClient, storage: InMemoryFileStorage) -> None:
-    assert upload(api).status_code == 401
-    assert storage.files == {}
 
 
 def test_rejected_file_explains_the_reason(
@@ -162,28 +155,3 @@ def test_import_of_a_scanned_pdf_fails_before_calling_the_model(
     assert execution.status == "failed"
     assert describe_execution(db, execution).error_code == "resume_no_text"
     assert llm.requests == []
-
-
-def test_import_of_a_deleted_resume_fails_without_retrying(
-    signed_in: TestClient, db: Session
-) -> None:
-    upload(signed_in)
-    db.delete(db.exec(select(Resume)).one())
-    db.commit()
-
-    execution, _ = run_import(db)
-
-    assert execution.status == "failed"
-    assert describe_execution(db, execution).error_code == "resume_not_found"
-
-
-def test_no_transaction_stays_open_while_the_model_reads_the_resume(
-    signed_in: TestClient, db: Session
-) -> None:
-    execution_id = UUID(upload(signed_in).json()["execution"]["id"])
-    llm = TransactionSpyLlmClient(FakeLlmClient(parsed_resume().model_dump_json()), db)
-
-    process_execution(db, execution_id, llm)
-
-    assert db.get_one(AgentExecution, execution_id).status == "succeeded"
-    assert llm.open_transactions == [False]

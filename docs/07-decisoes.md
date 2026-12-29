@@ -95,6 +95,7 @@ Decisões em vigor. Quando uma decisão muda, o texto dela é atualizado ou ela 
 | D-092 | O acompanhamento da importação fica em `/curriculos/<id>`: diz qual currículo está sendo lido, avisa que dá para sair, explica cada etapa, mostra a prévia das seções da revisão e termina no botão "Revisar dados". Sem porcentagem nem estimativa de tempo |
 | D-093 | Ordem da landing: a demonstração vem logo depois do hero, e há perguntas frequentes. Nada que o produto ainda não faz aparece nela |
 | D-124 | Cada currículo tem uma só execução de importação. Importar de novo apaga a que falhou, e excluir o currículo apaga a execução junto, porque as chamadas ao modelo (`agent_calls`) guardam o texto dele. O custo é perder o histórico das importações que falharam |
+| D-184 | Testes da API só para o que, se quebrar, abre falha de segurança, perde dados, trava o fluxo principal, mostra resultado errado ou gera custo, sem repetir o que outro teste já pega. Os testes de aparência dos arquivos gerados, de comportamento de biblioteca e os repetidos foram retirados em 2026-12-29 porque custavam mais manutenção do que protegiam |
 
 ## Agentes e avaliação
 

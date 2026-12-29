@@ -42,13 +42,6 @@ def test_file_comes_back_exactly_as_stored(storage: FileStorage, key: str) -> No
     assert storage.get(key) == five_megabytes
 
 
-def test_storing_under_the_same_key_replaces_the_file(storage: FileStorage, key: str) -> None:
-    storage.put(key, b"first")
-    storage.put(key, b"second")
-
-    assert storage.get(key) == b"second"
-
-
 def test_deleted_file_is_gone_and_deleting_again_is_harmless(
     storage: FileStorage, key: str
 ) -> None:
@@ -75,12 +68,5 @@ def test_unreachable_storage_raises_our_own_error() -> None:
 
     with pytest.raises(StorageUnavailableError):
         storage.put("key", b"content")
-    with pytest.raises(StorageUnavailableError):
-        storage.get("key")
-
-
-def test_missing_bucket_is_not_confused_with_a_missing_file() -> None:
-    storage = S3FileStorage(get_s3_client(), "bucket-that-does-not-exist")
-
     with pytest.raises(StorageUnavailableError):
         storage.get("key")

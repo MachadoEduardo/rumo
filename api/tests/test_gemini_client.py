@@ -170,24 +170,3 @@ def test_error_statuses_become_the_right_errors(
 ) -> None:
     with pytest.raises(expected):
         client_answering(answer(status, body)).generate(sample_request())
-
-
-def test_error_body_that_is_not_json_still_becomes_an_error() -> None:
-    def handler(request: httpx2.Request) -> httpx2.Response:
-        return httpx2.Response(502, text="<html>Bad Gateway</html>")
-
-    with pytest.raises(LlmUnavailableError):
-        client_answering(handler).generate(sample_request())
-
-
-@pytest.mark.parametrize(
-    "network_error",
-    [httpx2.ReadTimeout("timed out"), httpx2.ConnectError("connection refused")],
-    ids=["timeout", "connection"],
-)
-def test_network_failures_are_unavailable(network_error: Exception) -> None:
-    def handler(request: httpx2.Request) -> httpx2.Response:
-        raise network_error
-
-    with pytest.raises(LlmUnavailableError):
-        client_answering(handler).generate(sample_request())

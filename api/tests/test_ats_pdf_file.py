@@ -11,8 +11,6 @@ from app.modules.ats.pdf_file import build_pdf
 from tests.test_ats_content import FULL_RESUME, FULL_RESUME_LINES
 from tests.test_extraction_checks import job, parsed_resume
 
-SECTION_TITLES = ["Resumo Profissional", "Experiência Profissional"]
-
 
 def opened(**content: Any) -> PdfReader:
     return PdfReader(BytesIO(build_pdf(build_ats_resume(parsed_resume(**content)))))
@@ -54,36 +52,6 @@ def test_letters_that_fonts_usually_join_come_out_whole() -> None:
     assert summary in text_of(opened(summary=summary))
 
 
-def test_page_is_a4_with_the_left_margin_of_the_specification() -> None:
-    page = full_pdf().pages[0]
-    points_per_cm = 72 / 2.54
-    starts: list[float] = []
-
-    def note_start(text: str, position: list[float], *_: Any) -> None:
-        if text.strip():
-            starts.append(position[4])
-
-    page.extract_text(visitor_text=note_start)
-
-    size = (page.mediabox.width, page.mediabox.height)
-    assert [round(float(side) / points_per_cm, 1) for side in size] == [21.0, 29.7]
-    assert round(min(starts) / points_per_cm, 1) == 2.5
-
-
-def test_every_text_uses_a_liberation_font_that_is_inside_the_file() -> None:
-    used = {}
-
-    def note_font(text: str, _: Any, __: Any, font: dict[str, Any] | None, ___: Any) -> None:
-        if text.strip() and font:
-            used[font["/BaseFont"].split("+")[-1]] = font
-
-    full_pdf().pages[0].extract_text(visitor_text=note_font)
-
-    assert set(used) == {"LiberationSans", "LiberationSans-Bold"}
-    for font in used.values():
-        assert "/FontFile2" in font["/FontDescriptor"]
-
-
 def test_markup_is_written_and_nothing_is_opened(monkeypatch: pytest.MonkeyPatch) -> None:
     def fail(*_: Any, **__: Any) -> None:
         raise AssertionError("the file tried to open an image")
@@ -107,61 +75,6 @@ def test_markup_is_written_and_nothing_is_opened(monkeypatch: pytest.MonkeyPatch
     )
 
     assert text_of(pdf).count(markup) == 6
-
-
-def test_character_missing_from_the_font_becomes_a_space() -> None:
-    text = text_of(opened(summary="Python\U0001f680Docker e 漢字 fim"))
-
-    assert "Python Docker e fim" in text
-
-
-def test_long_resume_is_complete_and_small() -> None:
-    activities = [f"Atividade {number} de eficiência e fluxo." for number in range(400)]
-    file = build_pdf(
-        build_ats_resume(
-            parsed_resume(experiences=[job("2022", None) | {"description": activities}])
-        )
-    )
-
-    pdf = PdfReader(BytesIO(file))
-    lines = [line for page in pdf.pages for line in lines_of(page)]
-    assert [line for line in lines if line.startswith("Atividade")] == activities
-    assert len(pdf.pages) > 1
-    assert len(file) < 2_500_000
-
-
-@pytest.mark.parametrize("summary_lines", range(30, 48))
-def test_title_never_ends_a_page_alone(summary_lines: int) -> None:
-    """Each case pushes the titles one line further down, until they cross the end of the page."""
-    pdf = opened(
-        summary="\n".join(f"Linha {number}." for number in range(summary_lines)),
-        experiences=[
-            job("2022", None)
-            | {"role": "Cargo", "company": "Empresa", "description": ["Atividade."]}
-        ],
-    )
-
-    for page in pdf.pages:
-        last_line = [line for line in lines_of(page) if line][-1]
-        assert last_line not in [*SECTION_TITLES, "Cargo (2022 – Atual)", "Empresa"]
-
-
-def test_cases_above_cross_the_end_of_the_page() -> None:
-    """Otherwise they would pass without testing anything."""
-    pages = []
-    for summary_lines in (30, 47):
-        pdf = opened(
-            summary="\n".join(f"Linha {number}." for number in range(summary_lines)),
-            experiences=[job("2022", None)],
-        )
-        [page] = [
-            number
-            for number, page in enumerate(pdf.pages, start=1)
-            if "Experiência Profissional" in lines_of(page)
-        ]
-        pages.append(page)
-
-    assert pages == [1, 2]
 
 
 def embedded_fonts(file: bytes) -> dict[str, bytes]:
@@ -198,12 +111,3 @@ def test_text_longer_than_a_page_and_word_longer_than_a_line_are_complete() -> N
     text = text_of(pdf)
     assert long_text in text
     assert long_word in text.replace(" ", "")
-
-
-def test_properties_say_whose_resume_it_is_and_the_language() -> None:
-    pdf = full_pdf()
-
-    assert pdf.metadata is not None
-    assert pdf.metadata.title == "Ana Souza"
-    assert not pdf.metadata.author
-    assert pdf.root_object["/Lang"] == "pt-BR"

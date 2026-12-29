@@ -13,7 +13,7 @@ Fora do escopo: cancelar uma execução em andamento, histórico de execuções 
 | Decisão | Escolha |
 |---|---|
 | Acompanhamento do progresso (D-066) | A tela consulta a execução a cada 2 s até ela terminar. O banco é a fonte da verdade |
-| Prova do módulo (D-067) | Fluxos simulados nos testes, com etapas e chamada ao modelo gravada; a tela de progresso real foi provada com a importação de currículos (módulo 5) |
+| Prova do módulo (D-067) | Fluxos simulados nos testes, com etapas e chamada ao modelo respondida por um cliente falso; a tela de progresso real foi provada com a importação de currículos (módulo 5) |
 | Execuções simultâneas (D-068) | Uma execução ativa por usuário, garantida por índice único parcial no banco |
 | Falhas de infraestrutura (D-069) | Até 3 tentativas, com espera de 5 s e depois 30 s. Separado da correção de agentes (D-022) |
 

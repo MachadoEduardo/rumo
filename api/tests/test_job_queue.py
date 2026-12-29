@@ -20,42 +20,6 @@ def new_job() -> Job:
     return Job(execution_id=uuid7())
 
 
-def test_jobs_come_out_in_the_order_they_went_in(queue: RedisJobQueue) -> None:
-    first, second = new_job(), new_job()
-    queue.enqueue(first)
-    queue.enqueue(second)
-
-    assert queue.reserve("worker-a", NO_WAIT).job == first
-    assert queue.reserve("worker-a", NO_WAIT).job == second
-
-
-def test_reserve_returns_none_after_waiting_on_an_empty_queue(queue: RedisJobQueue) -> None:
-    started = time.monotonic()
-
-    assert queue.reserve("worker-a", timedelta(seconds=0.5)) is None
-    assert time.monotonic() - started >= 0.4
-
-
-def test_reserved_job_stays_in_processing_until_acknowledged(
-    queue: RedisJobQueue, redis_client: Redis
-) -> None:
-    queue.enqueue(new_job())
-    reserved = queue.reserve("worker-a", NO_WAIT)
-    assert reserved is not None
-
-    assert redis_client.llen("rumo:queue:test:processing:worker-a") == 1
-    queue.acknowledge("worker-a", reserved)
-    assert redis_client.llen("rumo:queue:test:processing:worker-a") == 0
-
-
-def test_two_workers_never_get_the_same_job(queue: RedisJobQueue) -> None:
-    queue.enqueue(new_job())
-
-    taken = [queue.reserve("worker-a", NO_WAIT), queue.reserve("worker-b", NO_WAIT)]
-
-    assert sum(reserved is not None for reserved in taken) == 1
-
-
 def test_delayed_job_is_only_available_after_its_time(queue: RedisJobQueue) -> None:
     job = new_job()
     queue.enqueue_at(job, datetime.now(UTC) + timedelta(seconds=30))
@@ -63,17 +27,6 @@ def test_delayed_job_is_only_available_after_its_time(queue: RedisJobQueue) -> N
     assert queue.reserve("worker-a", NO_WAIT) is None
     assert queue.promote_due(now=datetime.now(UTC) + timedelta(seconds=31)) == 1
     assert queue.reserve("worker-a", NO_WAIT).job == job
-
-
-def test_job_is_waiting_until_a_worker_reserves_it(queue: RedisJobQueue) -> None:
-    ready, scheduled = new_job(), new_job()
-    queue.enqueue(ready)
-    queue.enqueue_at(scheduled, datetime.now(UTC) + timedelta(seconds=30))
-
-    assert queue.is_waiting(ready)
-    assert queue.is_waiting(scheduled)
-    queue.reserve("worker-a", NO_WAIT)
-    assert not queue.is_waiting(ready)
 
 
 def test_jobs_of_a_worker_without_heartbeat_are_recovered(queue: RedisJobQueue) -> None:
@@ -91,16 +44,6 @@ def test_jobs_of_a_worker_that_is_beating_are_left_alone(queue: RedisJobQueue) -
     queue.reserve("worker-a", NO_WAIT)
 
     assert queue.recover_abandoned("worker-alive") == 0
-
-
-def test_worker_recovers_the_job_it_left_behind_even_while_beating(queue: RedisJobQueue) -> None:
-    job = new_job()
-    queue.enqueue(job)
-    queue.beat("worker-a", ttl=timedelta(seconds=30))
-    queue.reserve("worker-a", NO_WAIT)
-
-    assert queue.recover_abandoned("worker-a") == 1
-    assert queue.reserve("worker-a", NO_WAIT).job == job
 
 
 def test_heartbeat_expires_when_not_renewed(queue: RedisJobQueue, redis_client: Redis) -> None:

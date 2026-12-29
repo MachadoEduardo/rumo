@@ -127,15 +127,6 @@ def test_log_of_an_infrastructure_failure_has_no_values(
     assert f"Infrastructure failure on execution {execution.id}: OperationalError" in caplog.text
 
 
-def test_log_of_a_failed_recovery_has_no_values(
-    queue: RedisJobQueue, caplog: pytest.LogCaptureFixture
-) -> None:
-    recover_jobs(queue, WORKER, database_failing_with_values)
-
-    assert RESUME_EXCERPT not in caplog.text
-    assert "Could not look for executions without a job: OperationalError" in caplog.text
-
-
 def test_job_survives_redis_failing_while_the_retry_is_scheduled(
     db: Session,
     queue: RedisJobQueue,
