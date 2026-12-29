@@ -23,7 +23,7 @@ from app.modules.resumes.documents import check_file
 from app.modules.resumes.extraction_checks import skills_with_evidence
 from app.modules.resumes.import_flow import RESUME_IMPORT
 from app.modules.resumes.linked_analyses import get_linked_analyses
-from app.modules.resumes.models import Resume
+from app.modules.resumes.models import Resume, ResumeFileType
 from app.modules.resumes.schemas import (
     ResumeDetail,
     ResumeStatus,
@@ -68,6 +68,31 @@ def discard_file(storage: FileStorage, key: str) -> None:
         logger.exception("File %s has no resume and could not be deleted", key)
 
 
+def file_key_for(user_id: uuid.UUID, resume_id: uuid.UUID, file_type: str) -> str:
+    return f"resumes/{user_id}/{resume_id}.{file_type}"
+
+
+def new_confirmed_resume(
+    user_id: uuid.UUID, title: str, file_type: ResumeFileType, content: ParsedResume
+) -> Resume:
+    """A resume that needs no import, not saved yet. The caller stores the file under its key."""
+    resume_id = uuid.uuid7()
+    return Resume(
+        id=resume_id,
+        user_id=user_id,
+        title=title,
+        file_key=file_key_for(user_id, resume_id, file_type),
+        file_type=file_type,
+        confirmed_content=content.model_dump(mode="json"),
+        confirmed_at=utc_now(),
+    )
+
+
+def list_file_keys(db: Session, user_ids: list[uuid.UUID]) -> list[str]:
+    query = select(Resume.file_key).where(col(Resume.user_id).in_(user_ids))
+    return list(db.exec(query))
+
+
 def upload_resume(
     db: Session,
     queue: JobQueue,
@@ -80,7 +105,7 @@ def upload_resume(
     the queue share no transaction, so a failure undoes the steps already taken."""
     file_type = check_file(content)
     resume_id = uuid.uuid7()
-    file_key = f"resumes/{user_id}/{resume_id}.{file_type}"
+    file_key = file_key_for(user_id, resume_id, file_type)
     execution = AgentExecution(user_id=user_id, flow_type=RESUME_IMPORT)
     resume = Resume(
         id=resume_id,

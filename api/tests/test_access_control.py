@@ -26,6 +26,7 @@ PUBLIC_ROUTES = {
     ("POST", "/auth/register"),
     ("POST", "/auth/login"),
     ("POST", "/auth/logout"),
+    ("POST", "/demo"),
     # FastAPI's own pages about the API.
     ("GET", "/openapi.json"),
     ("HEAD", "/openapi.json"),
