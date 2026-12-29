@@ -1,4 +1,4 @@
-import type { LoginRequest, RegisterRequest, UserPublic } from "@/shared/api";
+import type { DemoSession, LoginRequest, RegisterRequest, UserPublic } from "@/shared/api";
 import { apiRequest } from "@/shared/lib/api-client";
 
 import type { SignInData, SignUpData } from "./schemas";
@@ -24,9 +24,6 @@ export function signUp(data: SignUpData): Promise<User> {
     body: data satisfies RegisterRequest,
   });
 }
-
-// TODO: replace with the generated `DemoSession` of "@/shared/api" once the types are regenerated.
-type DemoSession = { user: UserPublic; match_id: string };
 
 export function startDemo(): Promise<DemoSession> {
   return apiRequest<DemoSession>("/demo", { method: "POST" });
