@@ -2,6 +2,7 @@ import { ScanSearch } from "lucide-react";
 import Link from "next/link";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
+import { PageTitle } from "@/shared/components/page-title";
 import { countOf } from "@/shared/lib/count-of";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
@@ -23,7 +24,7 @@ export function JobsPage({ jobs }: JobsPageProps) {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-3xl leading-10 font-extrabold">Minhas vagas</h1>
+        <PageTitle>Minhas vagas</PageTitle>
         {jobs && jobs.length > 0 && (
           <Button asChild className="w-full sm:w-auto">
             <Link href="/analises/nova">

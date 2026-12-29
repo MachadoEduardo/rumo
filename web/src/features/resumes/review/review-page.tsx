@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import { BackLink } from "@/shared/components/back-link";
 import { LoadingButton } from "@/shared/components/loading-button";
+import { PageTitle } from "@/shared/components/page-title";
 import { useUndoToasts } from "@/shared/hooks/use-undo-toasts";
 import { countOf } from "@/shared/lib/count-of";
 import { Button } from "@/shared/ui/button";
@@ -223,13 +224,9 @@ export function ReviewPage({
     <div className="mx-auto max-w-3xl">
       <BackLink {...back} />
 
-      <h1
-        ref={titleRef}
-        tabIndex={-1}
-        className="mt-2 text-3xl leading-10 font-extrabold outline-none"
-      >
+      <PageTitle ref={titleRef} tabIndex={-1} className="mt-2">
         Confira seus dados
-      </h1>
+      </PageTitle>
       <p className="mt-1 leading-6 [overflow-wrap:anywhere] text-muted-foreground">{title}</p>
       <p className="mt-4 text-lg leading-7 text-pretty">
         {foundSummary(content)} A comparação com a vaga usa o que você confirmar aqui.

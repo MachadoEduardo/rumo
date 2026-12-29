@@ -3,7 +3,7 @@ import type { ComponentProps, MouseEvent, ReactNode } from "react";
 
 import { Button } from "@/shared/ui/button";
 
-export type LoadingButtonProps = Omit<
+type LoadingButtonProps = Omit<
   ComponentProps<typeof Button>,
   "asChild" | "disabled" | "aria-disabled"
 > & {

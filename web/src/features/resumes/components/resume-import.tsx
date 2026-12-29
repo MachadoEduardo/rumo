@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 import { BackLink } from "@/shared/components/back-link";
+import { PageTitle } from "@/shared/components/page-title";
 import { RetryButton } from "@/shared/components/retry-button";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { useFollowedExecution } from "@/shared/executions/hooks/use-followed-execution";
@@ -86,13 +87,9 @@ export function ResumeImport({ resume, onReview, back, returnPath }: ResumeImpor
   return (
     <div className="mx-auto max-w-2xl">
       <BackLink {...back} />
-      <h1
-        ref={titleRef}
-        tabIndex={-1}
-        className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere] outline-none"
-      >
+      <PageTitle ref={titleRef} tabIndex={-1} className="mt-2">
         {resume.title}
-      </h1>
+      </PageTitle>
       <div className="mt-6">
         {resume.execution ? (
           <FollowedImport

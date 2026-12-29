@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
+import { PageTitle } from "@/shared/components/page-title";
 import { type Execution, isExecutionActive } from "@/shared/executions/api";
 import { ExecutionProgress } from "@/shared/executions/components/execution-progress";
 
@@ -48,13 +49,9 @@ export function MatchProgressPage({
       <BackLink href="/vagas" label="Vagas" />
 
       <div aria-live="polite">
-        <h1
-          ref={titleRef}
-          tabIndex={-1}
-          className="mt-2 text-3xl leading-10 font-extrabold [overflow-wrap:anywhere] outline-none"
-        >
+        <PageTitle ref={titleRef} tabIndex={-1} className="mt-2">
           {title}
-        </h1>
+        </PageTitle>
         {found?.company && <p className="mt-1 text-lg leading-7">{found.company}</p>}
         {!found && isExecutionActive(execution) && (
           <p className="mt-1 leading-7 text-muted-foreground">

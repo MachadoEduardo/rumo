@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 
 import { GuidedEmptyState } from "@/shared/components/guided-empty-state/guided-empty-state";
 import { LoadError } from "@/shared/components/load-error";
+import { PageTitle } from "@/shared/components/page-title";
 import { isSessionExpired } from "@/shared/lib/api-client";
 import { Button } from "@/shared/ui/button";
 
@@ -47,13 +48,9 @@ export function ResumesPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1
-          ref={titleRef}
-          tabIndex={-1}
-          className="text-3xl leading-10 font-extrabold outline-none"
-        >
+        <PageTitle ref={titleRef} tabIndex={-1}>
           Meus currículos
-        </h1>
+        </PageTitle>
         {resumes && resumes.length > 0 && (
           <Button asChild className="w-full sm:w-auto">
             <Link href="/curriculos/novo">

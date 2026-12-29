@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { BackLink } from "@/shared/components/back-link";
 import { Notice } from "@/shared/components/notice";
+import { PageTitle } from "@/shared/components/page-title";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -68,7 +69,7 @@ export function AtsPage({
   return (
     <>
       {changeResumeLink}
-      <h1 className="mt-2 text-3xl leading-10 font-extrabold">Currículo ATS</h1>
+      <PageTitle className="mt-2">Currículo ATS</PageTitle>
       {resumeTitle && (
         <p className="mt-1 leading-6 font-semibold [overflow-wrap:anywhere]">{resumeTitle}</p>
       )}

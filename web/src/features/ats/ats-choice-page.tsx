@@ -10,6 +10,7 @@ import {
   type ResumeOption,
 } from "@/features/resumes/resume-choice";
 import { withReturnPath } from "@/features/resumes/return-path";
+import { PageTitle } from "@/shared/components/page-title";
 import { formatDay } from "@/shared/lib/format-day";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -69,7 +70,7 @@ function ResumeOptionsSkeleton() {
 
 export function AtsChoicePage({ resumes }: AtsChoicePageProps) {
   const confirmed = resumes && confirmedResumes(resumes);
-  const title = <h1 className="text-3xl leading-10 font-extrabold">Currículo ATS</h1>;
+  const title = <PageTitle>Currículo ATS</PageTitle>;
 
   if (resumes && confirmed?.length === 0) {
     const { obstacle, href } = resumeObstacle(resumes);

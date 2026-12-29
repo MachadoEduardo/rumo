@@ -7,6 +7,7 @@ import { type DragEvent, useEffect, useRef, useState } from "react";
 import { BackLink } from "@/shared/components/back-link";
 import { AnimatedDumo } from "@/shared/components/brand/animated-dumo";
 import { LoadingButton } from "@/shared/components/loading-button";
+import { PageTitle } from "@/shared/components/page-title";
 import { FollowLink } from "@/shared/executions/components/follow-link";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -82,7 +83,7 @@ export function UploadPage({ upload, back }: UploadPageProps) {
     <div className="mx-auto max-w-2xl">
       <BackLink {...back} />
 
-      <h1 className="mt-2 text-3xl leading-10 font-extrabold">Envie seu currículo</h1>
+      <PageTitle className="mt-2">Envie seu currículo</PageTitle>
       <p className="mt-2 text-lg leading-7 text-pretty text-muted-foreground">
         O Rumo lê o arquivo e organiza seus dados em seções. Você confere e corrige tudo antes de
         comparar com uma vaga.
