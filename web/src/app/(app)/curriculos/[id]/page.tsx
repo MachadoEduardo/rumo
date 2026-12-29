@@ -6,7 +6,7 @@ import { ResumePage, ResumePageSkeleton } from "@/features/resumes/resume-page";
 import { returnPathFrom } from "@/features/resumes/return-path";
 import { FreshVisit } from "@/shared/components/fresh-visit";
 
-export const metadata: Metadata = { title: "Currículo | Rumo" };
+export const metadata: Metadata = { title: "Currículo" };
 
 export default function Page({ params, searchParams }: PageProps<"/curriculos/[id]">) {
   return (

@@ -6,7 +6,7 @@ import { returnPathFrom } from "@/features/resumes/return-path";
 import { UploadPageSkeleton } from "@/features/resumes/upload-page";
 import { FreshVisit } from "@/shared/components/fresh-visit";
 
-export const metadata: Metadata = { title: "Enviar currículo | Rumo" };
+export const metadata: Metadata = { title: "Enviar currículo" };
 
 export default function Page({ searchParams }: PageProps<"/curriculos/novo">) {
   return (

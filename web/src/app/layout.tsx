@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Manrope } from "next/font/google";
 
 import { AppProviders } from "@/shared/components/app-providers";
+import { siteUrl } from "@/shared/lib/site-url";
 
 import "./globals.css";
 
@@ -19,7 +20,8 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Rumo",
+  metadataBase: siteUrl,
+  title: { default: "Rumo", template: "%s | Rumo" },
   description: "Do currículo à evolução profissional.",
 };
 
