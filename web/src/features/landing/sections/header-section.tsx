@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Logo, LogoMark } from "@/shared/components/brand/logo";
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 import { Button } from "@/shared/ui/button";
 
 import { Container } from "../components/container";
@@ -47,9 +48,11 @@ export function HeaderSection() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button variant="ghost" asChild className="hidden lg:inline-flex">
-            <Link href={SIGN_IN_HREF}>Entrar</Link>
-          </Button>
+          {!IS_DEMO_MODE && (
+            <Button variant="ghost" asChild className="hidden lg:inline-flex">
+              <Link href={SIGN_IN_HREF}>Entrar</Link>
+            </Button>
+          )}
           <HeaderCta />
           <div className="lg:hidden">
             <MobileMenu />

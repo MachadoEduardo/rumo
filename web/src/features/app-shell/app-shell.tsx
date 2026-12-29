@@ -39,7 +39,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {IS_DEMO_MODE && (
           <p className="border-b border-border bg-brand-50 px-5 py-2 text-center text-sm leading-5 text-pretty text-brand-800 md:px-8">
-            Demonstração com currículo e vaga fictícios. A conta é apagada em cerca de 24 horas.
+            Demonstração com currículo e vaga fictícios. A conta vale por 24 horas e depois é
+            apagada.
           </p>
         )}
 

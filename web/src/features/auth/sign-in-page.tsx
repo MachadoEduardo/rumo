@@ -1,3 +1,4 @@
+import { FreshVisit } from "@/shared/components/fresh-visit";
 import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
 
 import { DemoEntryCard } from "./components/demo-entry-card";
@@ -9,7 +10,13 @@ export function SignInPage() {
   return (
     <AuthLayout>
       <SignedOutNotice tone="info" />
-      {IS_DEMO_MODE ? <DemoEntryCard /> : <SignInForm />}
+      {IS_DEMO_MODE ? (
+        <FreshVisit>
+          <DemoEntryCard />
+        </FreshVisit>
+      ) : (
+        <SignInForm />
+      )}
     </AuthLayout>
   );
 }

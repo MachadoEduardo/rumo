@@ -15,7 +15,7 @@ const SLOW_START_MS = 5000;
 const facts = [
   "Você entra sem cadastro, em uma conta temporária.",
   "O currículo e a vaga são fictícios.",
-  "A conta é apagada em cerca de 24 horas.",
+  "A conta vale por 24 horas e depois é apagada.",
   "Na demonstração, não dá para enviar o seu próprio currículo.",
 ];
 

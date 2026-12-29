@@ -27,7 +27,7 @@ const questions = [
       ? "Preciso enviar algum dado meu?"
       : "O que acontece com o meu currículo?",
     answer: IS_DEMO_MODE
-      ? "Não. A demonstração não pede cadastro nem currículo. A conta temporária usa dados fictícios e é apagada em cerca de 24 horas. As respostas da IA foram gravadas antes, então nada é enviado ao modelo durante a visita."
+      ? "Não. A demonstração não pede cadastro nem currículo. A conta temporária usa dados fictícios, vale por 24 horas e depois é apagada. As respostas da IA foram gravadas antes, então nada é enviado ao modelo durante a visita."
       : "O arquivo fica na sua conta e você pode excluí-lo. Para organizar os dados, o texto é enviado ao Gemini, modelo de IA do Google, em um plano gratuito que permite ao Google usar esse conteúdo em treinamento. Por isso, nesta fase do projeto, use um currículo fictício ou sem dados pessoais.",
   },
 ];

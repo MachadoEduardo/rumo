@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { safeNextPath } from "@/shared/lib/safe-next-path";
 
@@ -43,6 +44,8 @@ export function useStartDemo() {
   return useMutation({
     mutationFn: startDemo,
     onSuccess: ({ user, match_id }) => {
+      // What is stored may belong to an expired account.
+      queryClient.removeQueries();
       queryClient.setQueryData(currentUserQueryKey, user);
       // Not the "next" address: it may belong to an expired account, which no longer exists.
       router.replace(`/analises/${match_id}`);
@@ -64,7 +67,14 @@ function useEndSession(endSession: () => Promise<void>, message: string) {
 }
 
 export function useSignOut() {
-  return useEndSession(signOut, "Você saiu da conta");
+  const { mutate, isPending } = useEndSession(signOut, "Você saiu da conta");
+
+  function start() {
+    const toastId = toast.loading("Saindo da conta...");
+    mutate(undefined, { onError: (error) => toast.error(error.message, { id: toastId }) });
+  }
+
+  return { signOut: start, isPending };
 }
 
 export function useSignOutEverywhere() {

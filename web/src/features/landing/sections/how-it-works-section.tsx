@@ -1,3 +1,5 @@
+import { IS_DEMO_MODE } from "@/shared/lib/demo-mode";
+
 import { Container } from "../components/container";
 import { AnalysisRoute } from "../components/how-it-works/analysis-route";
 import { DiagnosisIllustration } from "../components/how-it-works/diagnosis-illustration";
@@ -45,6 +47,12 @@ export function HowItWorksSection() {
         >
           Do currículo ao diagnóstico em quatro passos
         </h2>
+        {IS_DEMO_MODE && (
+          <p className="mt-3 max-w-2xl leading-6 text-muted-foreground">
+            Os passos descrevem o Rumo completo. Na demonstração, o currículo já vem conferido e a
+            vaga já vem colada.
+          </p>
+        )}
 
         <ol className="mt-6 grid grid-cols-1 md:mt-14 md:grid-cols-2 md:gap-6">
           {steps.map(({ title, description, Illustration }, index) => (

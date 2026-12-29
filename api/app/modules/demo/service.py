@@ -20,7 +20,7 @@ from app.shared.clock import utc_now
 
 # The resume and the job have recorded answers. Changing either one means recording again.
 EXAMPLE_DIR = Path(__file__).parent / "example"
-EXAMPLE_RESUME_TITLE = "Currículo de exemplo"
+EXAMPLE_RESUME_TITLE = "Renato Figueira (fictício)"
 DEMO_ACCOUNT_LIFETIME = timedelta(hours=24)
 MAX_DEMO_ACCOUNTS = 300
 # Each new visitor deletes a few, so no request gets slow and no scheduled task is needed.
