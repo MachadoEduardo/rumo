@@ -42,6 +42,10 @@ class JobQueue(Protocol):
         """Whether the job is in the queue, ready or scheduled, and not yet reserved."""
         ...
 
+    def is_reserved(self, job: Job) -> bool:
+        """Whether some worker took the job and has not acknowledged it yet."""
+        ...
+
     def reserve(self, worker_id: str, wait: timedelta) -> ReservedJob | None:
         """Take the next job, waiting up to `wait` for one to arrive. The job stays in the
         worker's processing list until acknowledged."""

@@ -239,3 +239,49 @@ def test_recovery_survives_the_database_being_down(queue: RedisJobQueue) -> None
         raise OperationalError("SELECT 1", {}, Exception("database is down"))
 
     recover_jobs(queue, WORKER, database_down)
+
+
+def running_since(db: Session, user: User, age: timedelta) -> Job:
+    execution = AgentExecution(
+        user_id=user.id,
+        flow_type="demo.success",
+        status=ExecutionStatus.RUNNING,
+        updated_at=utc_now() - age,
+    )
+    db.add(execution)
+    db.commit()
+    return Job(execution_id=execution.id)
+
+
+def test_running_execution_whose_job_vanished_from_redis_is_requeued_once(
+    db: Session, queue: RedisJobQueue, redis_client: Redis, user: User
+) -> None:
+    job = running_since(db, user, timedelta(minutes=6))
+
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+
+    assert redis_client.lrange(READY_KEY, 0, -1) == [job.to_message()]
+
+
+def test_running_execution_still_held_by_another_worker_is_left_alone(
+    db: Session, queue: RedisJobQueue, redis_client: Redis, user: User
+) -> None:
+    job = running_since(db, user, timedelta(minutes=6))
+    queue.beat("worker-b", timedelta(seconds=30))
+    queue.enqueue(job)
+    queue.reserve("worker-b", timedelta(seconds=0.1))
+
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+
+    assert redis_client.llen(READY_KEY) == 0
+
+
+def test_execution_that_started_running_recently_is_left_alone(
+    db: Session, queue: RedisJobQueue, redis_client: Redis, user: User
+) -> None:
+    running_since(db, user, timedelta(minutes=4))
+
+    recover_jobs(queue, WORKER, lambda: nullcontext(db))
+
+    assert redis_client.llen(READY_KEY) == 0

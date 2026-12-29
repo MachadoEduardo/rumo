@@ -42,6 +42,13 @@ class RedisJobQueue:
             or self._client.zscore(self._delayed_key, message) is not None
         )
 
+    def is_reserved(self, job: Job) -> bool:
+        message = job.to_message()
+        for processing_key in self._client.scan_iter(match=f"{self._processing_prefix}*"):
+            if self._client.lpos(processing_key, message) is not None:
+                return True
+        return False
+
     def promote_due(self, now: datetime | None = None) -> int:
         """Move delayed jobs whose time has come into the ready list."""
         moment = (now or datetime.now(UTC)).timestamp()

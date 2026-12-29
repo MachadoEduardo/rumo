@@ -37,6 +37,8 @@ logger = logging.getLogger(__name__)
 # Wait before attempt 2 and before attempt 3.
 RETRY_DELAYS = (timedelta(seconds=5), timedelta(seconds=30))
 STRANDED_AFTER = timedelta(minutes=1)
+# Longer than any attempt takes: a worker may still be running a job that Redis lost.
+RUNNING_STRANDED_AFTER = timedelta(minutes=5)
 WORKER_LOST = "worker_lost"
 
 
@@ -174,9 +176,10 @@ def process_execution(
 
 def requeue_stranded_executions(db: Session, queue: JobQueue) -> int:
     """Enqueue executions whose job was lost: the API stopped between saving the execution and
-    enqueueing it, or Redis failed while a due retry moved between its two queues. Returns how
-    many were enqueued."""
-    stranded_before = utc_now() - STRANDED_AFTER
+    enqueueing it, Redis failed while a due retry moved between its two queues, or Redis lost
+    its data while a worker was dying. Returns how many were enqueued."""
+    now = utc_now()
+    stranded_before = now - STRANDED_AFTER
     query = select(AgentExecution.id).where(
         or_(
             and_(
@@ -187,12 +190,16 @@ def requeue_stranded_executions(db: Session, queue: JobQueue) -> int:
                 col(AgentExecution.status) == ExecutionStatus.RETRY_SCHEDULED,
                 col(AgentExecution.next_attempt_at) < stranded_before,
             ),
+            and_(
+                col(AgentExecution.status) == ExecutionStatus.RUNNING,
+                col(AgentExecution.updated_at) < now - RUNNING_STRANDED_AFTER,
+            ),
         )
     )
     requeued = 0
     for execution_id in db.exec(query):
         job = Job(execution_id=execution_id)
-        if not queue.is_waiting(job):
+        if not queue.is_waiting(job) and not queue.is_reserved(job):
             queue.enqueue(job)
             requeued += 1
     return requeued
