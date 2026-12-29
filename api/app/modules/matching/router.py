@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, status
 
 from app.core.database import DatabaseSession
+from app.core.demo_mode import refuse_in_demo
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.executions.dependencies import JobQueueDependency
 from app.modules.jobs.dependencies import get_owned_job
@@ -17,7 +18,12 @@ from app.modules.matching.schemas import (
     MatchStatus,
     MatchSummary,
 )
-from app.modules.matching.service import answer_gap, create_match, retry_match
+from app.modules.matching.service import (
+    answer_gap,
+    check_demo_match_limit,
+    create_match,
+    retry_match,
+)
 from app.modules.resumes.dependencies import get_owned_resume
 
 router = APIRouter(prefix="/matches", tags=["matches"])
@@ -33,6 +39,10 @@ def create(
     db: DatabaseSession,
     queue: JobQueueDependency,
 ) -> MatchDetail:
+    # A saved job stays open: only a pasted text could bring something personal.
+    if data.job_description is not None:
+        refuse_in_demo()
+    check_demo_match_limit(db, current_user)
     resume = get_owned_resume(data.resume_id, current_user, db)
     job = get_owned_job(data.job_id, current_user, db) if data.job_id else None
     match = create_match(db, queue, resume, job=job, job_text=data.job_description)

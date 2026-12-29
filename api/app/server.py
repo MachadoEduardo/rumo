@@ -12,8 +12,11 @@ import threading
 import uvicorn
 from alembic import command
 from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 
 from app.core.config import API_DIR
+from app.core.database import get_engine
 from app.main import app
 from app.worker import run_worker, stop_on_signals
 
@@ -25,6 +28,13 @@ DEFAULT_PORT = 10000
 def migrate_database() -> None:
     config = Config(API_DIR / "alembic.ini")
     config.attributes["configure_logger"] = False
+    with get_engine().connect() as connection:
+        current = MigrationContext.configure(connection).get_current_revision()
+    known = {script.revision for script in ScriptDirectory.from_config(config).walk_revisions()}
+    if current is not None and current not in known:
+        # After a newer version migrated, the previous one must still start, to roll back to it.
+        logger.warning("Database at unknown migration %s: starting without migrating", current)
+        return
     command.upgrade(config, "head")
 
 

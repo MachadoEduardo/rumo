@@ -1,0 +1,102 @@
+{
+  "personal_information": {
+    "name": "Renato Figueira",
+    "email": "renato@example.com",
+    "phone": "(00) 90000-0000",
+    "location": "Belo Horizonte, MG",
+    "links": []
+  },
+  "summary": "Profissional de infraestrutura que migrou da administração de servidores para DevOps.",
+  "experiences": [
+    {
+      "company": "Mercado Serra Fictício",
+      "role": "Engenheiro DevOps",
+      "start_date": "2025-04",
+      "end_date": null,
+      "description": [
+        "Migrei 35 serviços de máquinas virtuais para um cluster Kubernetes na AWS.",
+        "Escrevi em Terraform toda a infraestrutura dos ambientes de teste e produção.",
+        "Organizo a escala de plantão e oriento dois analistas em início de carreira."
+      ]
+    },
+    {
+      "company": "Rede Vale Exemplo",
+      "role": "Analista de Infraestrutura",
+      "start_date": "2021-01",
+      "end_date": "2025-03",
+      "description": [
+        "Montei os pipelines de entrega contínua no GitLab CI para 12 equipes.",
+        "Criei alertas e painéis de monitoramento com Prometheus e Grafana."
+      ]
+    },
+    {
+      "company": "Consultoria própria",
+      "role": "Consultor de Servidores Linux",
+      "start_date": "2019-07",
+      "end_date": "2021-12",
+      "description": [
+        "Configurei servidores Linux e rotinas de backup para pequenas empresas."
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "Instituto Exemplo de Minas",
+      "course": "Redes de Computadores",
+      "level": "undergraduate",
+      "start_date": "2016",
+      "end_date": "2018"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Linux",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "AWS",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Kubernetes",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Terraform",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "GitLab CI",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Prometheus",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Grafana",
+      "category": "technical",
+      "evidence": "experience"
+    },
+    {
+      "name": "Go",
+      "category": "technical",
+      "evidence": "explicitly_listed"
+    }
+  ],
+  "languages": [
+    {
+      "name": "Inglês",
+      "level": "advanced"
+    }
+  ],
+  "certifications": [],
+  "extraction_warnings": []
+}

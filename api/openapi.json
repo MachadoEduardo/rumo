@@ -1519,6 +1519,55 @@
           }
         }
       }
+    },
+    "/demo": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Start",
+        "operationId": "start_demo_post",
+        "parameters": [
+          {
+            "name": "rumo_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rumo Session"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoSession"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1736,6 +1785,24 @@
           "not_assessable"
         ],
         "title": "Classification"
+      },
+      "DemoSession": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserPublic"
+          },
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "match_id"
+        ],
+        "title": "DemoSession"
       },
       "Education": {
         "properties": {

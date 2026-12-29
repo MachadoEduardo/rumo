@@ -1,7 +1,11 @@
+import uuid
+from datetime import datetime
+
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, select
+from sqlmodel import Session, col, func, select
 
 from app.core.security import (
+    UNUSABLE_PASSWORD_HASH,
     TokenClaims,
     hash_password,
     spend_password_verification_time,
@@ -25,6 +29,38 @@ def register_user(db: Session, data: RegisterRequest) -> User:
         raise EmailAlreadyRegisteredError from error
     db.refresh(user)
     return user
+
+
+def new_demo_user() -> User:
+    """Not saved yet. The email only has to be unique."""
+    return User(
+        name="Visitante",
+        email=f"visitante-{uuid.uuid4().hex}@example.com",
+        password_hash=UNUSABLE_PASSWORD_HASH,
+        is_demo=True,
+    )
+
+
+def lock_demo_users(db: Session, created_before: datetime, limit: int) -> list[User]:
+    """The oldest ones, locked until the commit. Those another request is already deleting are
+    skipped."""
+    query = (
+        select(User)
+        .where(col(User.is_demo), User.created_at < created_before)
+        .order_by(col(User.created_at))
+        .limit(limit)
+        .with_for_update(skip_locked=True)
+    )
+    return list(db.exec(query))
+
+
+def count_demo_users(db: Session, created_after: datetime) -> int:
+    query = (
+        select(func.count())
+        .select_from(User)
+        .where(col(User.is_demo), User.created_at >= created_after)
+    )
+    return db.exec(query).one()
 
 
 def authenticate_user(db: Session, email: str, password: str) -> User | None:

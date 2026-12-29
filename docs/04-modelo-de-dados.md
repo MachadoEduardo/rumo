@@ -6,7 +6,7 @@ Visão conceitual. Os campos, tipos e restrições são definidos no documento d
 
 | Entidade | Responsabilidade | Módulo |
 |---|---|---|
-| `users` | Identidade e acesso | Autenticação |
+| `users` | Identidade e acesso. `is_demo` marca as contas temporárias da demonstração (D-187) | Autenticação |
 | `resumes` | Currículo enviado: arquivo, texto extraído, extração e conteúdo confirmado. Versões entram no MVP 2 (D-090) | Currículos |
 | `job_opportunities` | Vagas cadastradas: texto colado, cargo e empresa | Vagas e matching |
 | `job_requirements` | Requisitos estruturados da vaga | Vagas e matching |

@@ -64,6 +64,7 @@ agentic-curriculum/
 │   ├── app/
 │   │   ├── main.py              # cria a aplicação FastAPI e registra os routers
 │   │   ├── worker.py            # ponto de entrada do worker da fila
+│   │   ├── server.py            # produção: migrations, API e worker em um processo
 │   │   ├── module_wiring.py     # liga, na partida, os módulos que não podem se importar
 │   │   ├── core/                # como a aplicação roda: configuração, banco, Redis, segurança, erros
 │   │   ├── shared/              # o que dois ou mais módulos reutilizam (ver regra abaixo)
@@ -73,6 +74,7 @@ agentic-curriculum/
 │   │   │   ├── jobs/
 │   │   │   ├── matching/
 │   │   │   ├── ats/
+│   │   │   ├── demo/
 │   │   │   └── executions/
 │   │   ├── agents/              # orquestrador e um pacote por agente
 │   │   └── integrations/        # implementações das fronteiras externas
@@ -123,6 +125,7 @@ Um módulo só importa os que estão abaixo dele, e dois módulos nunca se impor
 | `resumes` | `auth`, `executions` |
 | `matching` | `auth`, `executions`, `resumes`, `jobs` |
 | `ats` | `resumes` |
+| `demo` | `auth`, `executions`, `resumes`, `jobs`, `matching` |
 
 Às vezes o módulo de baixo precisa de algo do de cima: `executions` roda os fluxos de currículo e de análise, e excluir um currículo apaga as execuções das análises dele. Nesses casos, o de baixo declara a função de que precisa, e `connect_modules`, em `app/module_wiring.py`, a registra quando a API e o worker sobem.
 
@@ -154,6 +157,21 @@ Não há uma camada de repositório genérica. Se uma consulta ficar complexa ou
 3. O frontend consulta a execução a cada 2 segundos até ela terminar (D-066), e a API responde com o estado lido do banco.
 
 Escopo mínimo da fila manual (D-023): listas do Redis no padrão produtor/consumidor, worker em espera bloqueante, lista de "em processamento" para não perder jobs se o worker cair, e o status oficial sempre no banco. Uma biblioteca pronta só substitui a implementação se trouxer ganho real (D-016).
+
+## Publicação
+
+A demonstração roda em planos gratuitos (D-130), com `LLM_MODE=replay`:
+
+| Parte | Onde | Configuração |
+|---|---|---|
+| Site | Vercel, pasta `web` | Variáveis do projeto na Vercel |
+| API com o worker, e Redis | Render, Virgínia | `render.yaml`, na raiz |
+| Postgres e arquivos | Neon, `us-east-1` | Senhas digitadas no painel do Render |
+
+- **Site:** `API_INTERNAL_URL` com o endereço da API no Render, `SITE_URL` com o endereço público, `NEXT_PUBLIC_DEMO_MODE=true` e `ENABLE_EXPERIMENTAL_COREPACK=1`, para a Vercel usar a versão do pnpm do `package.json`.
+- **API:** o Render publica quando o CI da `main` passa. As variáveis com `sync: false` no `render.yaml` ficam só no painel.
+- **Banco:** a conexão confere o certificado do Neon e usa o host direto, sem `-pooler`, por causa das migrations. As migrations rodam na partida e precisam funcionar com a versão anterior do código, que segue no ar até a troca e pode voltar em um rollback. Se o banco já estiver em uma migration que a imagem não conhece, ela inicia sem migrar e avisa no log.
+- O armazenamento de arquivos do Neon não existe em todas as regiões. O cliente S3 assina os pedidos com `us-east-1`; em outra região, mude `s3_client.py`.
 
 ## Provedor de LLM
 

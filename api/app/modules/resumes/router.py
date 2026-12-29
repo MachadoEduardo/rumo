@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Response, UploadFile, status
+from fastapi import APIRouter, Depends, Response, UploadFile, status
 
 from app.core.database import DatabaseSession
+from app.core.demo_mode import refuse_in_demo
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.executions.dependencies import JobQueueDependency
 from app.modules.resumes.dependencies import FileStorageDependency, OwnedResume
@@ -21,7 +22,7 @@ from app.shared.file_download import build_download_response
 router = APIRouter(prefix="/resumes", tags=["resumes"])
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(refuse_in_demo)])
 def upload(
     file: UploadFile,
     current_user: CurrentUser,
@@ -50,13 +51,17 @@ def download_uploaded_file(resume: OwnedResume, storage: FileStorageDependency) 
     return build_download_response(content, uploaded_file_name(resume), resume.file_type)
 
 
-@router.put("/{resume_id}/confirmed-content")
+@router.put("/{resume_id}/confirmed-content", dependencies=[Depends(refuse_in_demo)])
 def confirm(reviewed: ReviewedResume, resume: OwnedResume, db: DatabaseSession) -> ResumeDetail:
     confirm_content(db, resume, reviewed)
     return describe_resume(db, resume)
 
 
-@router.post("/{resume_id}/imports", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{resume_id}/imports",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(refuse_in_demo)],
+)
 def retry_import(
     resume: OwnedResume, db: DatabaseSession, queue: JobQueueDependency
 ) -> ResumeDetail:
