@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = None
 
     @model_validator(mode="after")
+    def check_production(self) -> Self:
+        if self.app_env == "production" and not self.session_cookie_secure:
+            raise ValueError("APP_ENV=production requires SESSION_COOKIE_SECURE=true")
+        return self
+
+    @model_validator(mode="after")
     def check_llm_mode(self) -> Self:
         if self.app_env == "test" and self.llm_mode != "replay":
             raise ValueError("APP_ENV=test requires LLM_MODE=replay: tests never call a provider")

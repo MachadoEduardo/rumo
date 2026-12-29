@@ -5,13 +5,16 @@ from uuid import UUID
 
 import jwt
 from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
 
 from app.core.config import get_settings
 
 SESSION_DURATION = timedelta(days=7)
 JWT_ALGORITHM = "HS256"
 
-_password_hash = PasswordHash.recommended()
+# The minimum OWASP recommends for Argon2id. The library's default takes seconds per login on
+# the 0.1 CPU of the free hosting.
+_password_hash = PasswordHash((Argon2Hasher(memory_cost=19456, time_cost=2, parallelism=1),))
 
 
 def hash_password(password: str) -> str:

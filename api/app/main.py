@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
+from app.core.config import get_settings
 from app.core.errors import describe_invalid_request
 from app.module_wiring import connect_modules
 from app.modules.ats.router import router as ats_router
@@ -20,9 +21,12 @@ from app.modules.resumes.router import router as resumes_router
 
 def create_app() -> FastAPI:
     connect_modules()
+    in_production = get_settings().app_env == "production"
     app = FastAPI(
         title="Rumo API",
         version="0.1.0",
+        # Without the schema, FastAPI does not serve /docs and /redoc either.
+        openapi_url=None if in_production else "/openapi.json",
         exception_handlers={
             RequestValidationError: describe_invalid_request,
             **AUTH_ERRORS,

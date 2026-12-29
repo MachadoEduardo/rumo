@@ -1,0 +1,9 @@
+# Only what the image uses goes to the build.
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!migrations
+!llm_recordings
+!app
+**/__pycache__
