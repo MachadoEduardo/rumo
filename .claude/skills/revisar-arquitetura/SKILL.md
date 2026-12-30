@@ -11,7 +11,7 @@ Alvo: $ARGUMENTS
 1. **Delimitar.** Sem alvo, use o histórico (`git log --since="2 months ago" --name-only --format=`) para achar os arquivos que mais mudam: é onde uma melhoria rende mais.
 2. **Chamar o agente `revisor`** no modo arquitetura, com o alvo e nada da sua opinião.
 3. **Conferir cada achado** no código. Descarte o que não se confirma, o que contradiz uma decisão registrada sem motivo novo e o que não tem um problema concreto por trás.
-4. **Apresentar no máximo cinco**, do que mais rende para o que menos rende, em linguagem para quem não domina Python:
+4. **Apresentar no máximo cinco**, do que mais rende para o que menos rende, em linguagem simples e com os termos técnicos explicados:
    - o problema, com um exemplo do que fica difícil hoje;
    - como é hoje e como ficaria, em um desenho pequeno de arquivos ou chamadas;
    - o que se ganha, o tamanho da mudança e o risco;

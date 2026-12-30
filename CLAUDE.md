@@ -20,12 +20,12 @@ A documentação está em `docs/` e começa por `docs/README.md`; as decisões, 
 - **Comece com uma ou duas frases** sobre o que vai fazer. Avise de novo quando o plano mudar ou um comando for demorar.
 - **Teste o que mudou, uma vez;** a suíte completa, uma vez no fim. Não repita o que já passou. Bug difícil e migration merecem o quanto for preciso.
 - **Faça o que foi pedido** e liste no fim o que mais valeria a pena.
-- **Ensine ao terminar cada tarefa:** o caminho da mudança pelo código e cada conceito novo, em poucas frases, ligado à linha em que aparece. O usuário conhece pouco Python.
+- **Explique ao terminar cada tarefa:** o caminho da mudança pelo código e cada conceito novo, em poucas frases, ligado à linha em que aparece.
 - **`/revisar-arquitetura`** avalia a estrutura e a clareza do que já existe, fora de uma tarefa.
 
 ## Git
 
-- Repositório público: `github.com/MachadoEduardo/rumo`. Nada pessoal em commits, issues, PRs ou `docs/`. Só `docs/refs/` e `docs/andamento.md` ficam fora do repositório.
+- Repositório público: `github.com/MachadoEduardo/rumo`. Nada pessoal em commits, issues, PRs ou `docs/`. Só `docs/refs/`, `docs/andamento.md` e `CLAUDE.local.md` ficam fora do repositório.
 - **Uma branch por tarefa**, nunca commit direto na `main`. Commits são livres na branch; push, PR e merge só com o ok do usuário.
 - Commits semânticos em português (`feat:`, `fix:`, `docs:`...), **sem co-autor**, menção ao Claude ou linha de atribuição.
 - Um checkout tem um só agente editando. Trabalho em paralelo vai em worktrees, e duas tarefas que mexem nos mesmos arquivos são feitas em sequência.
