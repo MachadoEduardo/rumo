@@ -24,7 +24,7 @@ Uma tarefa por vez. Sem número, escolha a primeira issue aberta do milestone at
    - o agente `revisor`, no modo tarefa, confere especificação, arquitetura e clareza. Passe a ele a branch base, o número da issue e o caminho da especificação, sem a sua opinião sobre o código.
 
    Confira cada achado no código antes de aceitar. Corrija os que se confirmam e diga por que descartou os outros. No máximo duas rodadas; o que sobrar é relatado. Mudança só de documentação ou texto dispensa o agente.
-7. **Explicar.** O usuário está aprendendo Python. Percorra o caminho da mudança na ordem em que ela acontece ("o navegador chama esta rota, que chama este service..."), com links `arquivo:linha`. Explique em uma ou duas frases cada recurso novo da linguagem ou biblioteca, mostrando a linha onde aparece.
+7. **Explicar.** Percorra o caminho da mudança na ordem em que ela acontece ("o navegador chama esta rota, que chama este service..."), com links `arquivo:linha`. Explique em uma ou duas frases cada recurso novo da linguagem ou biblioteca, mostrando a linha onde aparece.
 8. **Pedir o ok do PR.** Mostre os critérios de aceite atendidos, o que foi testado e o que ficou de fora. Só com o ok: `git push -u origin <branch>` e `gh pr create --body-file`. O merge é do usuário.
 
 Corpo do PR:
